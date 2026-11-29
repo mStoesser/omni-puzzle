@@ -1249,7 +1249,7 @@ Eigene Escape-Räume bleiben bisher auf dem Gerät (M45). Sie sollen wie Rätsel
 - [x] Im Browser geprüft: zwei Geräte desselben Kontos gegen einen simulierten Server (Raum bauen → erscheint auf dem
   anderen, Beispielraum anfangen → das andere Gerät spielt ohne Einleitung weiter, Raum löschen → verschwindet auf dem
   anderen). Dabei behoben: Die Bibliothek zeigte nach einem Sync während des Ladens den alten Stand.
-- [ ] Migration `0018_sync_rooms.sql` auf dev und prod anwenden, dann echter Test mit zwei Geräten: Raum mit eigenem
+- [x] Migration `0018_sync_rooms.sql` auf dev und prod anwenden, dann echter Test mit zwei Geräten: Raum mit eigenem
   Bild bauen, auf dem anderen Gerät öffnen; einen Raum anfangen und auf dem anderen weiterspielen.
 - [ ] Datenschutzerklärung prüfen.
 
@@ -1278,9 +1278,9 @@ nur die Zeichnung hinter einer ID.
 - [x] Im Browser geprüft (Headless Chrome): Bild bauen mit allen Plätzen und 8 Gegenständen, Ziehen verschiebt,
   gespeichert als Version 2 (550 Byte Bild), nach Neuladen wieder da, Tippflächen zeichnen geht weiter, gebautes Bild
   in einer Ansicht.
-- [ ] Migration `0019_room_cover.sql` auf dev und prod anwenden (vor dem Push; die Edge Functions deployen beim Push
+- [x] Migration `0019_room_cover.sql` auf dev und prod anwenden (vor dem Push; die Edge Functions deployen beim Push
   neu und brauchen die neue Raum-Logik für Version 2).
-- [ ] Dein Test: Raum mit gebautem Bild bauen, spielen, per Link teilen, veröffentlichen (Titelbild in der Galerie),
+- [x] Dein Test: Raum mit gebautem Bild bauen, spielen, per Link teilen, veröffentlichen (Titelbild in der Galerie),
   auf einem zweiten Gerät synchronisieren; auf dem Handy quer spielen.
 
 ## Irgendwann
