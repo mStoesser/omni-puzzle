@@ -1251,7 +1251,7 @@ Eigene Escape-Räume bleiben bisher auf dem Gerät (M45). Sie sollen wie Rätsel
   anderen). Dabei behoben: Die Bibliothek zeigte nach einem Sync während des Ladens den alten Stand.
 - [x] Migration `0018_sync_rooms.sql` auf dev und prod anwenden, dann echter Test mit zwei Geräten: Raum mit eigenem
   Bild bauen, auf dem anderen Gerät öffnen; einen Raum anfangen und auf dem anderen weiterspielen.
-- [ ] Datenschutzerklärung prüfen.
+- [x] Datenschutzerklärung prüfen.
 
 ### M49 – Escape-Raum: Raumbaukasten
 Die vier Standardbilder sind alle gleich aufgebaut (Wand, Boden, Möbel davor). Statt fertiger Bilder soll man ein Raumbild
