@@ -33,6 +33,25 @@ export type RoomCheck = {
   problems: RoomProblem[];
 };
 
+/**
+ * The locks whose code (normalized) appears in no text, result, hint or prompt of the room: players may not learn it
+ * (unless it is in a picture). Also used by the editor's hint "Woher kennen Spieler den Code?" (M50).
+ */
+export function hiddenCodes(data: EscapeRoomData): string[] {
+  const texts = normalizeCode(
+    [
+      data.intro,
+      ...data.scenes.flatMap((s) => [s.text, ...s.hints]),
+      ...data.views.map((v) => v.text),
+      ...data.puzzles.map((p) => p.doc.meta.result),
+      ...data.locks.map((l) => l.prompt),
+    ]
+      .filter((t) => t !== undefined)
+      .join("\n"),
+  );
+  return data.locks.filter((lock) => !texts.includes(normalizeCode(lock.code))).map((lock) => lock.id);
+}
+
 export const CHECK_LIMITS = { maxStates: 20_000 } as const;
 
 const keyOf = (p: Progress) => `${p.scene}|${p.shared.flags.join(",")}|${p.shared.solved.join(",")}|${p.shared.opened.join(",")}|${p.shared.won ? 1 : 0}`;
@@ -179,18 +198,7 @@ export function checkEscapeRoom(data: EscapeRoomData, limits: { maxStates: numbe
   ];
   if (!allEffects.some((e) => e.do === "win")) problems.push({ code: "no-win" });
   for (const puzzle of data.puzzles) if (puzzle.doc.meta.verified !== true) problems.push({ code: "puzzle-not-verified", id: puzzle.id });
-  const texts = normalizeCode(
-    [
-      data.intro,
-      ...data.scenes.flatMap((s) => [s.text, ...s.hints]),
-      ...data.views.map((v) => v.text),
-      ...data.puzzles.map((p) => p.doc.meta.result),
-      ...data.locks.map((l) => l.prompt),
-    ]
-      .filter((t) => t !== undefined)
-      .join("\n"),
-  );
-  for (const lock of data.locks) if (!texts.includes(normalizeCode(lock.code))) problems.push({ code: "lock-code-hidden", id: lock.id });
+  for (const id of hiddenCodes(data)) problems.push({ code: "lock-code-hidden", id });
 
   let result = search(data, limits.maxStates, null);
   const exact = !result.aborted;

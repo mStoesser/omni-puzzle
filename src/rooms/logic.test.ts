@@ -212,3 +212,15 @@ test("two players in a group: each one's events, merged, give the same as one pl
   const alone = applyEvent(room, alice, { kind: "solved", puzzle: "lights" }).progress.shared;
   assert.deepEqual(together, alone);
 });
+
+test("M50: dismissed code hints stay in meta, cleaned, and do not change the save key", () => {
+  const raw = example();
+  raw.meta.codeHintsIgnored = ["safe", "safe", "Bad Id!", 3];
+  const doc = load(raw);
+  assert.deepEqual(doc.meta.codeHintsIgnored, ["safe"]);
+  assert.equal(roomSaveKey(doc), roomSaveKey(load(example())));
+  raw.meta.codeHintsIgnored = "safe"; // not a list: dropped, the room still loads
+  assert.equal(load(raw).meta.codeHintsIgnored, undefined);
+  raw.meta.codeHintsIgnored = [];
+  assert.equal("codeHintsIgnored" in load(raw).meta, false);
+});

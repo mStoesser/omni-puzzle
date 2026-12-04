@@ -29,6 +29,11 @@ export type EscapeRoomMeta = {
   description?: string;
   lang?: PuzzleLang;
   verified?: boolean; // won by its creator
+  /**
+   * M50: locks whose editor hint "Woher kennen Spieler den Code?" the creator dismissed. Only the editor reads it; it
+   * is not part of the data, so save and content keys stay the same. Older apps drop it (unknown field).
+   */
+  codeHintsIgnored?: string[];
 };
 
 export type EscapeRoomDocument = {
@@ -269,6 +274,11 @@ function meta(value: unknown): EscapeRoomMeta {
   if (value.verified !== undefined) {
     if (typeof value.verified !== "boolean") fail("meta.verified");
     clean.verified = value.verified;
+  }
+  // Editor-only and harmless: kept when well-formed, dropped otherwise instead of refusing the room.
+  if (Array.isArray(value.codeHintsIgnored)) {
+    const ids = [...new Set(value.codeHintsIgnored.filter((x): x is string => typeof x === "string" && ID.test(x)))].slice(0, ROOM_LIMITS.locks);
+    if (ids.length > 0) clean.codeHintsIgnored = ids;
   }
   return clean;
 }

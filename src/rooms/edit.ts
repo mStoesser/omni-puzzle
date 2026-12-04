@@ -4,6 +4,7 @@
 import { loadDocument, DocumentError } from "../core/document.ts";
 import type { Registry } from "../core/registry.ts";
 import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.ts";
+import { itemRect } from "./compose.ts";
 import { MIN_SPOT, ROOM_LIMITS } from "./logic.ts";
 import type { Condition, Effect, EscapeRoomData, EscapeRoomDocument, ImageRef, Lock, Rect, Scene, Spot, View } from "./logic.ts";
 
@@ -282,4 +283,117 @@ export function roomImageKeys<T extends AnyPuzzleRules>(data: EscapeRoomData, re
     for (const key of registry.get(puzzle.doc.type)?.imageKeys?.(puzzle.doc.data) ?? []) keys.add(key);
   }
   return [...keys];
+}
+
+// --- M50: the redesigned editor ---
+
+/** "Raum wechseln" and "Sieg" end a list in the editor: nothing is offered after them (the logic would allow it). */
+export function chainEnded(list: readonly Effect[]): boolean {
+  return list.some((e) => e.do === "go" || e.do === "win");
+}
+
+/** What the editor offers to add to a list: `allowedEffects`, and nothing once the chain has ended. */
+export function addableEffects(list: readonly Effect[], opening: boolean): Effect["do"][] {
+  return chainEnded(list) ? [] : allowedEffects(list, opening);
+}
+
+/** Moves an effect one place up (-1) or down (1) in its list; the same list if it cannot move. */
+export function moveEffect(list: readonly Effect[], index: number, step: 1 | -1): readonly Effect[] {
+  const to = index + step;
+  if (!list[index] || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[index], next[to]] = [next[to]!, next[index]!];
+  return next;
+}
+
+/** A copy of a tap area in the same scene, a little offset; empty id if the scene is full. */
+export function duplicateSpot(data: EscapeRoomData, sceneId: string, spotId: string, label: string): { data: EscapeRoomData; id: string } {
+  const spot = data.scenes.find((s) => s.id === sceneId)?.spots.find((s) => s.id === spotId);
+  if (!spot) return { data, id: "" };
+  const added = addSpot(data, sceneId, { ...spot.rect, x: spot.rect.x + 2, y: spot.rect.y + 2 }, label);
+  return added.id ? { data: updateSpot(added.data, sceneId, added.id, { when: spot.when, action: spot.action }), id: added.id } : added;
+}
+
+/**
+ * "Gegenstück anlegen": a copy of a tap area at the same place with every condition reversed and no action, e.g. the
+ * open chest for the closed one ("solange ‚Truhe offen‘ aus" → "wenn ‚Truhe offen‘ an").
+ */
+export function counterpartSpot(data: EscapeRoomData, sceneId: string, spotId: string, label: string): { data: EscapeRoomData; id: string } {
+  const spot = data.scenes.find((s) => s.id === sceneId)?.spots.find((s) => s.id === spotId);
+  if (!spot || spot.when.length === 0) return { data, id: "" };
+  const added = addSpot(data, sceneId, spot.rect, label);
+  return added.id ? { data: updateSpot(added.data, sceneId, added.id, { when: spot.when.map((c) => ({ ...c, on: !c.on })) }), id: added.id } : added;
+}
+
+export function duplicateScene(data: EscapeRoomData, id: string, name: string): { data: EscapeRoomData; id: string } {
+  const scene = data.scenes.find((s) => s.id === id);
+  if (!scene) return { data, id: "" };
+  const added = addScene(data, name, scene.image);
+  if (!added.id) return added;
+  const copy: Scene = { ...scene, id: added.id, name, hints: [...scene.hints], spots: scene.spots.map((s) => ({ ...s })) };
+  return { data: { ...added.data, scenes: replaceById(added.data.scenes, added.id, () => copy) }, id: added.id };
+}
+
+export function duplicateLock(data: EscapeRoomData, id: string, name: string): { data: EscapeRoomData; id: string } {
+  const lock = data.locks.find((l) => l.id === id);
+  if (!lock) return { data, id: "" };
+  const added = addLock(data, name);
+  const { id: _, ...fields } = lock;
+  return added.id ? { data: updateLock(added.data, added.id, { ...fields, name }), id: added.id } : added;
+}
+
+export function duplicateView(data: EscapeRoomData, id: string, name: string): { data: EscapeRoomData; id: string } {
+  const view = data.views.find((v) => v.id === id);
+  if (!view) return { data, id: "" };
+  const added = addView(data, name);
+  if (!added.id) return added;
+  const copy: View = { ...view, id: added.id, name };
+  return { data: { ...added.data, views: replaceById(added.data.views, added.id, () => copy) }, id: added.id };
+}
+
+export function duplicatePuzzle(data: EscapeRoomData, id: string, name: string): { data: EscapeRoomData; id: string } {
+  const puzzle = data.puzzles.find((p) => p.id === id);
+  if (!puzzle) return { data, id: "" };
+  const added = addPuzzle(data, puzzle.doc, name);
+  return added.id ? { data: setPuzzleEffects(added.data, added.id, puzzle.onSolve), id: added.id } : added;
+}
+
+/** Moves a scene one place up or down in the list (the order of the structure tree). */
+export function moveScene(data: EscapeRoomData, id: string, step: 1 | -1): EscapeRoomData {
+  const index = data.scenes.findIndex((s) => s.id === id);
+  const to = index + step;
+  if (index < 0 || to < 0 || to >= data.scenes.length) return data;
+  const scenes = [...data.scenes];
+  [scenes[index], scenes[to]] = [scenes[to]!, scenes[index]!];
+  return { ...data, scenes };
+}
+
+/** Appends an effect to the list of a tap area, puzzle or lock ("Wo soll er angehen?"); unchanged if it cannot take it. */
+export function appendEffect(data: EscapeRoomData, target: { kind: "spot"; scene: string; spot: string } | { kind: "puzzle" | "lock"; id: string }, effect: Effect): EscapeRoomData {
+  const fits = (list: readonly Effect[], opening: boolean) => addableEffects(list, opening).includes(effect.do);
+  switch (target.kind) {
+    case "spot": {
+      const spot = data.scenes.find((s) => s.id === target.scene)?.spots.find((s) => s.id === target.spot);
+      return spot && fits(spot.action, true) ? updateSpot(data, target.scene, target.spot, { action: [...spot.action, effect] }) : data;
+    }
+    case "puzzle": {
+      const puzzle = data.puzzles.find((p) => p.id === target.id);
+      return puzzle && fits(puzzle.onSolve, false) ? setPuzzleEffects(data, target.id, [...puzzle.onSolve, effect]) : data;
+    }
+    case "lock": {
+      const lock = data.locks.find((l) => l.id === target.id);
+      return lock && fits(lock.onOpen, false) ? updateLock(data, target.id, { onOpen: [...lock.onOpen, effect] }) : data;
+    }
+  }
+}
+
+/**
+ * "Tippfläche darauf": a tap area exactly over an item of the scene's built picture (at least MIN_SPOT large), named
+ * like the item; empty id if there is no such item or the scene is full.
+ */
+export function spotOverItem(data: EscapeRoomData, sceneId: string, index: number, label: string): { data: EscapeRoomData; id: string } {
+  const scene = data.scenes.find((s) => s.id === sceneId);
+  const item = scene && "compose" in scene.image ? scene.image.compose.items[index] : undefined;
+  const rect = item ? itemRect(item) : null;
+  return rect ? addSpot(data, sceneId, rect, label) : { data, id: "" };
 }

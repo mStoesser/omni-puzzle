@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { DocumentError } from "../core/document.ts";
 import { rulesRegistry } from "../puzzles/rules.ts";
 import { lightsOutExamples } from "../puzzles/lightsout/examples.ts";
+import * as compose from "./compose.ts";
 import * as edit from "./edit.ts";
 import { escapeRoomExamples } from "./examples.ts";
 import { loadEscapeRoom, MIN_SPOT } from "./logic.ts";
@@ -139,4 +140,87 @@ test("the pictures a room uses: scenes, views, and the puzzles' own", () => {
   let data = edit.updateScene(example(), "hall", { image: { key: "a".repeat(64) } });
   data = edit.updateView(edit.addView(data, "Foto").data, "view-1", { image: { key: "b".repeat(64) } });
   assert.deepEqual(edit.roomImageKeys(data, rulesRegistry).sort(), ["a".repeat(64), "b".repeat(64)]);
+});
+
+// --- M50 ---
+
+test("the chain ends with a scene change or the victory", () => {
+  assert.equal(edit.chainEnded([{ do: "flag", flag: "a" }]), false);
+  assert.equal(edit.chainEnded([{ do: "go", scene: "a" }]), true);
+  assert.deepEqual(edit.addableEffects([{ do: "win" }], true), []);
+  assert.deepEqual(edit.addableEffects([], false), ["view", "go", "flag", "win"]);
+});
+
+test("effects move up and down", () => {
+  const list = [{ do: "flag", flag: "a" }, { do: "view", view: "b" }, { do: "win" }] as const;
+  assert.deepEqual(edit.moveEffect(list, 0, 1), [list[1], list[0], list[2]]);
+  assert.equal(edit.moveEffect(list, 0, -1), list);
+  assert.equal(edit.moveEffect(list, 2, 1), list);
+});
+
+test("duplicating a tap area keeps conditions and action, offset a little", () => {
+  const data = example();
+  const { data: next, id } = edit.duplicateSpot(data, "study", "door", "Tür (Kopie)");
+  const copy = next.scenes[0]!.spots.find((s) => s.id === id)!;
+  const door = data.scenes[0]!.spots.find((s) => s.id === "door")!;
+  assert.equal(copy.label, "Tür (Kopie)");
+  assert.deepEqual(copy.when, door.when);
+  assert.deepEqual(copy.action, door.action);
+  assert.deepEqual(door.rect, { x: 86, y: 20, w: 12, h: 60 });
+  assert.deepEqual(copy.rect, { x: 88, y: 22, w: 12, h: 60 });
+  assert.doesNotThrow(() => strict(next));
+  assert.equal(edit.duplicateSpot(data, "study", "nope", "x").id, "");
+});
+
+test("the counterpart reverses every condition and has no action", () => {
+  const data = example();
+  const { data: next, id } = edit.counterpartSpot(data, "study", "door-locked", "Tür offen");
+  const copy = next.scenes[0]!.spots.find((s) => s.id === id)!;
+  assert.deepEqual(copy.when, [{ flag: "safe-open", on: true }]);
+  assert.deepEqual(copy.action, []);
+  assert.deepEqual(copy.rect, data.scenes[0]!.spots.find((s) => s.id === "door-locked")!.rect);
+  assert.equal(edit.counterpartSpot(data, "study", "desk", "x").id, ""); // no condition: nothing to reverse
+});
+
+test("duplicating scenes, locks, views and puzzles", () => {
+  const data = example();
+  const scene = edit.duplicateScene(data, "study", "Kopie");
+  const copy = scene.data.scenes.find((s) => s.id === scene.id)!;
+  assert.equal(copy.spots.length, data.scenes[0]!.spots.length);
+  assert.equal(copy.name, "Kopie");
+  assert.equal(scene.data.start, "study");
+  const lock = edit.duplicateLock(data, "safe", "Tresor 2");
+  assert.deepEqual({ ...lock.data.locks.find((l) => l.id === lock.id)!, id: "safe", name: data.locks[0]!.name }, data.locks[0]);
+  const view = edit.duplicateView(data, "key", "Schlüssel 2");
+  assert.equal(view.data.views.find((v) => v.id === view.id)!.text, data.views.find((v) => v.id === "key")!.text);
+  const puzzle = edit.duplicatePuzzle(data, "parking", "Rangierspiel 2");
+  assert.deepEqual(puzzle.data.puzzles.find((p) => p.id === puzzle.id)!.onSolve, data.puzzles[1]!.onSolve);
+  for (const d of [scene.data, lock.data, view.data, puzzle.data]) assert.doesNotThrow(() => strict(d));
+});
+
+test("scenes move in the list", () => {
+  const data = example();
+  assert.deepEqual(edit.moveScene(data, "hall", -1).scenes.map((s) => s.id), ["hall", "study"]);
+  assert.equal(edit.moveScene(data, "hall", 1), data);
+});
+
+test("appending an effect where it fits", () => {
+  const data = example();
+  const flag = { do: "flag", flag: "box-open" } as const;
+  const lock = edit.appendEffect(data, { kind: "lock", id: "safe" }, flag);
+  assert.deepEqual(lock.locks[0]!.onOpen.at(-1), flag);
+  const exit = edit.appendEffect(data, { kind: "spot", scene: "hall", spot: "exit" }, flag);
+  assert.equal(exit, data); // after the victory nothing more
+  const puzzle = edit.appendEffect(data, { kind: "puzzle", id: "lights" }, { do: "lock", lock: "safe" });
+  assert.equal(puzzle, data); // a puzzle cannot open a lock
+});
+
+test("a tap area over an item of a built picture", () => {
+  const built = edit.updateScene(example(), "study", { image: { compose: compose.addItem(compose.newComposition(), "chest").composition } });
+  const { data, id } = edit.spotOverItem(built, "study", 0, "Truhe");
+  const spot = data.scenes[0]!.spots.find((s) => s.id === id)!;
+  const box = compose.itemRect({ part: "chest", x: 50, color: "wood" })!;
+  assert.equal(spot.label, "Truhe");
+  assert.deepEqual(spot.rect, edit.clampRect(box));
+  assert.equal(edit.spotOverItem(example(), "study", 0, "x").id, ""); // not a built picture
 });

@@ -100,7 +100,9 @@ import { roundJoinView } from "./ui/views/round-join.ts";
 import type { RoundJoinModel } from "./ui/views/round-join.ts";
 import type { RoomCheck } from "./rooms/check.ts";
 import type { DraftProblem } from "./rooms/edit.ts";
-import type { RoomEditorSection, SelectedItem, StageLayer } from "./ui/views/room-editor.ts";
+import type { PictureTab } from "./ui/views/room-editor/index.ts";
+import type { Selection, StageMode } from "./rooms/selection.ts";
+import type { Issue } from "./rooms/issues.ts";
 import type { RoomSave } from "./rooms/save.ts";
 import type { ChainEditorModel } from "./ui/views/chain-editor.ts";
 import { moderationView } from "./ui/views/moderation.ts";
@@ -200,11 +202,19 @@ type RoomEditorState = {
   history: EditorSession<EscapeRoomDocument>;
   /** The data the creator won in test play from the start; compared by reference, like `verifiedData` of puzzles. */
   verifiedData: EscapeRoomData | undefined;
-  section: RoomEditorSection;
+  /** M50: the scene on the stage, what dragging edits there, and the one selection (null: the scene itself). */
   scene: string;
-  spot: string | null;
-  layer: StageLayer; // M49: tap areas or items of a built picture
-  item: SelectedItem | null;
+  mode: StageMode;
+  sel: Selection | null;
+  /** The data the check last ran on: it follows the edits 0.3 s after the last one (the search can take a moment). */
+  checkedData: EscapeRoomData;
+  search: string;
+  collapsed: readonly string[];
+  pictureTab: PictureTab;
+  checkOpen: boolean;
+  outlineOpen: boolean;
+  panelOpen: boolean;
+  flash: string | null;
   picker: boolean;
 };
 
@@ -1234,11 +1244,17 @@ async function openRoomEditor(route: Route & { name: "roomEdit" }) {
     doc,
     history: editing.createEditorSession(doc, ""),
     verifiedData: doc.meta.verified ? doc.data : undefined,
-    section: "scenes",
     scene: doc.data.start,
-    spot: null,
-    layer: "spots",
-    item: null,
+    mode: "areas",
+    sel: null,
+    checkedData: doc.data,
+    search: "",
+    collapsed: [],
+    pictureTab: "walls",
+    checkOpen: false,
+    outlineOpen: false,
+    panelOpen: false,
+    flash: null,
     picker: false,
   };
   patch({ pending: false, roomEditor: editor });
@@ -1298,10 +1314,14 @@ function moveRoomHistory(step: "undo" | "redo") {
 
 let roomSaveTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Saves the edited room a moment after the last change (typing, dragging). */
+let roomCheckTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Saves the edited room a moment after the last change (typing, dragging); the check follows after 0.3 s (M50). */
 function roomEditorChanged() {
   clearTimeout(roomSaveTimer);
   roomSaveTimer = setTimeout(() => void saveRoomEditor(), 400);
+  clearTimeout(roomCheckTimer);
+  roomCheckTimer = setTimeout(() => setRoomEditor((e) => (e.checkedData === e.doc.data ? e : { ...e, checkedData: e.doc.data })), 300);
 }
 
 /** Leaving the editor (another route): save now, not after the delay. */
@@ -1321,13 +1341,22 @@ async function saveRoomEditor() {
 
 /** Check results per data object: the search can take a moment, and the data only changes with an edit. */
 const roomChecks = new WeakMap<EscapeRoomData, { problems: DraftProblem[]; check: RoomCheck | null }>();
+const roomDrafts = new WeakMap<EscapeRoomData, DraftProblem[]>();
+
+function roomDraftOf(data: EscapeRoomData): DraftProblem[] {
+  let problems = roomDrafts.get(data);
+  if (!problems) {
+    problems = rooms().draftProblems(data, registry);
+    roomDrafts.set(data, problems);
+  }
+  return problems;
+}
 
 function roomCheckOf(data: EscapeRoomData) {
   let result = roomChecks.get(data);
   if (!result) {
-    const chunk = rooms();
-    const problems = chunk.draftProblems(data, registry);
-    result = { problems, check: problems.length === 0 ? chunk.checkEscapeRoom(data) : null };
+    const problems = roomDraftOf(data);
+    result = { problems, check: problems.length === 0 ? rooms().checkEscapeRoom(data) : null };
     roomChecks.set(data, result);
   }
   return result;
@@ -1447,10 +1476,36 @@ const roomEditorActions = {
   },
   undo: () => moveRoomHistory("undo"),
   redo: () => moveRoomHistory("redo"),
-  setSection: (section: RoomEditorSection) => setRoomEditor((e) => ({ ...e, section })),
-  select: (scene: string, spot: string | null) => setRoomEditor((e) => ({ ...e, scene, spot, item: scene === e.scene ? e.item : null })),
-  setLayer: (layer: StageLayer) => setRoomEditor((e) => ({ ...e, layer })),
-  selectItem: (owner: string, index: number | null) => setRoomEditor((e) => ({ ...e, item: index === null ? null : { owner, index } })),
+  // M50: one selection; tap areas and pictures bring their scene onto the stage and set what dragging edits.
+  select: (sel: Selection | null) =>
+    setRoomEditor((e) => {
+      const next: RoomEditorState = { ...e, sel, outlineOpen: false };
+      if (sel?.kind === "spot") return { ...next, scene: sel.scene, mode: "areas" };
+      if (sel?.kind === "picture") {
+        const scene = e.doc.data.scenes.find((s) => s.id === sel.scene);
+        const built = scene !== undefined && "compose" in scene.image;
+        return { ...next, scene: sel.scene, mode: built ? "picture" : e.mode, pictureTab: sel.item !== null ? "items" : e.pictureTab };
+      }
+      if (sel?.kind === "view" && sel.item !== null) return { ...next, pictureTab: "items" };
+      return next;
+    }),
+  showScene: (scene: string) => setRoomEditor((e) => ({ ...e, scene, sel: null, mode: "areas", outlineOpen: false })),
+  setMode: (mode: StageMode) =>
+    setRoomEditor((e) => {
+      if (mode === e.mode) return e;
+      // "Raumbild" shows the picture's panel; back to "Flächen", the scene's.
+      return { ...e, mode, sel: mode === "picture" ? { kind: "picture", scene: e.scene, item: null } : e.sel?.kind === "picture" ? null : e.sel };
+    }),
+  setSearch: (search: string) => setRoomEditor((e) => ({ ...e, search })),
+  toggleScene: (id: string) => setRoomEditor((e) => ({ ...e, collapsed: e.collapsed.includes(id) ? e.collapsed.filter((x) => x !== id) : [...e.collapsed, id] })),
+  setPictureTab: (pictureTab: PictureTab) => setRoomEditor((e) => ({ ...e, pictureTab })),
+  setCheckOpen: (checkOpen: boolean) => setRoomEditor((e) => ({ ...e, checkOpen })),
+  setOutlineOpen: (outlineOpen: boolean) => setRoomEditor((e) => ({ ...e, outlineOpen })),
+  setPanelOpen: (panelOpen: boolean) => setRoomEditor((e) => ({ ...e, panelOpen })),
+  flash: (key: string) => {
+    setRoomEditor((e) => ({ ...e, flash: key }));
+    setTimeout(() => setRoomEditor((e) => (e.flash === key ? { ...e, flash: null } : e)), 1600);
+  },
   uploadImage: async (file: File, crop: boolean) => editorImages.add(crop ? await rooms().cropTo16x9(file).catch((error: unknown) => {
     patch({ notice: typeof error === "string" && error in ENCODE_TEXT ? ENCODE_TEXT[error as EncodeError] : "imageStoreFailed" });
     throw error;
@@ -1472,12 +1527,12 @@ const roomEditorActions = {
       id = added.id;
       return added.data;
     });
-    setRoomEditor((e) => ({ ...e, picker: false }));
+    setRoomEditor((e) => ({ ...e, picker: false, sel: id ? { kind: "puzzle", id } : e.sel }));
     if (!id) patch({ notice: "roomEdLimit" });
   },
   testPlay: (fromScene: string | null) => {
     const editor = store.get().roomEditor;
-    if (!editor || roomCheckOf(editor.doc.data).problems.length > 0) return;
+    if (!editor || roomDraftOf(editor.doc.data).length > 0) return;
     let doc: EscapeRoomDocument;
     try {
       doc = rooms().loadEscapeRoom({ ...editor.doc, meta: { ...editor.doc.meta } }, registry);
@@ -1512,21 +1567,56 @@ const roomEditorActions = {
   },
 };
 
+/** M50: what the editor derives from the data, cached per data object (it only changes with an edit). */
+const roomRefs = new WeakMap<EscapeRoomData, ReturnType<RoomChunk["buildRefs"]>>();
+const roomIssues = new WeakMap<EscapeRoomData, { ignored: string; issues: Issue[] }>();
+
 function roomEditorModel(state: AppState, editor: RoomEditorState) {
-  const { problems, check } = roomCheckOf(editor.doc.data);
+  const chunk = rooms();
+  const { data } = editor.doc;
+  const problems = roomDraftOf(data);
+  // The check follows the edits with a short delay; its draft problems are those of the checked data.
+  const checked = roomCheckOf(editor.checkedData);
+  const ignored = editor.doc.meta.codeHintsIgnored ?? [];
+  let cachedIssues = roomIssues.get(editor.checkedData);
+  if (!cachedIssues || cachedIssues.ignored !== ignored.join()) {
+    cachedIssues = { ignored: ignored.join(), issues: chunk.collectIssues(editor.checkedData, checked.problems, checked.check, ignored) };
+    roomIssues.set(editor.checkedData, cachedIssues);
+  }
+  const issues = cachedIssues.issues;
+  let refs = roomRefs.get(data);
+  if (!refs) {
+    refs = chunk.buildRefs(data);
+    roomRefs.set(data, refs);
+  }
+  const verified = editor.verifiedData === data;
+  const sel = chunk.validSelection(data, editor.sel);
+  const scene = data.scenes.find((s) => s.id === editor.scene) ?? data.scenes.find((s) => s.id === data.start)!;
   const picker = editor.picker
     ? (state.library ?? []).map((item) => ({ id: item.record.id, title: item.record.doc.meta.title, typeName: item.type.name }))
     : null;
   return {
     doc: editor.doc,
-    verified: editor.verifiedData === editor.doc.data,
-    section: editor.section,
-    scene: editor.doc.data.scenes.some((s) => s.id === editor.scene) ? editor.scene : editor.doc.data.start,
-    spot: editor.spot,
-    layer: editor.layer,
-    item: editor.item,
+    verified,
+    scene,
+    mode: "compose" in scene.image ? editor.mode : ("areas" as const),
+    sel,
+    refs,
     problems,
-    check,
+    check: checked.check,
+    issues,
+    levels: chunk.issueLevels(issues),
+    status: chunk.checkStatus(issues, verified),
+    stage: chunk.checkStage(checked.problems, checked.check, verified),
+    canUndo: editing.canUndoEdit(editor.history),
+    canRedo: editing.canRedoEdit(editor.history),
+    search: editor.search,
+    collapsed: new Set(editor.collapsed),
+    pictureTab: editor.pictureTab,
+    checkOpen: editor.checkOpen,
+    outlineOpen: editor.outlineOpen,
+    panelOpen: editor.panelOpen,
+    flash: editor.flash,
     picker,
     images: localImages,
     typeName: (typeId: string) => {
@@ -1539,7 +1629,7 @@ function roomEditorModel(state: AppState, editor: RoomEditorState) {
       username: state.account.profile?.username ?? null,
       minMoves: null,
       theme: null,
-      room: { steps: check?.steps ?? null },
+      room: { steps: checked.check?.steps ?? null },
       openPublish: openRoomPublish,
     },
     publish: state.publish,
