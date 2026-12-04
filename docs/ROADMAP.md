@@ -1293,21 +1293,44 @@ Regel 6 aus Phase 6 entfällt).
 Entschieden (12/2026): Aus Spec-Abschnitt 10 kommen die Punkte 1–9; „Vorschau mit Schaltern“ (10) nicht. „Ignorieren“
 beim Hinweis „Woher kennen Spieler den Code?“ wird im Dokument unter `meta` gespeichert (synchronisiert, ändert weder
 Spielstand- noch Inhaltsschlüssel, weil die nur aus Version und Daten entstehen).
-- [ ] Grundlage: `tokens-escape.css` (hell auch für „System“), Editor-Zustand mit einer Auswahl (`sel`), Verweis-Index
+- [x] Grundlage: `tokens-escape.css` (hell auch für „System“), Editor-Zustand mit einer Auswahl (`sel`), Verweis-Index
   (`rooms/refs.ts`), Rückgängig/Wiederholen (ein Ziehvorgang = ein Schritt, Strg+Z / Strg+⇧+Z).
-- [ ] Desktop-Layout: Kopfzeile, Struktur-Baum (Suche, Abschnitte, Kurzinfos, Problem-Markierungen, Kontextmenü),
+  (`rooms/selection.ts`, Rückgängig über `core/editor-session.ts` mit Gruppen: Ziehen, Tippen in einem Feld, Pfeiltasten
+  auf einer Fläche, neues Objekt samt Effekt. Tastenkürzel-Kontext `room`.)
+- [x] Desktop-Layout: Kopfzeile, Struktur-Baum (Suche, Abschnitte, Kurzinfos, Problem-Markierungen, Kontextmenü),
   Bühne mit Kopf, Hinweiszeile und Chip-Zeile, Eigenschaften-Panel. Die alten Tabs entfallen.
-- [ ] Panel-Varianten: Fläche (Effekt-Kette, Sichtbarkeit als Satz, Position & Größe), Raum, Raumbild, Schloss,
+  (`ui/views/room-editor/`, CSS in `ui/room-editor.css`. Abweichung: Räume sortiert man über das Kontextmenü („Nach
+  oben/unten“) statt per Ziehen.)
+- [x] Panel-Varianten: Fläche (Effekt-Kette, Sichtbarkeit als Satz, Position & Größe), Raum, Raumbild, Schloss,
   Ansicht, Rätsel, Schalter, Story & Einstellungen; „Verwendet in“, Rückfragen nennen die Zahl der Verweise.
-- [ ] Bühne: Zustände der Flächen, rosa Markierung für Verweise, Modus Raumbild mit Griffen und schwebender
+  (Effekte umordnen mit Alt+↑/↓ oder im Menü des Ziels statt per Ziehen. Nach „Raum wechseln“/„Sieg“ bietet die Kette
+  nichts mehr an. Abweichung: kein „In Bibliothek öffnen“ beim Rätsel, die Kopie kennt ihr Original nicht.)
+- [x] Bühne: Zustände der Flächen, rosa Markierung für Verweise, Modus Raumbild mit Griffen und schwebender
   Werkzeugleiste, Tastatur (Tab, Pfeile, N, Strg+D, Entf, Esc), Ansage der Position.
-- [ ] Prüfung: Status-Knopf (Probleme · Spielbar · Verifiziert), Prüf-Panel mit Stufen, Fehlern und Hinweisen, „Zeigen“.
-- [ ] Tablet (Symbolleiste, Panel mit Reitern) und Handy (Struktur von links, Fenster von unten, kompakte Kopfzeile).
-- [ ] Neue Funktionen: „Tippfläche darauf“, „Gegenstück ‚wenn an‘ anlegen“, „Woher kennen Spieler den Code?“ (mit
+  („Bedingung nicht erfüllt“ heißt: am Start nicht sichtbar. Abweichung: Gegenstände aus dem Katalog nicht aufs Bild
+  ziehen, Antippen setzt sie in die Mitte.)
+- [x] Prüfung: Status-Knopf (Probleme · Spielbar · Verifiziert), Prüf-Panel mit Stufen, Fehlern und Hinweisen, „Zeigen“.
+  (`rooms/issues.ts`. Muss behoben werden: Entwurfs-Probleme, kein Sieg, nicht gewinnbar, bei „nicht gewinnbar“ mit
+  Ursache, wenn ein gebrauchter Schalter nie angeht. Alles andere sind Hinweise, auch nicht selbst gelöste Rätsel; die
+  nennt das Veröffentlichen. Neu als Hinweis: Raum ohne Text beim Betreten, Raum ohne Hinweise. Prüfung 0,3 s nach der
+  letzten Änderung.)
+- [x] Tablet (Symbolleiste, Panel mit Reitern) und Handy (Struktur von links, Fenster von unten, kompakte Kopfzeile).
+  (Struktur als modales Panel: der Rest ist `inert`, Esc schließt, der Fokus kehrt zurück. Abweichung: kein Zoomen mit
+  zwei Fingern auf der Bühne; „Unterseiten“ im Fenster öffnen das ganze Panel an der passenden Stelle.)
+- [x] Neue Funktionen: „Tippfläche darauf“, „Gegenstück ‚wenn an‘ anlegen“, „Woher kennen Spieler den Code?“ (mit
   „Ansicht mit Code anlegen“ und „Ignorieren“), Positionsfelder in Prozent, Tastenkürzel N / Strg+D / Tab.
-- [ ] Texte in `de.ts` und `en.ts`, `ARCHITEKTUR.md`; im Browser geprüft (1440, 1024, 390 px, hell und dunkel, alter
+  (`spotOverItem`, `counterpartSpot`, `hiddenCodes` aus der Prüfung herausgezogen; `meta.codeHintsIgnored`.)
+- [x] Texte in `de.ts` und `en.ts`, `ARCHITEKTUR.md`; im Browser geprüft (1440, 1024, 390 px, hell und dunkel, alter
   Entwurf und Beispielraum).
+  (Headless Chrome, 1440 × 900, 1180 × 820 und 390 × 844 mit Touch, Deutsch und Englisch, dunkel und hell: Beispielraum
+  als eigener Entwurf, Fläche aufziehen, verschieben, Rückgängig/Wiederholen, Pfeile mit Ansage, N, Strg+D, Entf, Esc,
+  Kontextmenü, Effekt-Menü, Gegenstück, Code-Hinweis (Ansicht anlegen, Rückgängig, Ignorieren), Tippfläche auf einem
+  Gegenstand, Prüf-Panel mit „Zeigen“ und Aufblinken, Probespielen und zurück, Struktur-Flyout am Tablet, Fenster am
+  Handy. 69 alte Texte entfernt. Größe: Raum-Chunk 87,5 → 140 kB (gzip 40,8 kB), das Editor-CSS kommt zum Start-CSS
+  dazu (+30 kB, gzip +5 kB).)
 - [ ] Dein Test: Desktop (Maus, Tastatur), Tablet und Handy.
+- [ ] Entscheiden: Editor-CSS nachladen (dafür müsste der Service Worker auch CSS-Teile vorab speichern) oder im
+  Start-CSS lassen.
 
 ## Irgendwann
 - [ ] Hinweis-Knopf in der Steuerleiste des Spiels (vierte Schaltfläche). Offene Fragen: Hinweis ab der aktuellen

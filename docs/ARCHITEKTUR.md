@@ -106,6 +106,9 @@ src/
     room-images.ts        # Standardbilder für Escape-Räume als SVG (M44)
     room-parts.ts         # Bauteile des Raumbaukastens als SVG (M49)
     room-chunk.ts         # alles für Escape-Räume, per import() nachgeladen (M44)
+    views/room-editor/    # Escape-Raum-Editor (M50): index, topbar, outline, stage, inspector*, effect-chain, check-panel …
+    tokens-escape.css     # ergänzende Tokens des Escape-Raum-Editors (M50)
+    room-editor.css       # Styles des Escape-Raum-Editors, nach styles.css eingebunden (M50)
     components/press-guard.ts  # Klick nur, wenn der Druck auf dem Knopf begann (Knöpfe, die beim Lösen erscheinen)
     components/           # dialog, share-dialog, grid-editor, tap, swipe …
     palette.ts            # Rollen-Paletten der Renderer: Standard-CSS und Theme als Inline-Stil (M29)
@@ -135,6 +138,9 @@ src/
     group.ts              # gemeinsam spielen: Codes, Namen, Ereignisse prüfen und nachspielen, Rundenstand (M47)
     round-api.ts          # Runden auf dem Server: starten, beitreten, Ereignisse, Stand abfragen, verlassen (M47)
     compose.ts            # Raumbaukasten: Perspektive, Teile, Farben, Format, Bearbeiten (M49)
+    refs.ts               # Editor: Verweis-Index, wer was benutzt (M50)
+    selection.ts          # Editor: die eine Auswahl, Prüfung nach Änderungen (M50)
+    issues.ts             # Editor: Prüf-Ergebnis als Probleme und Hinweise, Status, Stufen, Ursache (M50)
 supabase/
   migrations/             # SQL, von Hand im Dashboard angewendet
   templates/              # Mail-Vorlagen, Sprache nach user_metadata.lang (M28)
@@ -1340,8 +1346,8 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
   gewählter Teil, Raum und Bereich, Rätsel-Auswahl offen. Jede Änderung läuft als `change(update)` über eine Funktion aus
   `rooms/edit.ts`; gespeichert wird 0,4 s nach der letzten Änderung und beim Routenwechsel. Entwurfs-Probleme und
   Prüfung (`checkEscapeRoom`) sind pro Datenobjekt in einer `WeakMap` zwischengespeichert.
-- **Ansicht** (`ui/views/room-editor.ts`, im nachgeladenen Teil): Teile links, Inhalt in der Mitte, Prüfung rechts;
-  zuerst für den Desktop (bewusste Ausnahme von Regel 6). Bereiche auf der Bühne mit Pointer Events (Aufziehen,
+- **Ansicht** (bis M49 `ui/views/room-editor.ts`, im nachgeladenen Teil): Teile links, Inhalt in der Mitte, Prüfung
+  rechts; zuerst für den Desktop (bewusste Ausnahme von Regel 6). Seit M50 neu aufgebaut, siehe dort. Bereiche auf der Bühne mit Pointer Events (Aufziehen,
   Verschieben, Größe) und Tastatur.
 - **Probespielen:** `AppState.room` mit `test` (Startpunkt und die Daten zum Zeitpunkt des Starts); die Raum-Ansicht
   zeigt dann „Zurück zum Editor“ und speichert nichts. Ein Sieg vom Start setzt `verifiedData` auf genau diese Daten.
@@ -1498,6 +1504,54 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
   Galerie. Die Teile sind Platzhalter im Stil der Standardbilder; der Raum-Chunk wuchs von 68,7 auf 87,5 kB (gzip 26,7
   kB), das Haupt-Bundle blieb bei 325 kB.
 
+### Escape-Raum-Editor, überarbeitet (M50)
+
+Nach der UX/UI-Übergabe in `docs/escape-editor-handoff/` (`ESCAPE_EDITOR_SPEC.md`). Datenformat, Spiellogik und
+`checkEscapeRoom` sind unverändert; nur `hiddenCodes` ist aus der Prüfung herausgezogen, damit der Editor dieselbe Regel
+für „Woher kennen Spieler den Code?“ nutzt.
+
+- **Leitideen:** Die Bühne ist immer sichtbar. Es gibt genau eine Auswahl (`Selection` in `rooms/selection.ts`: Fläche,
+  Raumbild mit Gegenstand, Rätsel, Schloss, Ansicht, Schalter-Übersicht, Story; `null` = der Raum auf der Bühne), und das
+  Eigenschaften-Panel zeigt genau sie. Struktur, Bühne und Panel leiten alle Hervorhebungen daraus ab. Die alten Tabs
+  entfallen; `validSelection` fängt Auswahlen ab, die nach Rückgängig oder Löschen nicht mehr existieren.
+- **Zustand** `RoomEditorState` (`main.ts`): Entwurf und `history` (eine `EditorSession<EscapeRoomDocument>` aus
+  `core/editor-session.ts`), Szene auf der Bühne, `mode` (`areas` | `picture`), `sel`, Suche, zugeklappte Räume, Reiter,
+  offene Panels und `checkedData`. Jede Änderung läuft über `change(update, group)`: Änderungen mit derselben Gruppe
+  hintereinander sind ein Rückgängig-Schritt (ein Ziehvorgang, Tippen in einem Feld, Pfeiltasten auf einer Fläche, ein
+  neues Objekt samt Effekt). Weil `verifiedData` per Referenz verglichen wird, ist ein Raum nach Rückgängig bis zum
+  gewonnenen Stand wieder verifiziert. Tastenkürzel-Kontext `room` (Strg+Z, Strg+⇧+Z/Strg+Y, P, ?).
+- **Verweise** (`rooms/refs.ts`): `buildRefs` baut pro Datenstand einen Index „Ziel → Quellen“ (Effekte von Flächen,
+  `onSolve`, `onOpen`; Bedingungen der Flächen für Schalter). Er liefert „Verwendet in“, „Geht an durch / Abgefragt in“,
+  die Kurzinfos im Baum, die rosa Markierung auf der Bühne (`referringSpots`, auch über ein Schloss oder Rätsel hinweg)
+  und die Zahl in den Rückfragen beim Löschen (`refCount`).
+- **Prüfung** (`rooms/issues.ts`): `collectIssues` macht aus `draftProblems` und `checkEscapeRoom` eine Liste mit Ebene
+  (muss behoben werden: Entwurfs-Probleme, kein Sieg, nicht gewinnbar; sonst Hinweis), Ziel für „Zeigen“ und bei „nicht
+  gewinnbar“ der Ursache, soweit sie in den Daten liegt (ein Schalter, den eine Fläche braucht, den aber nichts
+  einschaltet). Dazu zwei Hinweise nur im Editor: Raum ohne Text beim Betreten, Raum ohne Hinweise. `checkStatus`
+  (Probleme · Spielbar · Verifiziert) und `checkStage` (1–4) für Kopfzeile und Prüf-Panel. Die Prüfung läuft 0,3 s nach
+  der letzten Änderung (`checkedData`), nicht bei jedem Schritt eines Ziehvorgangs; Entwurfs-Probleme (für Probespielen)
+  gelten sofort.
+- **„Ignorieren“** beim Code-Hinweis steht in `meta.codeHintsIgnored` (Schloss-IDs). Das ist bewusst nicht Teil von `data`:
+  Spielstand- und Inhaltsschlüssel bleiben gleich, ältere Apps verwerfen das unbekannte Feld, `loadEscapeRoom` behält nur
+  gültige IDs (sonst wird das Feld still verworfen, der Raum lädt trotzdem). Keine neue Formatversion nötig.
+- **Ansicht** (`ui/views/room-editor/`, im Raum-Chunk): `topbar`, `outline` (mit `rail` fürs Tablet), `stage` (Flächen
+  und Gegenstände als HTML-Knöpfe in Prozent über dem SVG, Pointer Events mit Capture, unter 4 px zählt als Klick,
+  Griffe bei Touch 44 px), `inspector` mit `inspector-scene` (Fläche, Raum, Raumbild mit Baukasten) und
+  `inspector-objects` (Schloss, Ansicht, Rätsel, Schalter, Story), `effect-chain`, `check-panel`, `menu` (Dropdowns und
+  Kontextmenü auf einem gemeinsamen Popover, auch per langem Drücken), `ops` (Duplizieren, Löschen mit Rückfrage,
+  Umbenennen). Neue Funktionen: „Tippfläche darauf“ (`spotOverItem`), „Gegenstück ‚wenn an‘“ (`counterpartSpot`),
+  Positionsfelder in Prozent, Tasten N, Strg+D, Entf, Esc, Tab, Alt+↑/↓ für Effekte, Ansage der Position per
+  `aria-live`. Nach „Raum wechseln“ und „Sieg“ bietet die Effekt-Kette nichts mehr an (`addableEffects`), auch wenn die
+  Logik es erlauben würde.
+- **Layout** (`room-editor.css`, nach `styles.css` in `index.html`, damit die Rücksetzungen in `:where(.ree)` die
+  Grund-Styles der App schlagen): ab 1200 px Struktur · Bühne · Panel; 768–1199 px Symbolleiste mit Flyout und Panel
+  rechts mit Reitern (ausblendbar); darunter Struktur als Panel von links (der Rest ist dann `inert`) und Eigenschaften
+  als nicht modales Fenster von unten (Kurzfassung für Flächen, Leiste „+ Fläche“/„Raum“, Raumbild unter der Bühne). Die
+  Ausnahme „Editor nur für den Desktop“ aus Phase 6 entfällt.
+- **Größe:** Raum-Chunk 87,5 → 140 kB (gzip 26,7 → 40,8 kB), Texte je Sprache +10 kB, Haupt-Bundle +2,5 kB. Das CSS des
+  Editors liegt mit im Start-CSS (77,6 → 108 kB, gzip 13,9 → 18,9 kB); nachladen ginge nur, wenn der Service Worker auch
+  CSS-Teile vorab speichert.
+
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link
   brauchen nie einen Account und nie das Backend.
@@ -1548,7 +1602,7 @@ Ab einer Meldungsschwelle setzt ein Trigger `hidden = true`.
 | `#/c/<id>` | Kette: Übersicht mit Schritten, Abschluss |
 | `#/c/<id>/<n>` | Schritt n einer Kette spielen |
 | `#/room/<id>` | Escape-Raum spielen: Beispiel (M44) oder eigener (M45) |
-| `#/room-edit/<id>` | Escape-Raum-Editor (M45) |
+| `#/room-edit/<id>` | Escape-Raum-Editor (M45, neu aufgebaut in M50) |
 | `#/r/<id>` | veröffentlichter Escape-Raum (M46) |
 | `#/e/<code>` | Escape-Raum aus einem Link (M46) |
 | `#/j/<Code>` | einer Runde beitreten oder weiterspielen (M47) |
