@@ -10,22 +10,25 @@ import { publishDialog } from "../../components/publish-dialog.ts";
 import { shareDialog } from "../../components/share-dialog.ts";
 import { checkPanel } from "./check-panel.ts";
 import { inspector } from "./inspector.ts";
-import { outline } from "./outline.ts";
+import { closeOutline, outline, rail } from "./outline.ts";
 import { stage } from "./stage.ts";
 import { topbar } from "./topbar.ts";
 import type { PickablePuzzle, RoomEditorActions, RoomEditorModel } from "./types.ts";
 
-export type { PickablePuzzle, PictureTab, RoomEditorActions, RoomEditorModel } from "./types.ts";
+export type { AreaTab, PickablePuzzle, PictureTab, RoomEditorActions, RoomEditorModel } from "./types.ts";
 
 export function roomEditorView(model: RoomEditorModel, actions: RoomEditorActions) {
   const hasSelection = model.sel !== null;
-  return html`<div class="ree ${model.outlineOpen ? "outline-open" : ""} ${model.panelOpen ? "panel-open" : ""} ${hasSelection ? "has-selection" : ""}">
-    ${topbar(model, actions)}
+  // While the structure is open as a panel (phone, tablet), the rest is inert: a modal panel with its own focus.
+  const inert = model.outlineOpen && window.matchMedia("(max-width: 1199px)").matches;
+  return html`<div class="ree ${model.outlineOpen ? "outline-open" : ""} ${model.panelOpen ? "panel-open" : ""} ${model.panelHidden ? "panel-hidden" : ""} ${hasSelection ? "has-selection" : ""}">
+    <div class="ree-top-wrap" ?inert=${inert}>${topbar(model, actions)}</div>
     <div class="ree-body">
-      <div class="ree-scrim" aria-hidden="true" @click=${() => actions.setOutlineOpen(false)}></div>
+      <div class="ree-scrim" aria-hidden="true" @click=${() => closeOutline(actions)}></div>
+      <div class="ree-rail-wrap" ?inert=${inert}>${rail(model, actions)}</div>
       ${outline(model, actions)}
-      ${stage(model, actions)}
-      ${inspector(model, actions)}
+      <div class="ree-stage-wrap" ?inert=${inert}>${stage(model, actions)}</div>
+      <div class="ree-panel-wrap" ?inert=${inert}>${inspector(model, actions)}</div>
     </div>
     <p id="ree-live" class="visually-hidden" aria-live="polite"></p>
     ${model.checkOpen ? checkPanel(model, actions) : nothing}

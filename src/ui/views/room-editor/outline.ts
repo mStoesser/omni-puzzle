@@ -20,6 +20,53 @@ import type { ObjectRef } from "./ops.ts";
 import { picture } from "./picture.ts";
 import type { RoomEditorActions, RoomEditorModel } from "./types.ts";
 
+// --- Drawer (phone) and flyout (tablet) ---
+
+let opener: HTMLElement | null = null;
+
+/** Opens the structure as a panel from the left (phone, tablet) and moves the focus into it; `section` scrolls there. */
+export function openOutline(actions: RoomEditorActions, section?: string) {
+  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  actions.setOutlineOpen(true);
+  requestAnimationFrame(() => {
+    if (section) document.getElementById(section)?.scrollIntoView({ block: "start" });
+    document.querySelector<HTMLElement>(".ree-outline-close")?.focus({ preventScroll: true });
+  });
+}
+
+/** Closes it again; the focus goes back to the button that opened it. */
+export function closeOutline(actions: RoomEditorActions) {
+  actions.setOutlineOpen(false);
+  const back = opener;
+  opener = null;
+  requestAnimationFrame(() => back?.isConnected && back.offsetParent !== null && back.focus());
+}
+
+const RAIL: readonly { section: string; label: "roomEdScenes" | "roomEdPuzzles" | "roomEdLocks" | "roomEdViews" | "roomEdFlags"; kinds: readonly string[] }[] = [
+  { section: "ree-sec-scenes", label: "roomEdScenes", kinds: ["scene", "spot"] },
+  { section: "ree-sec-puzzles", label: "roomEdPuzzles", kinds: ["puzzle"] },
+  { section: "ree-sec-locks", label: "roomEdLocks", kinds: ["lock"] },
+  { section: "ree-sec-views", label: "roomEdViews", kinds: ["view"] },
+  { section: "ree-sec-flags", label: "roomEdFlags", kinds: ["flag"] },
+];
+
+/** Tablet: the structure as a rail of sections (count, a dot for problems); a tap opens the flyout there. */
+export function rail(model: RoomEditorModel, actions: RoomEditorActions) {
+  const { data } = model.doc;
+  const counts: Record<string, number> = { "ree-sec-scenes": data.scenes.length, "ree-sec-puzzles": data.puzzles.length, "ree-sec-locks": data.locks.length, "ree-sec-views": data.views.length, "ree-sec-flags": data.flags.length };
+  const warned = (kinds: readonly string[]) => [...model.levels.keys()].some((k) => kinds.includes(k.slice(0, k.indexOf(":"))));
+  return html`<nav class="ree-rail" aria-label=${t("roomEdStructure")}>
+    ${RAIL.map((r) => {
+      const warn = warned(r.kinds);
+      return html`<button type="button" class="ree-rail-button" aria-haspopup="dialog" @click=${() => openOutline(actions, r.section)}>
+        <span class="ree-rail-count" aria-hidden="true">${counts[r.section]}</span>${t(r.label)}
+        ${warn ? html`<span class="ree-rail-dot" aria-hidden="true"></span><span class="visually-hidden">${t("roomEdMarkError")}</span>` : nothing}
+      </button>`;
+    })}
+    <button type="button" class="ree-rail-button" aria-haspopup="dialog" @click=${() => openOutline(actions)}>${icon("bookmark", 20)}${t("roomEdStoryShort")}</button>
+  </nav>`;
+}
+
 /** Short info for a tap area: where it leads or what it opens; "keine Aktion" is a problem. */
 export function spotSummary(data: EscapeRoomData, spot: Spot): { text: string; warn: boolean } {
   const first = spot.action.find((e) => e.do !== "flag") ?? spot.action[0];
@@ -275,10 +322,20 @@ export function outline(model: RoomEditorModel, actions: RoomEditorActions) {
         onClick: () => actions.select({ kind: "flags", flag: f.id }),
       });
     });
-  return html`<nav class="ree-outline" aria-label=${t("roomEdStructure")}>
+  // On phones and tablets the structure is a modal panel when open (the rest of the editor is inert meanwhile).
+  return html`<nav
+    class="ree-outline"
+    aria-label=${t("roomEdStructure")}
+    @keydown=${(e: KeyboardEvent) => {
+      if (e.key === "Escape" && model.outlineOpen && !e.defaultPrevented) {
+        e.preventDefault();
+        closeOutline(actions);
+      }
+    }}
+  >
     <div class="ree-outline-head">
       <h2 class="ree-outline-title">${t("roomEdStructure")}</h2>
-      <button type="button" class="ree-icon quiet ree-outline-close" aria-label=${t("close")} @click=${() => actions.setOutlineOpen(false)}>${icon("close", 18)}</button>
+      <button type="button" class="ree-icon ree-outline-close" aria-label=${t("roomEdCloseStructure")} @click=${() => closeOutline(actions)}>${icon("close", 18)}</button>
     </div>
     <label class="ree-search">
       ${icon("search", 16)}

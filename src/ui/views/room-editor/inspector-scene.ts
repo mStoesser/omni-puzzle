@@ -27,26 +27,42 @@ export function areaPanel(model: RoomEditorModel, actions: RoomEditorActions, sc
   const key = `${scene.id}/${spot.id}`;
   const set = (change: Partial<Omit<Spot, "id">>, group?: string) => actions.change((d) => edit.updateSpot(d, scene.id, spot.id, change), group);
   const o = { kind: "spot", scene: scene.id, spot: spot.id } as const;
-  return html`
+  // Tablet: the cards in tabs (action, visible, name); elsewhere all of them one below the other.
+  return html`<div class="ree-area-panel tab-${model.areaTab}">
     ${panelHead(`${named(scene.name)} › ${t("roomEdKindSpot")}`, named(spot.label), [
       { label: t("roomEdDuplicateSpot"), icon: "copy", onClick: () => ops.duplicate(model, actions, o) },
       { label: t("roomEdRemoveSpot"), icon: "trash", danger: true, onClick: () => ops.remove(model, actions, o) },
     ])}
-    ${card(
+    <div class="ree-area-tabs">
+      ${tabs(
+        t("roomEdPanelSections"),
+        [
+          { value: "action" as const, label: t("roomEdTabAction") },
+          { value: "visible" as const, label: t("roomEdVisible") },
+          { value: "name" as const, label: t("roomEdName") },
+        ],
+        model.areaTab,
+        actions.setAreaTab,
+        "ree-area",
+      )}
+    </div>
+    <div class="ree-area-cards" id="ree-area-panel" role="tabpanel" aria-labelledby="ree-area-tab-${model.areaTab}">
+    <div class="ree-tab-name">${card(
       null,
       textField(t("roomEdName"), spot.label, ROOM_LIMITS.label, (label) => set({ label }, `spot:${key}:label`), { hint: t("roomEdLabelHint"), id: "ree-name" }),
-    )}
-    ${effectChain(model, actions, {
+    )}</div>
+    <div class="ree-tab-action">${effectChain(model, actions, {
       id: `ree-action-${spot.id}`,
       title: t("roomEdWhenTapped"),
       list: spot.action,
       opening: true,
       put: (d, list) => edit.updateSpot(d, scene.id, spot.id, { action: list }),
       note: t("roomEdChainNote"),
-    })}
-    ${visibility(model, actions, scene, spot)}
-    ${positionFields(spot.rect, (rect) => set({ rect }, `spot:${key}:rect`), named(spot.label))}
-  `;
+    })}</div>
+    <div class="ree-tab-visible">${visibility(model, actions, scene, spot)}</div>
+    <div class="ree-tab-name">${positionFields(spot.rect, (rect) => set({ rect }, `spot:${key}:rect`), named(spot.label))}</div>
+    </div>
+  </div>`;
 }
 
 /** "Sichtbar": always, or only while all conditions hold; each condition as a sentence of chips. */

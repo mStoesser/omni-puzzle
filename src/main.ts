@@ -100,7 +100,7 @@ import { roundJoinView } from "./ui/views/round-join.ts";
 import type { RoundJoinModel } from "./ui/views/round-join.ts";
 import type { RoomCheck } from "./rooms/check.ts";
 import type { DraftProblem } from "./rooms/edit.ts";
-import type { PictureTab } from "./ui/views/room-editor/index.ts";
+import type { AreaTab, PictureTab } from "./ui/views/room-editor/index.ts";
 import type { Selection, StageMode } from "./rooms/selection.ts";
 import type { Issue } from "./rooms/issues.ts";
 import type { RoomSave } from "./rooms/save.ts";
@@ -214,6 +214,8 @@ type RoomEditorState = {
   checkOpen: boolean;
   outlineOpen: boolean;
   panelOpen: boolean;
+  panelHidden: boolean;
+  areaTab: AreaTab;
   flash: string | null;
   picker: boolean;
 };
@@ -1254,6 +1256,8 @@ async function openRoomEditor(route: Route & { name: "roomEdit" }) {
     checkOpen: false,
     outlineOpen: false,
     panelOpen: false,
+    panelHidden: false,
+    areaTab: "action",
     flash: null,
     picker: false,
   };
@@ -1479,17 +1483,19 @@ const roomEditorActions = {
   // M50: one selection; tap areas and pictures bring their scene onto the stage and set what dragging edits.
   select: (sel: Selection | null) =>
     setRoomEditor((e) => {
-      const next: RoomEditorState = { ...e, sel, outlineOpen: false };
+      // Phone: a tap area shows the short sheet first; other objects (and nothing) the whole panel or none.
+      const next: RoomEditorState = { ...e, sel, outlineOpen: false, panelOpen: sel !== null && sel.kind !== "spot", panelHidden: sel === null ? e.panelHidden : false };
       if (sel?.kind === "spot") return { ...next, scene: sel.scene, mode: "areas" };
       if (sel?.kind === "picture") {
         const scene = e.doc.data.scenes.find((s) => s.id === sel.scene);
         const built = scene !== undefined && "compose" in scene.image;
         return { ...next, scene: sel.scene, mode: built ? "picture" : e.mode, pictureTab: sel.item !== null ? "items" : e.pictureTab };
       }
-      if (sel?.kind === "view" && sel.item !== null) return { ...next, pictureTab: "items" };
-      return next;
+      // Anything else is edited with the tap areas visible (references show there in pink).
+      if (sel?.kind === "view" && sel.item !== null) return { ...next, mode: "areas", pictureTab: "items" };
+      return { ...next, mode: "areas" };
     }),
-  showScene: (scene: string) => setRoomEditor((e) => ({ ...e, scene, sel: null, mode: "areas", outlineOpen: false })),
+  showScene: (scene: string) => setRoomEditor((e) => ({ ...e, scene, sel: null, mode: "areas", outlineOpen: false, panelOpen: false })),
   setMode: (mode: StageMode) =>
     setRoomEditor((e) => {
       if (mode === e.mode) return e;
@@ -1502,6 +1508,8 @@ const roomEditorActions = {
   setCheckOpen: (checkOpen: boolean) => setRoomEditor((e) => ({ ...e, checkOpen })),
   setOutlineOpen: (outlineOpen: boolean) => setRoomEditor((e) => ({ ...e, outlineOpen })),
   setPanelOpen: (panelOpen: boolean) => setRoomEditor((e) => ({ ...e, panelOpen })),
+  setPanelHidden: (panelHidden: boolean) => setRoomEditor((e) => ({ ...e, panelHidden })),
+  setAreaTab: (areaTab: AreaTab) => setRoomEditor((e) => ({ ...e, areaTab })),
   flash: (key: string) => {
     setRoomEditor((e) => ({ ...e, flash: key }));
     setTimeout(() => setRoomEditor((e) => (e.flash === key ? { ...e, flash: null } : e)), 1600);
@@ -1616,6 +1624,8 @@ function roomEditorModel(state: AppState, editor: RoomEditorState) {
     checkOpen: editor.checkOpen,
     outlineOpen: editor.outlineOpen,
     panelOpen: editor.panelOpen,
+    panelHidden: editor.panelHidden,
+    areaTab: editor.areaTab,
     flash: editor.flash,
     picker,
     images: localImages,

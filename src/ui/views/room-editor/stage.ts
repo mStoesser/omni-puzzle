@@ -15,7 +15,7 @@ import { icon } from "../../icons.ts";
 import { effectSentence } from "./effect-chain.ts";
 import { itemName, named } from "./names.ts";
 import * as ops from "./ops.ts";
-import { spotSummary } from "./outline.ts";
+import { openOutline, spotSummary } from "./outline.ts";
 import { picture } from "./picture.ts";
 import type { RoomEditorActions, RoomEditorModel } from "./types.ts";
 
@@ -109,7 +109,7 @@ export function stage(model: RoomEditorModel, actions: RoomEditorActions) {
   const mode = built ? model.mode : "areas";
   return html`<section class="ree-stage" aria-labelledby="ree-stage-title">
     <div class="ree-stage-head">
-      <button type="button" class="ree-scene-button" aria-label=${t("roomEdOpenStructure")} @click=${() => actions.setOutlineOpen(true)}>${icon("grid", 16)}<span>${named(scene.name)}</span></button>
+      <button type="button" class="ree-scene-button" aria-haspopup="dialog" aria-label=${t("roomEdOpenStructureAt", { name: named(scene.name) })} @click=${() => openOutline(actions)}>${icon("grid", 16)}<span>${named(scene.name)}</span></button>
       <div class="ree-stage-name">
         <h2 id="ree-stage-title">${named(scene.name)}</h2>
         ${scene.id === data.start ? html`<span class="ree-start">${icon("flag", 13)}${t("roomEdStartBadge")}</span>` : nothing}
@@ -139,9 +139,11 @@ export function stage(model: RoomEditorModel, actions: RoomEditorActions) {
         })}
       </div>
       <button type="button" class="ree-test-here secondary" ?disabled=${model.problems.length > 0} @click=${() => actions.testPlay(scene.id)}>${icon("play", 13)}${t("roomEdTestHere")}</button>
+      ${model.panelHidden ? html`<button type="button" class="ree-show-panel ree-icon" aria-label=${t("roomEdShowPanel")} title=${t("roomEdShowPanel")} @click=${() => actions.setPanelHidden(false)}>${icon("sliders", 18)}</button>` : nothing}
     </div>
     ${mode === "areas" ? areasBox(model, actions, scene) : itemsBox(model, actions, scene, built!)}
     <p class="ree-stage-hint" id="ree-stage-hint">${t(mode === "areas" ? "roomEdAreasHint" : "roomEdItemsHint")}</p>
+    <p class="ree-stage-hint short" aria-hidden="true">${t(mode === "areas" ? "roomEdAreasHintShort" : "roomEdItemsHintShort")}</p>
     ${mode === "areas" ? areaChips(model, actions, scene) : itemChips(model, actions, scene, built!)}
   </section>`;
 }

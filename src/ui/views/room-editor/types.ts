@@ -17,6 +17,9 @@ export type PickablePuzzle = { id: string; title: string; typeName: MessageKey }
 /** The tabs of a built picture in the panel. */
 export type PictureTab = "walls" | "surfaces" | "items";
 
+/** Tablet: the tap area panel in tabs. */
+export type AreaTab = "action" | "visible" | "name";
+
 export type RoomEditorModel = {
   doc: EscapeRoomDocument;
   verified: boolean; // won by the creator in test play from the start, with exactly this data
@@ -37,7 +40,9 @@ export type RoomEditorModel = {
   pictureTab: PictureTab;
   checkOpen: boolean;
   outlineOpen: boolean; // tablet flyout / phone drawer
-  panelOpen: boolean; // tablet: the panel is shown; phone: the sheet is expanded
+  panelOpen: boolean; // phone: the sheet is expanded
+  panelHidden: boolean; // tablet: the panel is hidden (the stage gets wider)
+  areaTab: AreaTab;
   flash: string | null; // "spot:<scene>/<spot>" blinks on the stage ("Zeigen")
   picker: readonly PickablePuzzle[] | null; // the puzzle picker is open
   images: ImageSource;
@@ -67,6 +72,8 @@ export type RoomEditorActions = {
   setCheckOpen(open: boolean): void;
   setOutlineOpen(open: boolean): void;
   setPanelOpen(open: boolean): void;
+  setPanelHidden(hidden: boolean): void;
+  setAreaTab(tab: AreaTab): void;
   /** Lets a tap area blink on the stage. */
   flash(key: string): void;
   /** Stores an own picture and returns its key; `crop` = cut to 16:9 (scenes). Rejects (with a notice) on failure. */
