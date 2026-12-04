@@ -1275,4 +1275,8 @@ export const de = {
   myRoomsWithdrawConfirm: "„{title}“ wirklich zurückziehen? Der Escape-Raum bleibt in deiner Bibliothek.",
   myRoomsWithdrawn: "Der Escape-Raum wurde zurückgezogen.",
   moderationRoom: "Escape-Raum · {scenes}",
+  // M50: escape room editor, redesign
+  roomEdKeyNew: "Neue Fläche in der Bildmitte",
+  roomEdKeyDuplicate: "Duplizieren",
+  roomEdKeyDelete: "Löschen",
 } as const;

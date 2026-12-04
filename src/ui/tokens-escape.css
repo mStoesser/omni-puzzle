@@ -1,0 +1,73 @@
+/* Knobelkiste – additional tokens for the escape room editor (M50), from docs/escape-editor-handoff/tokens-escape.css.
+   On top of tokens.css; light values also for the setting "System", like tokens.css. */
+
+:root {
+  /* Type color of escape rooms; also marks "points to the selection" */
+  --kk-type-escape: #F59AC6;
+  --kk-type-escape-tint: rgba(245, 154, 198, .14);
+  --kk-type-escape-tint-strong: rgba(245, 154, 198, .18);
+
+  /* Problems (on purpose not yellow: yellow = brand + selection) */
+  --kk-warn: #FFA057;
+  --kk-warn-text: #FFC08F;
+  --kk-warn-tint: rgba(255, 160, 87, .10);
+  --kk-warn-line: rgba(255, 160, 87, .45);
+  --kk-on-warn: #1C1200;
+
+  /* Selection on the stage */
+  --kk-select: var(--kk-brand);
+  --kk-select-fill: rgba(255, 211, 77, .14);
+
+  /* Tap areas on the stage */
+  --kk-area-line: rgba(255, 255, 255, .75);
+  --kk-area-fill: rgba(15, 17, 21, .12);
+  --kk-area-hidden: rgba(255, 255, 255, .45);
+  --kk-area-label-bg: rgba(15, 17, 21, .85);
+
+  /* Effect types */
+  --kk-fx-puzzle: var(--kk-type-quiz);
+  --kk-fx-puzzle-tint: var(--kk-type-quiz-tint);
+  --kk-fx-lock: var(--kk-type-rushhour);
+  --kk-fx-lock-tint: var(--kk-type-rushhour-tint);
+  --kk-fx-view: var(--kk-type-laser);
+  --kk-fx-view-tint: var(--kk-type-laser-tint);
+  --kk-fx-switch: var(--kk-ok);
+  --kk-fx-switch-tint: var(--kk-ok-tint);
+  --kk-fx-room: #8FB4FF;
+  --kk-fx-room-tint: rgba(143, 180, 255, .15);
+  --kk-fx-win: var(--kk-brand-ink);
+  --kk-fx-win-tint: var(--kk-brand-tint);
+
+  /* Sizes */
+  --kk-stage-radius: 14px;
+  --kk-handle: 12px; /* visible; hit area 44px on touch */
+  --kk-item-handle: 28px; /* side handles of items */
+  --kk-outline-w: 260px; /* 240–280 */
+  --kk-panel-w: 340px; /* 320–360 */
+  --kk-rail-w: 76px; /* tablet */
+  --kk-drawer-w: 332px; /* phone, structure */
+}
+
+:root[data-theme="light"] {
+  --kk-type-escape: #C2387F;
+  --kk-type-escape-tint: rgba(194, 56, 127, .10);
+  --kk-type-escape-tint-strong: rgba(194, 56, 127, .14);
+  --kk-warn: #C2410C;
+  --kk-warn-text: #9A3412;
+  --kk-warn-tint: rgba(194, 65, 12, .08);
+  --kk-warn-line: rgba(194, 65, 12, .40);
+  --kk-on-warn: #FFFFFF;
+  --kk-select-fill: rgba(255, 201, 51, .22);
+  --kk-fx-room: #2F5FC4;
+  --kk-fx-room-tint: rgba(47, 95, 196, .12);
+}
+
+@media (prefers-color-scheme: light) {
+  /* Setting "System": the same values as [data-theme="light"] */
+  :root:not([data-theme]) {
+    --kk-type-escape: #C2387F; --kk-type-escape-tint: rgba(194, 56, 127, .10); --kk-type-escape-tint-strong: rgba(194, 56, 127, .14);
+    --kk-warn: #C2410C; --kk-warn-text: #9A3412; --kk-warn-tint: rgba(194, 65, 12, .08); --kk-warn-line: rgba(194, 65, 12, .40);
+    --kk-on-warn: #FFFFFF; --kk-select-fill: rgba(255, 201, 51, .22);
+    --kk-fx-room: #2F5FC4; --kk-fx-room-tint: rgba(47, 95, 196, .12);
+  }
+}

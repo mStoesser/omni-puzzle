@@ -1279,4 +1279,8 @@ export const en: Messages = {
   myRoomsWithdrawConfirm: "Really withdraw “{title}”? The escape room stays in your library.",
   myRoomsWithdrawn: "The escape room has been withdrawn.",
   moderationRoom: "Escape room · {scenes}",
+  // M50: escape room editor, redesign
+  roomEdKeyNew: "New tap area in the middle of the picture",
+  roomEdKeyDuplicate: "Duplicate",
+  roomEdKeyDelete: "Delete",
 };

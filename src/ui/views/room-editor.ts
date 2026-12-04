@@ -51,9 +51,14 @@ export type RoomEditorModel = {
 };
 
 export type RoomEditorActions = {
-  setMeta(change: Partial<EscapeRoomMeta>): void;
-  /** Every change of the room's data goes through a pure function of rooms/edit.ts. */
-  change(update: (data: EscapeRoomData) => EscapeRoomData): void;
+  setMeta(change: Partial<EscapeRoomMeta>, group?: string): void;
+  /**
+   * Every change of the room's data goes through a pure function of rooms/edit.ts. Changes with the same `group` in a
+   * row are one undo step (a drag, typing in one field).
+   */
+  change(update: (data: EscapeRoomData) => EscapeRoomData, group?: string): void;
+  undo(): void;
+  redo(): void;
   setSection(section: RoomEditorSection): void;
   select(scene: string, spot: string | null): void;
   setLayer(layer: StageLayer): void;

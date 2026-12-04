@@ -4,8 +4,11 @@
 
 import type { MessageKey } from "../i18n/t.ts";
 
-/** Where the key was pressed: playing, building in the editor, or test play inside the editor. */
-export type ShortcutContext = "play" | "editor" | "test";
+/**
+ * Where the key was pressed: playing, building in the editor, test play inside the editor, or building an escape room
+ * (M50: undo, redo and test play; its stage handles its own keys).
+ */
+export type ShortcutContext = "play" | "editor" | "test" | "room";
 
 export type Shortcut =
   | { action: "undo" }
@@ -41,7 +44,7 @@ export function shortcutFor(input: KeyInput, context: ShortcutContext, mac: bool
   if (input.key === "?") return { action: "help" };
   if (input.key === "Escape" && !input.shiftKey && context === "play") return { action: "leaveFull" };
   if (input.shiftKey) return null;
-  if (key === "r" && context !== "editor") return { action: "restart" };
+  if (key === "r" && (context === "play" || context === "test")) return { action: "restart" };
   if (key === "p" && context !== "play") return { action: "mode" };
   if (key === "f" && context === "play") return { action: "fullscreen" };
   if (context === "editor" && /^[0-9]$/.test(key)) return { action: "tool", index: key === "0" ? 9 : Number(key) - 1 };
@@ -76,15 +79,16 @@ export type ShortcutRow = { combos: readonly KeyCombo[]; label: MessageKey };
 export function shortcutRows(context: ShortcutContext, mac: boolean, ctrl: string, undo = true): ShortcutRow[] {
   const mod = mac ? "⌘" : ctrl;
   const rows: ShortcutRow[] = [];
-  if (context === "editor" || undo) {
+  if (context === "editor" || context === "room" || undo) {
     rows.push({ combos: [[mod, "Z"]], label: "undo" });
     rows.push({ combos: mac ? [[mod, "⇧", "Z"]] : [[mod, "Y"], [mod, "⇧", "Z"]], label: "redo" });
   }
-  if (context !== "editor") rows.push({ combos: [["R"]], label: "restart" });
+  if (context === "play" || context === "test") rows.push({ combos: [["R"]], label: "restart" });
   if (context === "play" || context === "test") rows.push({ combos: [["←", "↑", "→", "↓"], ["W", "A", "S", "D"]], label: "shortcutsMove" });
   if (context === "play") rows.push({ combos: [["F"]], label: "fullscreen" });
   if (context === "editor") rows.push({ combos: [["1 … 9", "0"]], label: "shortcutsTool" });
-  if (context !== "play") rows.push({ combos: [["P"]], label: context === "editor" ? "testPlay" : "shortcutsBuild" });
+  if (context === "room") rows.push({ combos: [["N"]], label: "roomEdKeyNew" }, { combos: [[mod, "D"]], label: "roomEdKeyDuplicate" }, { combos: [["⌦"], ["⌫"]], label: "roomEdKeyDelete" });
+  if (context !== "play") rows.push({ combos: [["P"]], label: context === "test" ? "shortcutsBuild" : "testPlay" });
   rows.push({ combos: [["?"]], label: "shortcutsHelp" });
   return rows;
 }

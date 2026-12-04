@@ -72,6 +72,7 @@ test("the overview lists what works in each context", () => {
   assert.deepEqual(labels(shortcutRows("play", false, "Strg")), ["undo", "redo", "restart", "shortcutsMove", "fullscreen", "shortcutsHelp"]);
   assert.deepEqual(labels(shortcutRows("play", false, "Strg", false)), ["restart", "shortcutsMove", "fullscreen", "shortcutsHelp"]); // quiz
   assert.deepEqual(labels(shortcutRows("editor", false, "Strg")), ["undo", "redo", "shortcutsTool", "testPlay", "shortcutsHelp"]);
+  assert.deepEqual(labels(shortcutRows("room", false, "Strg")), ["undo", "redo", "roomEdKeyNew", "roomEdKeyDuplicate", "roomEdKeyDelete", "testPlay", "shortcutsHelp"]);
   assert.deepEqual(labels(shortcutRows("test", false, "Strg")), ["undo", "redo", "restart", "shortcutsMove", "shortcutsBuild", "shortcutsHelp"]);
   assert.deepEqual(shortcutRows("play", false, "Strg")[0]!.combos, [["Strg", "Z"]]);
   assert.deepEqual(shortcutRows("play", true, "Strg")[1]!.combos, [["⌘", "⇧", "Z"]]);
@@ -102,4 +103,13 @@ test("Escape while playing asks to leave the full screen, nowhere else", () => {
   assert.equal(shortcutFor(press("Escape"), "test", false), null);
   assert.equal(shortcutFor(press("Escape"), "editor", false), null);
   assert.equal(shortcutFor(press("Escape", { ctrlKey: true }), "play", false), null);
+});
+
+test("escape room editor (M50): undo, redo, test play and help; no restart, tools or full screen", () => {
+  const key = (k: string, mods: Partial<KeyInput> = {}): KeyInput => ({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...mods });
+  assert.deepEqual(shortcutFor(key("z", { ctrlKey: true }), "room", false), { action: "undo" });
+  assert.deepEqual(shortcutFor(key("Z", { ctrlKey: true, shiftKey: true }), "room", false), { action: "redo" });
+  assert.deepEqual(shortcutFor(key("p"), "room", false), { action: "mode" });
+  assert.deepEqual(shortcutFor(key("?"), "room", false), { action: "help" });
+  for (const k of ["r", "1", "f", "Escape"]) assert.equal(shortcutFor(key(k), "room", false), null);
 });

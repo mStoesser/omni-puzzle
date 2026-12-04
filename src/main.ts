@@ -196,6 +196,8 @@ type RoomSource = { kind: "local" } | { kind: "shared" } | { kind: "published"; 
 type RoomEditorState = {
   id: string;
   doc: EscapeRoomDocument; // a draft (loadEscapeRoom with `draft`)
+  /** M50: undo and redo; snapshots of the whole document, `doc` is always its current one. */
+  history: EditorSession<EscapeRoomDocument>;
   /** The data the creator won in test play from the start; compared by reference, like `verifiedData` of puzzles. */
   verifiedData: EscapeRoomData | undefined;
   section: RoomEditorSection;
@@ -1230,6 +1232,7 @@ async function openRoomEditor(route: Route & { name: "roomEdit" }) {
   const editor: RoomEditorState = {
     id: record.id,
     doc,
+    history: editing.createEditorSession(doc, ""),
     verifiedData: doc.meta.verified ? doc.data : undefined,
     section: "scenes",
     scene: doc.data.start,
@@ -1255,6 +1258,42 @@ async function createRoom() {
 
 function setRoomEditor(change: (editor: RoomEditorState) => RoomEditorState) {
   store.set((state) => (state.roomEditor ? { ...state, roomEditor: change(state.roomEditor) } : state));
+}
+
+/**
+ * M50: changes with the same group key in a row form one undo step (one drag, typing in one field). Another key, no
+ * key, or an undo starts a new step.
+ */
+let roomGroupKey: string | null = null;
+let roomGroupNo = 0;
+
+function roomGroup(key: string | undefined): number | undefined {
+  if (key === undefined) {
+    roomGroupKey = null;
+    return undefined;
+  }
+  if (key !== roomGroupKey) {
+    roomGroupKey = key;
+    roomGroupNo++;
+  }
+  return roomGroupNo;
+}
+
+/** A new version of the edited document, recorded for undo. */
+function setRoomDoc(doc: EscapeRoomDocument, group?: string) {
+  const no = roomGroup(group);
+  setRoomEditor((e) => ({ ...e, doc, history: editing.updateData(e.history, doc, no) }));
+  roomEditorChanged();
+}
+
+function moveRoomHistory(step: "undo" | "redo") {
+  const editor = store.get().roomEditor;
+  if (!editor) return;
+  const history = step === "undo" ? editing.undoEdit(editor.history) : editing.redoEdit(editor.history);
+  if (history === editor.history) return;
+  roomGroup(undefined);
+  setRoomEditor((e) => ({ ...e, history, doc: editing.currentData(history) }));
+  roomEditorChanged();
 }
 
 let roomSaveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1390,23 +1429,24 @@ const roomEditorActions = {
     publish: (description: string) => void publishRoom(description),
     close: () => patch({ publish: null }),
   },
-  setMeta: (change: Partial<EscapeRoomMeta>) => {
-    setRoomEditor((e) => {
-      const meta = { ...e.doc.meta, ...change };
-      for (const key of Object.keys(change) as (keyof EscapeRoomMeta)[]) if (change[key] === undefined) delete meta[key];
-      return { ...e, doc: { ...e.doc, meta } };
-    });
-    roomEditorChanged();
+  setMeta: (change: Partial<EscapeRoomMeta>, group?: string) => {
+    const editor = store.get().roomEditor;
+    if (!editor) return;
+    const meta = { ...editor.doc.meta, ...change };
+    for (const key of Object.keys(change) as (keyof EscapeRoomMeta)[]) if (change[key] === undefined) delete meta[key];
+    setRoomDoc({ ...editor.doc, meta }, group);
   },
-  change: (update: (data: EscapeRoomData) => EscapeRoomData) => {
+  /** `group`: see roomGroup (M50). */
+  change: (update: (data: EscapeRoomData) => EscapeRoomData, group?: string) => {
     const editor = store.get().roomEditor;
     if (!editor) return;
     const data = update(editor.doc.data);
     if (data === editor.doc.data) return;
     // M49: the version follows the data (built pictures need 2), as loadEscapeRoom gives it.
-    setRoomEditor((e) => ({ ...e, doc: { ...e.doc, version: rooms().roomVersion(data), data } }));
-    roomEditorChanged();
+    setRoomDoc({ ...editor.doc, version: rooms().roomVersion(data), data }, group);
   },
+  undo: () => moveRoomHistory("undo"),
+  redo: () => moveRoomHistory("redo"),
   setSection: (section: RoomEditorSection) => setRoomEditor((e) => ({ ...e, section })),
   select: (scene: string, spot: string | null) => setRoomEditor((e) => ({ ...e, scene, spot, item: scene === e.scene ? e.item : null })),
   setLayer: (layer: StageLayer) => setRoomEditor((e) => ({ ...e, layer })),
@@ -4057,6 +4097,7 @@ function presentationOf(state: AppState): Presentation {
 
 function shortcutContext(state: AppState): ShortcutContext | null {
   if (navSection(state.route) !== "focus") return null;
+  if (state.route.name === "roomEdit") return state.roomEditor && !state.room ? "room" : null; // M50
   if (state.route.name === "new" || state.route.name === "edit") {
     if (!state.editor) return null;
     return state.play?.origin === "test" ? "test" : "editor";
@@ -4091,7 +4132,8 @@ function onShortcutKey(e: KeyboardEvent) {
       break;
     case "undo":
     case "redo":
-      if (context === "editor") editorActions[shortcut.action]();
+      if (context === "room") roomEditorActions[shortcut.action]();
+      else if (context === "editor") editorActions[shortcut.action]();
       else if (undo) playActions[shortcut.action]();
       else return;
       break;
@@ -4102,7 +4144,8 @@ function onShortcutKey(e: KeyboardEvent) {
       if (confirm(t("restartConfirm"))) playActions.restart();
       return;
     case "mode":
-      if (context === "editor") editorActions.testPlay();
+      if (context === "room") roomEditorActions.testPlay(null);
+      else if (context === "editor") editorActions.testPlay();
       else editorActions.backToEditor();
       break;
     case "fullscreen":
