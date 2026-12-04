@@ -1283,6 +1283,32 @@ nur die Zeichnung hinter einer ID.
 - [x] Dein Test: Raum mit gebautem Bild bauen, spielen, per Link teilen, veröffentlichen (Titelbild in der Galerie),
   auf einem zweiten Gerät synchronisieren; auf dem Handy quer spielen.
 
+### M50 – Escape-Raum: Editor überarbeiten
+Neuer Aufbau des Editors nach der UX/UI-Übergabe in `docs/escape-editor-handoff/` (`ESCAPE_EDITOR_SPEC.md`, Screenshots).
+Spiellogik, Datenformat und Prüf-Algorithmus bleiben; vorhandene Entwürfe laden weiter. Die Bühne ist immer sichtbar,
+es gibt genau eine Auswahl und ein Eigenschaften-Panel dazu, einen Struktur-Baum statt der Tabs, Verweise in beide
+Richtungen und die Prüfung als Status in der Kopfzeile. Neu gilt der Editor auch für Tablet und Handy (die Ausnahme von
+Regel 6 aus Phase 6 entfällt).
+
+Entschieden (12/2026): Aus Spec-Abschnitt 10 kommen die Punkte 1–9; „Vorschau mit Schaltern“ (10) nicht. „Ignorieren“
+beim Hinweis „Woher kennen Spieler den Code?“ wird im Dokument unter `meta` gespeichert (synchronisiert, ändert weder
+Spielstand- noch Inhaltsschlüssel, weil die nur aus Version und Daten entstehen).
+- [ ] Grundlage: `tokens-escape.css` (hell auch für „System“), Editor-Zustand mit einer Auswahl (`sel`), Verweis-Index
+  (`rooms/refs.ts`), Rückgängig/Wiederholen (ein Ziehvorgang = ein Schritt, Strg+Z / Strg+⇧+Z).
+- [ ] Desktop-Layout: Kopfzeile, Struktur-Baum (Suche, Abschnitte, Kurzinfos, Problem-Markierungen, Kontextmenü),
+  Bühne mit Kopf, Hinweiszeile und Chip-Zeile, Eigenschaften-Panel. Die alten Tabs entfallen.
+- [ ] Panel-Varianten: Fläche (Effekt-Kette, Sichtbarkeit als Satz, Position & Größe), Raum, Raumbild, Schloss,
+  Ansicht, Rätsel, Schalter, Story & Einstellungen; „Verwendet in“, Rückfragen nennen die Zahl der Verweise.
+- [ ] Bühne: Zustände der Flächen, rosa Markierung für Verweise, Modus Raumbild mit Griffen und schwebender
+  Werkzeugleiste, Tastatur (Tab, Pfeile, N, Strg+D, Entf, Esc), Ansage der Position.
+- [ ] Prüfung: Status-Knopf (Probleme · Spielbar · Verifiziert), Prüf-Panel mit Stufen, Fehlern und Hinweisen, „Zeigen“.
+- [ ] Tablet (Symbolleiste, Panel mit Reitern) und Handy (Struktur von links, Fenster von unten, kompakte Kopfzeile).
+- [ ] Neue Funktionen: „Tippfläche darauf“, „Gegenstück ‚wenn an‘ anlegen“, „Woher kennen Spieler den Code?“ (mit
+  „Ansicht mit Code anlegen“ und „Ignorieren“), Positionsfelder in Prozent, Tastenkürzel N / Strg+D / Tab.
+- [ ] Texte in `de.ts` und `en.ts`, `ARCHITEKTUR.md`; im Browser geprüft (1440, 1024, 390 px, hell und dunkel, alter
+  Entwurf und Beispielraum).
+- [ ] Dein Test: Desktop (Maus, Tastatur), Tablet und Handy.
+
 ## Irgendwann
 - [ ] Hinweis-Knopf in der Steuerleiste des Spiels (vierte Schaltfläche). Offene Fragen: Hinweis ab der aktuellen
   Stellung (Solver von einem Zustand aus, Core-Erweiterung), Typen ohne Solver (Nonogramm, Quiz), zählt eine Lösung
