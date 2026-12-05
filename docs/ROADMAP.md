@@ -1331,6 +1331,8 @@ Spielstand- noch Inhaltsschlüssel, weil die nur aus Version und Daten entstehen
 - [x] Dein Test: Desktop (Maus, Tastatur), Tablet und Handy.
 - [x] Entscheiden: Editor-CSS nachladen (dafür müsste der Service Worker auch CSS-Teile vorab speichern) oder im
   Start-CSS lassen. (Entschieden: vorerst im Start-CSS lassen.)
+- [x] Breite Bildschirme: Die Bühne wird höchstens 1100 px breit (und nur so hoch, dass Kopf, Hinweis und Chips
+  noch passen) und steht mittig, mit Abstand zu Struktur und Panel.
 
 ## Irgendwann
 - [ ] Hinweis-Knopf in der Steuerleiste des Spiels (vierte Schaltfläche). Offene Fragen: Hinweis ab der aktuellen

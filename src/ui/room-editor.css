@@ -2658,6 +2658,14 @@
     padding: 0;
   }
 
+  /* Wide screens: the stage column grows, the picture does not (at most 1100 px wide and so high that head, hint and
+     chips still fit); it stays centred with room to the structure and the panel. */
+  .ree-stage > * {
+    width: 100%;
+    max-width: min(1100px, (100dvh - 280px) * 16 / 9);
+    margin-inline: auto;
+  }
+
   .ree-outline {
     position: static;
     width: auto;
