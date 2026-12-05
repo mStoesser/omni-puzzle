@@ -1328,9 +1328,9 @@ Spielstand- noch Inhaltsschlüssel, weil die nur aus Version und Daten entstehen
   Gegenstand, Prüf-Panel mit „Zeigen“ und Aufblinken, Probespielen und zurück, Struktur-Flyout am Tablet, Fenster am
   Handy. 69 alte Texte entfernt. Größe: Raum-Chunk 87,5 → 140 kB (gzip 40,8 kB), das Editor-CSS kommt zum Start-CSS
   dazu (+30 kB, gzip +5 kB).)
-- [ ] Dein Test: Desktop (Maus, Tastatur), Tablet und Handy.
-- [ ] Entscheiden: Editor-CSS nachladen (dafür müsste der Service Worker auch CSS-Teile vorab speichern) oder im
-  Start-CSS lassen.
+- [x] Dein Test: Desktop (Maus, Tastatur), Tablet und Handy.
+- [x] Entscheiden: Editor-CSS nachladen (dafür müsste der Service Worker auch CSS-Teile vorab speichern) oder im
+  Start-CSS lassen. (Entschieden: vorerst im Start-CSS lassen.)
 
 ## Irgendwann
 - [ ] Hinweis-Knopf in der Steuerleiste des Spiels (vierte Schaltfläche). Offene Fragen: Hinweis ab der aktuellen

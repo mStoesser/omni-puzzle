@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Escape-Editor – Schloss</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1115}
+.ee{font-family:Inter,system-ui,sans-serif;color:#F3F4F6;background:#0F1115}
+.ee *{box-sizing:border-box}
+.ee button,.ee input{font:inherit;color:inherit}
+.ee h2,.ee h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif}
+.ee p{margin:0}
+a{color:#FFD34D}a:hover{color:#FFE38A}
+</style>
+</helmet>
+<div class="ee" style="min-height: 100%">
+
+<dc-import name="EscTopbar" status="draft" hint-size="100%,72px"></dc-import>
+
+<main style="padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 240px; max-width: 280px">
+<dc-import name="EscOutline" sel="lock" hint-size="100%,760px"></dc-import>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0">
+<dc-import name="EscStage" mode="areas" sel="ref-chest" hint-size="100%,620px"></dc-import>
+</div>
+
+<aside aria-label="Schloss" style="flex: 1 1 320px; max-width: 360px; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 11px; background: rgba(255,138,102,.16); color: #FF8A66; display: grid; place-items: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+<div style="flex: 1; min-width: 0"><p style="font-size: 12px; color: #A1A8B5">Schloss</p><h2 style="font-size: 22px">Truhe</h2></div>
+<button aria-label="Schloss löschen" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,118,118,.35); background: transparent; color: #FF7676; display: grid; place-items: center; cursor: pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+</div>
+
+<section style="background: #171A21; border: 1px solid #2A2F3A; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Name
+<input value="Truhe" style="height: 40px; border-radius: 10px; border: 1px solid #2A2F3A; background: #0F1115; padding: 0 12px; font-size: 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Frage über dem Code-Feld <span style="font-weight: 400; color: #A1A8B5; margin-top: -4px">optional</span>
+<input placeholder="z. B. „Drei Ziffern“" style="height: 40px; border-radius: 10px; border: 1px solid #2A2F3A; background: #0F1115; padding: 0 12px; font-size: 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Code
+<input value="123" style="height: 44px; border-radius: 10px; border: 1px solid #2A2F3A; background: #0F1115; padding: 0 12px; font: 600 18px 'Space Grotesk', sans-serif; letter-spacing: 0.2em"></label>
+<p style="font-size: 12px; color: #A1A8B5; margin-top: -6px">Leerzeichen sowie Groß- und Kleinschreibung zählen nicht.</p>
+</section>
+
+<section style="background: rgba(255,160,87,.08); border: 1px solid rgba(255,160,87,.35); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<p style="font-size: 14px; font-weight: 600; color: #FFC08F; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>Woher kennen Spieler den Code?</p>
+<p style="font-size: 13px; color: #D6D9DF; line-height: 1.45">„123“ steht noch nirgends im Spiel – weder in einer Ansicht noch als Ergebnis eines Rätsels.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button style="height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid #2A2F3A; background: #171A21; font-size: 13px; font-weight: 600; cursor: pointer">Ansicht mit Code anlegen</button>
+<button style="height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: transparent; color: #A1A8B5; font-size: 13px; cursor: pointer">Ignorieren</button>
+</div>
+</section>
+
+<section style="background: #171A21; border: 1px solid #2A2F3A; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="font-size: 15px">Nach dem Öffnen</h3>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #2A2F3A; border-radius: 12px; background: #1F232C">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 9px; background: rgba(91,227,141,.14); color: #5BE38D; display: grid; place-items: center; flex: none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="5"></rect><circle cx="16" cy="12" r="3" fill="currentColor"></circle></svg></span>
+<div style="flex: 1"><p style="font-size: 12px; color: #A1A8B5">Schalter einschalten</p><p style="font-size: 14px; font-weight: 600">„Truhe offen“</p></div>
+<button aria-label="Effekt entfernen" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #A1A8B5; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<button style="height: 40px; border-radius: 10px; border: 1px dashed #2A2F3A; background: transparent; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Effekt hinzufügen</button>
+<p style="font-size: 12px; color: #A1A8B5">Tippt man ein offenes Schloss erneut an, passiert dasselbe noch einmal.</p>
+</section>
+
+<section style="background: #171A21; border: 1px solid #2A2F3A; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<h3 style="font-size: 15px">Verwendet in</h3>
+<a href="EscFlaeche.dc.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 10px; background: rgba(245,154,198,.12); color: #F3F4F6; text-decoration: none; font-size: 14px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F59AC6" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"></rect></svg>
+<span style="flex: 1">Arbeitszimmer › <b>Truhe</b></span>
+<span style="font-size: 12px; color: #A1A8B5">Fläche</span>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A1A8B5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+<p style="font-size: 12px; color: #A1A8B5">Löschen entfernt auch diesen Verweis – du wirst vorher gefragt.</p>
+</section>
+
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

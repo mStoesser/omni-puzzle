@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bühne</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Bühne" style="width: 100%; display: flex; flex-direction: column; gap: 12px; font-family: Inter, system-ui, sans-serif; color: #F3F4F6">
+
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px; flex: 1 1 220px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Arbeitszimmer</h2>
+<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #5BE38D; background: rgba(91,227,141,.14); padding: 4px 8px; border-radius: 999px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"></path></svg>Start</span>
+</div>
+<div role="radiogroup" aria-label="Ziehen bearbeitet" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #171A21; border: 1px solid #2A2F3A; border-radius: 12px; padding: 3px; width: 240px">
+<button role="radio" aria-checked="{{areasOn}}" style="height: 38px; border: 0; border-radius: 9px; background: {{segA.bg}}; color: {{segA.fg}}; font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"></rect></svg>Flächen</button>
+<button role="radio" aria-checked="{{roomOn}}" style="height: 38px; border: 0; border-radius: 9px; background: {{segR.bg}}; color: {{segR.fg}}; font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"></path><path d="M9 21v-6h6v6"></path></svg>Raumbild</button>
+</div>
+<button style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #2A2F3A; background: #171A21; color: #F3F4F6; font: 600 14px Inter, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg>Ab hier testen</button>
+</div>
+
+<dc-import name="EscRoomArt" mode="{{mode}}" sel="{{sel}}" hint-size="100%,450px"></dc-import>
+
+<p style="margin: 0; font-size: 13px; color: #A1A8B5">{{hint}}</p>
+
+<sc-if value="{{areasOn}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A8B5; margin-right: 4px">Flächen · 4</span>
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<button style="height: 36px; padding: 0 12px; border-radius: 999px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">{{c.label}}<span style="font-weight: 500; color: {{c.metaFg}}">{{c.meta}}</span></button>
+</sc-for>
+<button style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed #2A2F3A; background: transparent; color: #A1A8B5; font: 600 13px Inter, sans-serif; display: flex; align-items: center; gap: 4px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Fläche</button>
+</div>
+</sc-if>
+
+<sc-if value="{{roomOn}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A8B5; margin-right: 4px">Gegenstände · 5 / 16</span>
+<sc-for list="{{itemChips}}" as="c" hint-placeholder-count="5">
+<button style="height: 36px; padding: 0 12px; border-radius: 999px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{c.label}}</button>
+</sc-for>
+<span style="font-size: 12px; color: #A1A8B5">hinten → vorn</span>
+</div>
+</sc-if>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["areas","room"],"default":"areas"},"sel":{"editor":"enum","options":["none","chest","desk","ref-chest"],"default":"chest"},"$preview":{"width":900,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'areas';
+    const sel = this.props.sel ?? 'chest';
+    const on = { bg: '#2A2F3A', fg: '#F3F4F6' };
+    const off = { bg: 'transparent', fg: '#A1A8B5' };
+    const chipDefs = [
+      { id: 'door', label: 'Tür', meta: '→ Flur' },
+      { id: 'painting', label: 'Gemälde', meta: 'Ansicht' },
+      { id: 'desk', label: 'Schreibtisch', meta: 'keine Aktion', warn: true },
+      { id: 'chest', label: 'Truhe', meta: 'Schloss' }
+    ];
+    const chips = chipDefs.map((c) => {
+      const s = sel === c.id;
+      const r = sel === 'ref-' + c.id;
+      return {
+        ...c,
+        bg: s ? '#FFD34D' : (r ? 'rgba(245,154,198,.18)' : '#171A21'),
+        fg: s ? '#1C1700' : '#F3F4F6',
+        metaFg: s ? '#4A3D00' : (c.warn ? '#FFA057' : '#A1A8B5'),
+        border: s ? '1px solid #FFD34D' : (r ? '1px solid #F59AC6' : (c.warn ? '1px solid rgba(255,160,87,.5)' : '1px solid #2A2F3A'))
+      };
+    });
+    const itemChips = ['Tür', 'Gemälde', 'Pflanze', 'Schreibtisch', 'Truhe'].map((l) => {
+      const s = l === 'Schreibtisch' && sel === 'desk';
+      return { label: l, bg: s ? '#FFD34D' : '#171A21', fg: s ? '#1C1700' : '#F3F4F6', border: s ? '1px solid #FFD34D' : '1px solid #2A2F3A' };
+    });
+    const areasOn = mode === 'areas';
+    return {
+      mode, sel, areasOn, roomOn: !areasOn,
+      segA: areasOn ? on : off, segR: areasOn ? off : on,
+      hint: areasOn
+        ? 'Auf freier Stelle ziehen = neue Fläche · Fläche ziehen = verschieben · Ecke ziehen = Größe · Tastatur: Pfeile, ⇧ + Pfeile für Größe, Alt für feine Schritte'
+        : 'Gegenstände stehen an der Rückwand und lassen sich nur seitlich ziehen · Tastatur: ← →, Alt für feine Schritte',
+      chips, itemChips
+    };
+  }
+}
+</script>
+</body>
+</html>

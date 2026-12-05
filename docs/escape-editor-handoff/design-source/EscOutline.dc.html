@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Struktur des Escape-Raums</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Struktur" style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; font-family: Inter, system-ui, sans-serif; color: #F3F4F6; font-size: 14px">
+
+<label style="height: 40px; border-radius: 10px; background: #171A21; border: 1px solid #2A2F3A; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: #A1A8B5">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Suchen</span>
+<input type="search" placeholder="Suchen …" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font: 14px Inter, sans-serif; color: #F3F4F6">
+</label>
+
+<section style="display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 32px"><h3 style="margin: 0; font: 600 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A8B5">Räume · 2</h3><button aria-label="Raum hinzufügen" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #A1A8B5; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<button style="height: 44px; border: 0; border-radius: 10px; background: {{o.room.bg}}; color: #F3F4F6; display: flex; align-items: center; gap: 10px; padding: 0 8px; font: 600 14px Inter, sans-serif; text-align: left; cursor: pointer">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A8B5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+<span aria-hidden="true" style="width: 36px; height: 20px; border-radius: 4px; background: #5E8B78; border-bottom: 5px solid #8B5A3A; box-sizing: border-box; flex: none"></span>
+<span style="flex: 1">Arbeitszimmer</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BE38D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Startraum"><path d="M5 21V4h11l-2 4 2 4H5"></path></svg>
+</button>
+<sc-for list="{{areaRows}}" as="r" hint-placeholder-count="4">
+<button style="height: 36px; border: 0; border-radius: 8px; background: {{r.bg}}; color: {{r.fg}}; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 40px; font: {{r.weight}} 13px Inter, sans-serif; text-align: left; cursor: pointer">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"></rect></svg>
+<span style="flex: 1">{{r.label}}</span>
+<span style="font-size: 12px; font-weight: 500; color: {{r.metaFg}}">{{r.meta}}</span>
+</button>
+</sc-for>
+<button style="height: 44px; border: 0; border-radius: 10px; background: {{o.flur.bg}}; color: #F3F4F6; display: flex; align-items: center; gap: 10px; padding: 0 8px; font: 600 14px Inter, sans-serif; text-align: left; cursor: pointer">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A8B5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+<span aria-hidden="true" style="width: 36px; height: 20px; border-radius: 4px; background: #6B5D86; border-bottom: 5px solid #3F3A4A; box-sizing: border-box; flex: none"></span>
+<span style="flex: 1">Flur</span>
+<span style="font-size: 12px; font-weight: 500; color: #A1A8B5">2</span>
+</button>
+</section>
+
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 32px"><h3 style="margin: 0; font: 600 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A8B5">{{g.title}}</h3><button aria-label="{{g.addLabel}}" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #A1A8B5; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="1">
+<button style="height: 40px; border: 0; border-radius: 10px; background: {{r.bg}}; color: #F3F4F6; display: flex; align-items: center; gap: 10px; padding: 0 10px; font: 500 14px Inter, sans-serif; text-align: left; cursor: pointer">
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: {{g.color}}; flex: none"></span>
+<span style="flex: 1">{{r.label}}</span>
+<span style="font-size: 12px; color: {{r.metaFg}}">{{r.meta}}</span>
+</button>
+</sc-for>
+</section>
+</sc-for>
+
+<button style="height: 44px; border-radius: 10px; border: 1px solid #2A2F3A; background: {{o.story.bg}}; color: #F3F4F6; display: flex; align-items: center; gap: 10px; padding: 0 10px; font: 600 14px Inter, sans-serif; text-align: left; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"></path><path d="M20 5h-4a2 2 0 0 0-2 2"></path></svg>
+<span style="flex: 1">Story &amp; Einstellungen</span>
+</button>
+
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sel":{"editor":"enum","options":["none","chest","room","lock","switches","item"],"default":"chest"},"$preview":{"width":280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sel = this.props.sel ?? 'chest';
+    const hi = 'rgba(255,211,77,.14)';
+    const bgOf = (id) => (sel === id ? hi : 'transparent');
+    const areaRows = [
+      { id: 'door', label: 'Tür', meta: '→ Flur' },
+      { id: 'painting', label: 'Gemälde', meta: 'Ansicht' },
+      { id: 'desk', label: 'Schreibtisch', meta: 'keine Aktion', warn: true },
+      { id: 'chest', label: 'Truhe', meta: 'Schloss' }
+    ].map((r) => ({
+      ...r,
+      bg: sel === r.id ? hi : (sel === 'lock' && r.id === 'chest' ? 'rgba(245,154,198,.14)' : 'transparent'),
+      fg: sel === r.id ? '#FFD34D' : '#F3F4F6',
+      weight: sel === r.id ? '600' : '500',
+      metaFg: r.warn ? '#FFA057' : '#A1A8B5'
+    }));
+    const groups = [
+      { title: 'Rätsel · 1', addLabel: 'Rätsel aus Bibliothek', color: '#B9A2FF', rows: [{ label: 'Borkat', meta: 'Sokoban', bg: 'transparent', metaFg: '#A1A8B5' }] },
+      { title: 'Schlösser · 1', addLabel: 'Schloss hinzufügen', color: '#FF8A66', rows: [{ label: 'Truhe', meta: '1 Verweis', bg: bgOf('lock'), metaFg: '#A1A8B5' }] },
+      { title: 'Ansichten · 1', addLabel: 'Ansicht hinzufügen', color: '#4FD8E8', rows: [{ label: 'Rückseite Gemälde', meta: 'Text', bg: 'transparent', metaFg: '#A1A8B5' }] },
+      { title: 'Schalter · 2', addLabel: 'Schalter hinzufügen', color: '#5BE38D', rows: [
+        { label: 'Truhe offen', meta: '', bg: bgOf('switches'), metaFg: '#A1A8B5' },
+        { label: 'Tür offen', meta: 'nie an', bg: bgOf('switches'), metaFg: '#FFA057' }
+      ] }
+    ];
+    return { areaRows, groups, o: { room: { bg: bgOf('room') }, flur: { bg: 'transparent' }, story: { bg: bgOf('story') } } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Escape-Editor – Schalter und Prüfung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1115}
+.ee{font-family:Inter,system-ui,sans-serif;color:#F3F4F6;background:#0F1115}
+.ee *{box-sizing:border-box}
+.ee button,.ee input{font:inherit;color:inherit}
+.ee h2,.ee h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif}
+.ee p{margin:0}
+a{color:#FFD34D}a:hover{color:#FFE38A}
+</style>
+</helmet>
+<div class="ee" style="min-height: 100%; position: relative">
+
+<dc-import name="EscTopbar" status="draft" open="{{ true }}" hint-size="100%,72px"></dc-import>
+
+<main style="padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 240px; max-width: 280px">
+<dc-import name="EscOutline" sel="switches" hint-size="100%,760px"></dc-import>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0">
+<dc-import name="EscStage" mode="areas" sel="none" hint-size="100%,620px"></dc-import>
+</div>
+
+<aside aria-label="Schalter" style="flex: 1 1 320px; max-width: 360px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
+<div><p style="font-size: 12px; color: #A1A8B5">Schalter gehen nur an, nie aus</p><h2 style="font-size: 22px">Schalter</h2></div>
+<button style="height: 40px; padding: 0 12px; border-radius: 10px; border: 0; background: #FFD34D; color: #1C1700; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Schalter</button>
+</div>
+
+<section style="background: #171A21; border: 1px solid #2A2F3A; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px">
+<label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Name</span><input value="Truhe offen" style="width: 100%; height: 40px; border-radius: 10px; border: 1px solid #2A2F3A; background: #0F1115; padding: 0 12px; font-size: 14px; font-weight: 600"></label>
+<button aria-label="Schalter löschen" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #2A2F3A; background: transparent; color: #A1A8B5; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; font-size: 13px; align-items: center">
+<span style="color: #A1A8B5">Geht an durch</span>
+<span><a href="EscSchloss.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; background: rgba(255,138,102,.14); color: #FFB49B; text-decoration: none; font-weight: 600">Schloss · Truhe</a></span>
+<span style="color: #A1A8B5">Abgefragt in</span>
+<span><a href="EscFlaeche.dc.html" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; background: #1F232C; color: #F3F4F6; text-decoration: none; font-weight: 600">Fläche · Truhe <span style="color: #A1A8B5; font-weight: 500">wenn aus</span></a></span>
+</div>
+</section>
+
+<section style="background: #171A21; border: 1px solid rgba(255,160,87,.45); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px">
+<label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Name</span><input value="Tür offen" style="width: 100%; height: 40px; border-radius: 10px; border: 1px solid #2A2F3A; background: #0F1115; padding: 0 12px; font-size: 14px; font-weight: 600"></label>
+<button aria-label="Schalter löschen" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #2A2F3A; background: transparent; color: #A1A8B5; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; font-size: 13px; align-items: center">
+<span style="color: #A1A8B5">Geht an durch</span>
+<span style="color: #FFA057; font-weight: 600">nichts – bleibt immer aus</span>
+<span style="color: #A1A8B5">Abgefragt in</span>
+<span><span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; background: #1F232C; font-weight: 600">Fläche · Tür <span style="color: #A1A8B5; font-weight: 500">wenn an</span></span></span>
+</div>
+<button style="align-self: flex-start; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid #2A2F3A; background: #1F232C; font-size: 13px; font-weight: 600; cursor: pointer">Wo soll er angehen? …</button>
+</section>
+</aside>
+</main>
+
+<div role="dialog" aria-label="Prüfung" style="position: absolute; top: 66px; right: 120px; width: 440px; max-width: calc(100% - 32px); background: #171A21; border: 1px solid #2A2F3A; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.55); padding: 18px; display: flex; flex-direction: column; gap: 16px; z-index: 5">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="font-size: 20px">Prüfung</h2>
+<button aria-label="Schließen" style="width: 36px; height: 36px; border-radius: 99px; border: 0; background: #1F232C; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 99px; background: #FFA057"></span><span style="font-size: 12px; font-weight: 700; color: #FFC08F">1 Vollständig</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 99px; background: #2A2F3A"></span><span style="font-size: 12px; color: #A1A8B5">2 Lösbar</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 99px; background: #2A2F3A"></span><span style="font-size: 12px; color: #A1A8B5">3 Selbst gewonnen</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 99px; background: #2A2F3A"></span><span style="font-size: 12px; color: #A1A8B5">4 Teilen</span></li>
+</ol>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="font: 600 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A8B5">Muss behoben werden · 2</h3>
+<div style="display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: #1F232C">
+<span aria-hidden="true" style="width: 22px; height: 22px; flex: none; border-radius: 99px; background: #FFA057; color: #1C1200; font-size: 12px; font-weight: 800; display: grid; place-items: center">!</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<p style="font-size: 14px; font-weight: 600">Schreibtisch tut nichts</p>
+<p style="font-size: 12px; color: #A1A8B5">Arbeitszimmer · Fläche ohne Aktion</p>
+</div>
+<a href="EscFlaeche.dc.html" style="align-self: center; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #2A2F3A; color: #F3F4F6; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Zeigen</a>
+</div>
+<div style="display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: #1F232C">
+<span aria-hidden="true" style="width: 22px; height: 22px; flex: none; border-radius: 99px; background: #FFA057; color: #1C1200; font-size: 12px; font-weight: 800; display: grid; place-items: center">!</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<p style="font-size: 14px; font-weight: 600">Sieg nicht erreichbar</p>
+<p style="font-size: 12px; color: #A1A8B5; line-height: 1.45">Die Tür erscheint erst mit „Tür offen“ – aber nichts schaltet diesen Schalter ein. Raum „Flur“ bleibt dadurch unerreichbar.</p>
+</div>
+<button style="align-self: center; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #2A2F3A; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer">Zeigen</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="font: 600 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A8B5">Hinweise · 1</h3>
+<div style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid #2A2F3A">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A8B5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+<p style="flex: 1; font-size: 13px">Flur hat keinen Text beim Betreten</p>
+<button style="height: 32px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: #A1A8B5; font-size: 13px; cursor: pointer">Zeigen</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid #2A2F3A">
+<button style="height: 46px; margin-top: 10px; border-radius: 12px; border: 1px solid #2A2F3A; background: #1F232C; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg>Trotzdem probespielen</button>
+<p style="font-size: 12px; color: #A1A8B5; text-align: center">Erst ein eigener Sieg vom Start schaltet „Teilen“ frei. Jede Änderung setzt das zurück.</p>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

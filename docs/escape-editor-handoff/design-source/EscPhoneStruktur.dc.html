@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Escape-Editor – Handy Struktur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1115}
+.ee{font-family:Inter,system-ui,sans-serif;color:#F3F4F6;background:#0F1115}
+.ee *{box-sizing:border-box}
+.ee button{font:inherit;color:inherit}
+.ee h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif}
+.ee p{margin:0}
+</style>
+</helmet>
+<div class="ee" style="width: 390px; height: 844px; position: relative; overflow: hidden">
+
+<div aria-hidden="true" style="position: absolute; inset: 0">
+<header style="display: flex; align-items: center; gap: 6px; padding: 12px 12px 8px">
+<span style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #2A2F3A; background: #171A21"></span>
+<div style="flex: 1; padding-left: 2px"><p style="font-size: 11px; font-weight: 700; color: #F59AC6">ESCAPE-RAUM</p><p style="font: 700 16px 'Space Grotesk', sans-serif">Das Arbeitszimmer</p></div>
+<span style="width: 56px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,160,87,.45)"></span>
+<span style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #2A2F3A"></span>
+</header>
+<div style="padding: 4px 12px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 40px; display: flex; justify-content: space-between"><span style="width: 150px; border-radius: 10px; border: 1px solid #2A2F3A; background: #171A21"></span><span style="width: 180px; border-radius: 10px; border: 1px solid #2A2F3A; background: #171A21"></span></div>
+<dc-import name="EscRoomArt" mode="areas" sel="none" hint-size="100%,206px"></dc-import>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px 28px; border-top: 1px solid #2A2F3A; background: #12141A; display: flex; gap: 8px">
+<span style="flex: 1; height: 48px; border-radius: 12px; background: #FFD34D; color: #1C1700; font-weight: 700; display: grid; place-items: center">+ Fläche</span>
+<span style="height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #2A2F3A; display: grid; place-items: center; font-weight: 600">Raum</span>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(8,9,12,.72)"></div>
+
+<aside role="dialog" aria-modal="true" aria-labelledby="struktur-title" style="position: absolute; left: 0; top: 0; bottom: 0; width: 332px; background: #0F1115; border-right: 1px solid #2A2F3A; border-top-right-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 12px 0 40px rgba(0,0,0,.5); display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 12px 10px 16px">
+<h2 id="struktur-title" style="flex: 1; font-size: 20px">Struktur</h2>
+<a href="EscPhoneBuehne.dc.html" aria-label="Struktur schließen" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #2A2F3A; background: #171A21; color: #F3F4F6; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+</div>
+<div style="flex: 1; min-height: 0; padding: 0 16px 16px; overflow: hidden">
+<dc-import name="EscOutline" sel="room" hint-size="100%,760px"></dc-import>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

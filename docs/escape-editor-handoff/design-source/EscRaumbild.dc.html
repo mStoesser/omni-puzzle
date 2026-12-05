@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Escape-Editor – Raumbild</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1115}
+.ee{font-family:Inter,system-ui,sans-serif;color:#F3F4F6;background:#0F1115}
+.ee *{box-sizing:border-box}
+.ee button,.ee input{font:inherit;color:inherit}
+.ee h2,.ee h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif}
+.ee p{margin:0}
+a{color:#FFD34D}a:hover{color:#FFE38A}
+</style>
+</helmet>
+<div class="ee" style="min-height: 100%">
+
+<dc-import name="EscTopbar" status="draft" hint-size="100%,72px"></dc-import>
+
+<main style="padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 240px; max-width: 280px">
+<dc-import name="EscOutline" sel="room" hint-size="100%,760px"></dc-import>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0">
+<dc-import name="EscStage" mode="room" sel="desk" hint-size="100%,620px"></dc-import>
+</div>
+
+<aside aria-label="Raumbild" style="flex: 1 1 320px; max-width: 360px; display: flex; flex-direction: column; gap: 12px">
+
+<div>
+<p style="font-size: 12px; color: #A1A8B5">Arbeitszimmer</p>
+<h2 style="font-size: 22px">Raumbild</h2>
+</div>
+
+<div role="radiogroup" aria-label="Bildquelle" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #171A21; border: 1px solid #2A2F3A; border-radius: 12px; padding: 3px">
+<button role="radio" aria-checked="false" style="height: 36px; border: 0; border-radius: 9px; background: transparent; color: #A1A8B5; font-size: 13px; cursor: pointer">Vorlage</button>
+<button role="radio" aria-checked="false" style="height: 36px; border: 0; border-radius: 9px; background: transparent; color: #A1A8B5; font-size: 13px; cursor: pointer">Eigenes Foto</button>
+<button role="radio" aria-checked="true" style="height: 36px; border: 0; border-radius: 9px; background: #2A2F3A; font-size: 13px; font-weight: 600; cursor: pointer">Baukasten</button>
+</div>
+
+<div role="tablist" aria-label="Baukasten" style="display: flex; gap: 4px; border-bottom: 1px solid #2A2F3A">
+<button role="tab" aria-selected="false" style="height: 40px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #A1A8B5; font-size: 14px; cursor: pointer">Wände</button>
+<button role="tab" aria-selected="false" style="height: 40px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #A1A8B5; font-size: 14px; cursor: pointer">Boden &amp; Decke</button>
+<button role="tab" aria-selected="true" style="height: 40px; padding: 0 10px; border: 0; border-bottom: 2px solid #FFD34D; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer">Gegenstände <span style="color: #A1A8B5; font-weight: 500">5/16</span></button>
+</div>
+
+<section style="background: #171A21; border: 1px solid #FFD34D; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h3 style="font-size: 16px">Schreibtisch</h3>
+<span style="font-size: 12px; color: #A1A8B5">Ebene 4 von 5</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600">Farbe</span>
+<div role="radiogroup" aria-label="Farbe" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="14">
+<button role="radio" aria-checked="{{s.on}}" aria-label="{{s.name}}" style="aspect-ratio: 1 / 1; border-radius: 99px; border: {{s.ring}}; background: {{s.c}}; box-shadow: inset 0 0 0 2px #171A21; cursor: pointer"></button>
+</sc-for>
+</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">
+<span style="display: flex; justify-content: space-between">Position an der Rückwand<span style="font-weight: 500; color: #A1A8B5">58 %</span></span>
+<input type="range" min="0" max="100" value="58" style="width: 100%; accent-color: #FFD34D">
+</label>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<button style="height: 56px; border-radius: 10px; border: 1px solid #2A2F3A; background: #1F232C; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M8 7L3 12l5 5V7z"></path><path d="M16 7l5 5-5 5V7z"></path></svg>Spiegeln</button>
+<button style="height: 56px; border-radius: 10px; border: 1px solid #2A2F3A; background: #1F232C; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16V5a1 1 0 0 1 1-1h11"></path></svg>Nach hinten</button>
+<button style="height: 56px; border-radius: 10px; border: 1px solid #2A2F3A; background: #1F232C; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor" fill-opacity=".25"></rect><path d="M20 8v11a1 1 0 0 1-1 1H8"></path></svg>Nach vorn</button>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="flex: 1; height: 40px; border-radius: 10px; border: 1px solid rgba(255,211,77,.45); background: rgba(255,211,77,.10); color: #FFD34D; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"></rect><path d="M12 9v6M9 12h6"></path></svg>Tippfläche darauf</button>
+<button style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,118,118,.35); background: transparent; color: #FF7676; font-size: 13px; font-weight: 600; cursor: pointer">Entfernen</button>
+</div>
+</section>
+
+<section style="background: #171A21; border: 1px solid #2A2F3A; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h3 style="font-size: 15px">Gegenstand hinzufügen</h3><span style="font-size: 12px; color: #A1A8B5">noch 11 frei</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{catalog}}" as="c" hint-placeholder-count="13">
+<button style="height: 72px; border-radius: 10px; border: 1px solid #2A2F3A; background: #1F232C; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 8px; font-size: 11px; font-weight: 500; cursor: pointer">
+<span aria-hidden="true" style="width: {{c.w}}px; height: {{c.h}}px; border-radius: 3px; background: {{c.col}}"></span>{{c.label}}</button>
+</sc-for>
+</div>
+<p style="font-size: 12px; color: #A1A8B5">Antippen fügt in der Mitte ein · aufs Bild ziehen setzt direkt an die Stelle.</p>
+</section>
+
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cols = [['Schiefer','#3E4A5C'],['Stein','#8E8A85'],['Sand','#CDB98E'],['Creme','#EFE5CF'],['Weiß','#E6EAEE'],['Ziegel','#B5583A'],['Holz hell','#9A6436'],['Holz dunkel','#5E3A22'],['Tanne','#3F6B52'],['Petrol','#2F7C80'],['Blau','#2F5E8C'],['Weinrot','#8E2E2E'],['Senf','#D2A23A'],['Anthrazit','#2A2A2A']];
+    const swatches = cols.map(([name, c]) => ({ name, c, on: c === '#9A6436', ring: c === '#9A6436' ? '2px solid #FFD34D' : '2px solid transparent' }));
+    const catalog = [
+      ['Schreibtisch', 40, 16, '#9A6436'], ['Schrank', 22, 36, '#7A5133'], ['Regal', 26, 36, '#8B5A3A'], ['Tresor', 26, 26, '#8E8A85'],
+      ['Tür', 18, 38, '#8A5A3B'], ['Truhe', 32, 20, '#8E3B32'], ['Bild', 32, 22, '#C9A15A'], ['Lampe', 20, 14, '#D2A23A'],
+      ['Pflanze', 16, 28, '#4F9A5C'], ['Uhr', 10, 38, '#5E3A22'], ['Fenster', 30, 30, '#9EC3DB'], ['Fass', 22, 30, '#8B5A3A'], ['Teppich', 40, 8, '#8E2E2E']
+    ].map(([label, w, h, col]) => ({ label, w, h, col }));
+    return { swatches, catalog };
+  }
+}
+</script>
+</body>
+</html>

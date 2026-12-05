@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Editor-Kopfzeile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="width: 100%; box-sizing: border-box; min-height: 72px; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #0F1115; border-bottom: 1px solid #2A2F3A; font-family: Inter, system-ui, sans-serif; color: #F3F4F6">
+
+<button aria-label="Editor schließen" style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid #2A2F3A; background: #171A21; color: #F3F4F6; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+
+<div style="flex: 1 1 200px; min-width: 0">
+<p style="margin: 0; font-size: 12px; color: #A1A8B5"><span style="color: #F59AC6; font-weight: 700; letter-spacing: 0.04em">ESCAPE-RAUM</span> · automatisch gespeichert</p>
+<button style="margin: 0; padding: 0; border: 0; background: transparent; color: #F3F4F6; font: 700 19px 'Space Grotesk', sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">Das Arbeitszimmer<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A8B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+</div>
+
+<div style="display: flex; gap: 4px">
+<button aria-label="Rückgängig (Strg+Z)" style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #F3F4F6; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+<button aria-label="Wiederholen" disabled style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #6B7280; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+</div>
+
+<div role="tablist" aria-label="Modus" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #171A21; border: 1px solid #2A2F3A; border-radius: 14px; padding: 4px; width: 280px">
+<button role="tab" aria-selected="true" style="height: 38px; border: 0; border-radius: 10px; background: #2A2F3A; color: #F3F4F6; font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>Bauen</button>
+<button role="tab" aria-selected="false" style="height: 38px; border: 0; border-radius: 10px; background: transparent; color: #A1A8B5; font: 500 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg>Probespielen</button>
+</div>
+
+<button aria-haspopup="dialog" aria-expanded="{{open}}" style="height: 44px; padding: 0 12px 0 10px; border-radius: 12px; border: 1px solid {{pill.bd}}; background: {{pill.bg}}; color: {{pill.fg}}; font: 600 14px Inter, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer">
+<span style="width: 22px; height: 22px; border-radius: 99px; background: {{pill.dot}}; color: #0F1115; font-size: 12px; font-weight: 800; display: grid; place-items: center">{{pill.icon}}</span>{{pill.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+
+<button style="height: 44px; padding: 0 16px; border-radius: 12px; border: {{share.bd}}; background: {{share.bg}}; color: {{share.fg}}; font: 700 15px Inter, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"></path></svg>Teilen</button>
+
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["draft","playable","verified"],"default":"draft"},"open":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.props.status ?? 'draft';
+    const pills = {
+      draft: { label: '2 Probleme', icon: '!', dot: '#FFA057', fg: '#FFC08F', bg: 'rgba(255,160,87,.10)', bd: 'rgba(255,160,87,.45)' },
+      playable: { label: 'Spielbar · noch nicht gewonnen', icon: '1', dot: '#FFD34D', fg: '#FFE38A', bg: 'rgba(255,211,77,.10)', bd: 'rgba(255,211,77,.4)' },
+      verified: { label: 'Verifiziert', icon: '✓', dot: '#5BE38D', fg: '#5BE38D', bg: 'rgba(91,227,141,.10)', bd: 'rgba(91,227,141,.4)' }
+    };
+    const share = st === 'verified'
+      ? { bg: '#FFD34D', fg: '#1C1700', bd: '0' }
+      : { bg: 'transparent', fg: '#6B7280', bd: '1px solid #2A2F3A' };
+    return { pill: pills[st] || pills.draft, share, open: !!this.props.open };
+  }
+}
+</script>
+</body>
+</html>

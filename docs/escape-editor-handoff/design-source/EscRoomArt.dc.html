@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Raumbild mit Flächen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; aspect-ratio: 16 / 9; position: relative; border-radius: 14px; overflow: hidden; background: #1F232C; font-family: Inter, system-ui, sans-serif; color: #F3F4F6">
+
+<svg viewBox="0 0 1600 900" preserveAspectRatio="none" role="img" aria-label="Raumbild Arbeitszimmer: Tür, Gemälde, Pflanze, Schreibtisch und Truhe vor grüner Rückwand" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<polygon points="0,0 1600,0 1360,81 240,81" fill="#E9DFC9"></polygon>
+<polygon points="0,0 240,81 240,711 0,900" fill="#4E7765"></polygon>
+<polygon points="1600,0 1360,81 1360,711 1600,900" fill="#4E7765"></polygon>
+<rect x="240" y="81" width="1120" height="630" fill="#5E8B78"></rect>
+<rect x="240" y="500" width="1120" height="211" fill="#4D7663"></rect>
+<rect x="240" y="494" width="1120" height="8" fill="#3F6553"></rect>
+<g fill="#456D5A"><rect x="262" y="525" width="120" height="160" rx="4"></rect><rect x="402" y="525" width="120" height="160" rx="4"></rect><rect x="542" y="525" width="120" height="160" rx="4"></rect><rect x="682" y="525" width="120" height="160" rx="4"></rect><rect x="822" y="525" width="120" height="160" rx="4"></rect><rect x="962" y="525" width="120" height="160" rx="4"></rect><rect x="1102" y="525" width="120" height="160" rx="4"></rect><rect x="1242" y="525" width="96" height="160" rx="4"></rect></g>
+<polygon points="240,711 1360,711 1600,900 0,900" fill="#8B5A3A"></polygon>
+<g stroke="#734A30" stroke-width="4"><line x1="400" y1="711" x2="229" y2="900"></line><line x1="560" y1="711" x2="457" y2="900"></line><line x1="720" y1="711" x2="686" y2="900"></line><line x1="880" y1="711" x2="914" y2="900"></line><line x1="1040" y1="711" x2="1143" y2="900"></line><line x1="1200" y1="711" x2="1371" y2="900"></line></g>
+<rect x="300" y="330" width="140" height="381" fill="#8A5A3B"></rect>
+<rect x="316" y="350" width="108" height="150" fill="#7A4F33"></rect>
+<rect x="316" y="520" width="108" height="170" fill="#7A4F33"></rect>
+<circle cx="420" cy="520" r="8" fill="#E2B85C"></circle>
+<rect x="560" y="200" width="200" height="140" fill="#C9A15A"></rect>
+<rect x="574" y="214" width="172" height="112" fill="#7FB2CF"></rect>
+<path d="M574 326 L640 270 L690 300 L746 250 L746 326 Z" fill="#5E9E6A"></path>
+<circle cx="710" cy="238" r="12" fill="#F4D77A"></circle>
+<polygon points="472,711 528,711 520,660 480,660" fill="#C46A3E"></polygon>
+<ellipse cx="490" cy="635" rx="12" ry="30" fill="#4F9A5C"></ellipse>
+<ellipse cx="512" cy="630" rx="12" ry="34" fill="#5DAE69"></ellipse>
+<ellipse cx="500" cy="618" rx="10" ry="36" fill="#47905A"></ellipse>
+<rect x="820" y="560" width="280" height="22" rx="3" fill="#9B6B43"></rect>
+<rect x="836" y="582" width="120" height="129" fill="#855A38"></rect>
+<rect x="846" y="596" width="100" height="44" rx="3" fill="#946541"></rect>
+<rect x="846" y="652" width="100" height="44" rx="3" fill="#946541"></rect>
+<circle cx="896" cy="618" r="5" fill="#E2B85C"></circle>
+<circle cx="896" cy="674" r="5" fill="#E2B85C"></circle>
+<rect x="1078" y="582" width="14" height="129" fill="#7A5133"></rect>
+<rect x="1160" y="622" width="160" height="89" fill="#8E3B32"></rect>
+<rect x="1156" y="600" width="168" height="32" rx="10" fill="#A3463B"></rect>
+<rect x="1186" y="600" width="12" height="111" fill="#5E2620"></rect>
+<rect x="1282" y="600" width="12" height="111" fill="#5E2620"></rect>
+<rect x="1228" y="620" width="24" height="30" rx="4" fill="#E2B85C"></rect>
+</svg>
+
+<sc-if value="{{showAreas}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="4">
+<div style="position: absolute; left: {{a.l}}%; top: {{a.t}}%; width: {{a.w}}%; height: {{a.h}}%; border: {{a.border}}; background: {{a.bg}}; border-radius: 6px; box-sizing: border-box">
+<span style="position: absolute; left: 4px; top: 4px; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 6px; border-radius: 5px; background: {{a.pillBg}}; color: {{a.pillFg}}; white-space: nowrap">{{a.label}}</span>
+<sc-if value="{{a.warn}}" hint-placeholder-val="{{ false }}">
+<span aria-label="Problem" style="position: absolute; right: -9px; top: -9px; width: 20px; height: 20px; border-radius: 99px; background: #FFA057; color: #1C1200; font-size: 13px; font-weight: 800; display: grid; place-items: center; border: 2px solid #0F1115">!</span>
+</sc-if>
+<sc-if value="{{a.selected}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; background: #FFD34D; border: 2px solid #0F1115; border-radius: 3px"></span>
+<span style="position: absolute; right: -6px; top: -6px; width: 12px; height: 12px; background: #FFD34D; border: 2px solid #0F1115; border-radius: 3px"></span>
+<span style="position: absolute; left: -6px; bottom: -6px; width: 12px; height: 12px; background: #FFD34D; border: 2px solid #0F1115; border-radius: 3px"></span>
+<span style="position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #FFD34D; border: 2px solid #0F1115; border-radius: 3px"></span>
+</sc-if>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{showItems}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<div style="position: absolute; left: {{it.l}}%; top: {{it.t}}%; width: {{it.w}}%; height: {{it.h}}%; border: {{it.border}}; border-radius: 4px; box-sizing: border-box">
+<sc-if value="{{it.selected}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; left: -14px; top: calc(50% - 14px); width: 28px; height: 28px; border-radius: 99px; background: #FFD34D; color: #1C1700; display: grid; place-items: center; border: 2px solid #0F1115"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+<span aria-hidden="true" style="position: absolute; right: -14px; top: calc(50% - 14px); width: 28px; height: 28px; border-radius: 99px; background: #FFD34D; color: #1C1700; display: grid; place-items: center; border: 2px solid #0F1115"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+<div role="toolbar" aria-label="Gegenstand Schreibtisch" style="position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: #171A21; border: 1px solid #2A2F3A; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45)">
+<button aria-label="Spiegeln" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #F3F4F6; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M8 7L3 12l5 5V7z"></path><path d="M16 7l5 5-5 5V7z"></path></svg></button>
+<button aria-label="Nach hinten" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #F3F4F6; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16V5a1 1 0 0 1 1-1h11"></path></svg></button>
+<button aria-label="Nach vorn" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #F3F4F6; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor" fill-opacity=".25"></rect><path d="M20 8v11a1 1 0 0 1-1 1H8"></path></svg></button>
+<span style="width: 1px; background: #2A2F3A; margin: 6px 2px"></span>
+<button style="height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #FFD34D; font: 600 13px Inter, sans-serif; display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"></rect><path d="M12 9v6M9 12h6"></path></svg>Tippfläche darauf</button>
+<button aria-label="Gegenstand entfernen" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #FF7676; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["areas","room","plain"],"default":"areas"},"sel":{"editor":"enum","options":["none","chest","desk","ref-chest"],"default":"chest"},"$preview":{"width":800,"height":450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'areas';
+    const sel = this.props.sel ?? 'chest';
+    const defs = [
+      { id: 'door', label: 'Tür', l: 18.75, t: 36.67, w: 8.75, h: 42.33 },
+      { id: 'painting', label: 'Gemälde', l: 35, t: 22.22, w: 12.5, h: 15.56 },
+      { id: 'desk', label: 'Schreibtisch', l: 51.25, t: 61, w: 17.5, h: 18, warn: true },
+      { id: 'chest', label: 'Truhe', l: 72.5, t: 65.5, w: 10, h: 13.5 }
+    ];
+    const areas = defs.map((d) => {
+      const selected = sel === d.id;
+      const ref = sel === 'ref-' + d.id;
+      let border = '1.5px dashed rgba(255,255,255,.75)';
+      let bg = 'rgba(15,17,21,.12)';
+      let pillBg = 'rgba(15,17,21,.85)';
+      let pillFg = '#F3F4F6';
+      if (d.warn) { border = '2px dashed #FFA057'; }
+      if (selected) { border = '2px solid #FFD34D'; bg = 'rgba(255,211,77,.14)'; pillBg = '#FFD34D'; pillFg = '#1C1700'; }
+      if (ref) { border = '2px solid #F59AC6'; bg = 'rgba(245,154,198,.18)'; pillBg = '#F59AC6'; pillFg = '#2A0A1A'; }
+      return { ...d, selected, warn: !!d.warn, border, bg, pillBg, pillFg };
+    });
+    const idefs = [
+      { id: 'door', l: 18.75, t: 36.67, w: 8.75, h: 42.33 },
+      { id: 'painting', l: 35, t: 22.22, w: 12.5, h: 15.56 },
+      { id: 'plant', l: 29.06, t: 67.78, w: 4.38, h: 11.22 },
+      { id: 'desk', l: 51.25, t: 62.22, w: 17.5, h: 16.78 },
+      { id: 'chest', l: 72.5, t: 66.67, w: 10, h: 12.33 }
+    ];
+    const items = idefs.map((d) => {
+      const selected = mode === 'room' && sel === d.id;
+      return { ...d, selected, border: selected ? '2px solid #FFD34D' : '1px dashed rgba(255,255,255,.45)' };
+    });
+    return { showAreas: mode === 'areas', showItems: mode === 'room', areas, items };
+  }
+}
+</script>
+</body>
+</html>
