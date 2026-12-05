@@ -12,7 +12,10 @@
 .ree {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  max-width: 1800px; /* wide screens: the whole editor (head included) stays centred, the stage does not grow further */
   height: 100dvh;
+  margin-inline: auto;
   background: var(--kk-bg);
   color: var(--kk-text);
   font-size: 14px;
@@ -2656,14 +2659,6 @@
 
   .ree-stage {
     padding: 0;
-  }
-
-  /* Wide screens: the stage column grows, the picture does not (at most 1100 px wide and so high that head, hint and
-     chips still fit); it stays centred with room to the structure and the panel. */
-  .ree-stage > * {
-    width: 100%;
-    max-width: min(1100px, (100dvh - 280px) * 16 / 9);
-    margin-inline: auto;
   }
 
   .ree-outline {
