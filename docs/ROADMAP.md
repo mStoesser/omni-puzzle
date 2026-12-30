@@ -1430,6 +1430,86 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
   „Vorgaben ergänzen“ und „Zufälliges Sudoku“. Keine Migration nötig. Im Headless Chrome mit Touch und Tastatur geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
+## Phase 7 – Weitere Rätseltypen
+Jeder Typ nach der Checkliste für neue Rätseltypen (Phase 3): Regeln, Solver oder Prüfung, Darstellung, Editor,
+Beispiele, Texte (Deutsch und Englisch), Tests, Doku. Ein Meilenstein, ein Commit.
+
+### M63 – Geheimschrift (`cipher`)
+Einen verschlüsselten Text entziffern: verschobenes Alphabet oder vertauschte Buchstaben, auch als Geheimzeichen. Der
+Text kann im Escape-Raum ein Schloss öffnen.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M64 – Wortsuche (`wordsearch`)
+Eigene Wörter eingeben, das Gitter entsteht automatisch. Übrige Buchstaben können ein Lösungswort ergeben.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M65 – Zelte & Bäume (`tents`)
+Neben jeden Baum ein Zelt, Zelte berühren sich nie, Zahlen am Rand. Genau eine Lösung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M66 – Schiebepuzzle (`sliding`)
+Kacheln in die richtige Reihenfolge schieben, mit Zahlen oder einem eigenen Foto.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M67 – Binairo (`binairo`)
+Gitter mit zwei Zeichen füllen, nie drei gleiche nebeneinander. Genau eine Lösung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M68 – Minensuche ohne Raten (`mines`)
+Minen allein durch Logik finden; jedes Feld lässt sich erschließen.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M69 – Ein-Strich-Rätsel (`onestroke`)
+Eine Figur nachzeichnen, ohne abzusetzen.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M70 – Türme von Hanoi (`hanoi`)
+Scheiben umstapeln, mit frei wählbarer Start- und Zielstellung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M71 – Brücken (`bridges`)
+Inseln mit der richtigen Zahl an Brücken verbinden. Genau eine Lösung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M72 – Rundweg (`loop`)
+Aus Zahlen eine einzige geschlossene Linie ableiten. Genau eine Lösung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M73 – Rechen-Sudoku (`kenken`)
+Zahlengitter mit Rechenkäfigen. Genau eine Lösung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M74 – Kakuro (`kakuro`)
+Kreuzworträtsel mit Summen. Genau eine Lösung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M75 – Logikgatter (`gates`)
+Schalter so stellen, dass die Lampen leuchten.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M76 – Fehlersuchbild (`differences`)
+Unterschiede in zwei eigenen Fotos finden.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M77 – Kreuzworträtsel (`crossword`)
+Eigene Wörter und Fragen; das Gitter entsteht automatisch und lässt sich anpassen.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
 ## Irgendwann
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln
   für nutzergenerierte Inhalte.
@@ -1443,7 +1523,6 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
   gibt das Ergebnis nur bei „gelöst“ heraus (mit Limit gegen Durchprobieren). Preis: nur veröffentlicht und online.
   Grenze: Wer die Daten hat, kann einen Solver lösen lassen; geheim heißt „nur durch Lösen“. Verworfen: das Ergebnis
   mit einem Schlüssel aus der Lösung verschlüsseln, weil das nur bei Typen mit genau einer Lösung geht.
-- [ ] Weitere Typen aus dem Katalog (Logikgatter, Schiebepuzzle …).
 
 ---
 
