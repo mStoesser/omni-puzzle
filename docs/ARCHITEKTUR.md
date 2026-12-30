@@ -1539,8 +1539,8 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
   erste Teil des Platzes bzw. die Standardfarbe, ein unbekannter Gegenstand fehlt. So braucht ein neues Teil keine neue
   Formatversion. Veröffentlichen nimmt nur bekannte Teile (`unknownParts`, sonst `invalid-document`), weil der Server
   immer die neueste Version hat.
-- **Version:** `ROOM_VERSION` war mit M49 2 (seit M55 3, seit M56 4), aber ein Raum wird mit der niedrigsten Version gespeichert, die seine Daten fasst
-  (`roomVersion`): 2 nur mit gebautem Bild, 3 mit Zuständen oder Licht, 4 mit Inventar. Der Spielstand-Schlüssel enthält die Version; ein pauschaler Wechsel auf 2
+- **Version:** `ROOM_VERSION` war mit M49 2 (seit M55 3, seit M56 4, seit M57 5), aber ein Raum wird mit der niedrigsten Version gespeichert, die seine Daten fasst
+  (`roomVersion`): 2 nur mit gebautem Bild, 3 mit Zuständen oder Licht, 4 mit Inventar, 5 mit Symbol-Schlössern. Der Spielstand-Schlüssel enthält die Version; ein pauschaler Wechsel auf 2
   hätte alle Spielstände und die Verbindung zu veröffentlichten Räumen (Inhaltsschlüssel) gekappt. Ältere Apps öffnen
   weiter alle Räume ohne gebautes Bild und melden bei den anderen „neuere Version“. `roomSaveKey` rechnet die Version
   aus den Daten, nicht aus dem Feld, und der Editor setzt sie bei jeder Änderung.
@@ -1642,6 +1642,14 @@ für „Woher kennen Spieler den Code?“ nutzt.
   Schalter, verschwindet auch der Gegenstand.
 - **Server:** `publish` und `round` müssen mit dieser Version laufen, bevor Räume mit Inventar veröffentlicht oder gemeinsam
   gespielt werden. Eine Migration ist nicht nötig.
+
+### Schlösser mit Symbolen (M57)
+
+- `Lock.kind` (`directions` oder `colors`, fehlt = Text). Der Code ist eine Zeichenkette mit einem Buchstaben je Symbol
+  (`LOCK_SYMBOLS`, höchstens 12), Vergleich und Ereignis `code` sind also dieselben wie bei Text. Beim Wechsel der Art leert
+  `setLockKind` den Code. Formatversion 5.
+- Eingabe in Spiel und Editor: `ui/components/symbol-code.ts`. Farben haben immer auch ihren Namen, nie nur die Farbe.
+- `hiddenCodes` sucht Richtungen als Pfeile (↑→↓←) in den Texten. Farben prüft es nicht: Ihre Namen hängen von der Sprache ab.
 
 ### Lösung im Editor ansehen (M52)
 

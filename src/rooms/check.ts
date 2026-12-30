@@ -2,8 +2,8 @@
 // search over the states (scene, switches, solved puzzles, open locks), with a reduced search for large rooms. It assumes the player solves every puzzle and
 // knows every code; whether a code can really be found is only guessed from the texts ("lock-code-hidden").
 
-import type { Effect, EscapeRoomData, Opening, Progress, Spot } from "./logic.ts";
-import { activeSpots, applyEvent, needMet, normalizeCode, startProgress } from "./logic.ts";
+import type { Effect, EscapeRoomData, Lock, Opening, Progress, Spot } from "./logic.ts";
+import { DIRECTION_ARROWS, activeSpots, applyEvent, needMet, normalizeCode, startProgress } from "./logic.ts";
 
 export type RoomProblemCode =
   | "no-win" // no tap area, puzzle or lock leads to the victory
@@ -36,6 +36,8 @@ export type RoomCheck = {
 /**
  * The locks whose code (normalized) appears in no text, result, hint or prompt of the room: players may not learn it
  * (unless it is in a picture). Also used by the editor's hint "Woher kennen Spieler den Code?" (M50).
+ * Directions count as found when their arrows are written somewhere; colors (M57) are not checked, their names differ per
+ * language and they are usually shown.
  */
 export function hiddenCodes(data: EscapeRoomData): string[] {
   const texts = normalizeCode(
@@ -51,7 +53,8 @@ export function hiddenCodes(data: EscapeRoomData): string[] {
       .filter((t) => t !== undefined)
       .join("\n"),
   );
-  return data.locks.filter((lock) => !texts.includes(normalizeCode(lock.code))).map((lock) => lock.id);
+  const written = (lock: Lock) => (lock.kind === "directions" ? [...lock.code].map((s) => DIRECTION_ARROWS[s] ?? s).join("") : normalizeCode(lock.code));
+  return data.locks.filter((lock) => lock.kind !== "colors" && !texts.includes(written(lock))).map((lock) => lock.id);
 }
 
 export const CHECK_LIMITS = { maxStates: 20_000 } as const;

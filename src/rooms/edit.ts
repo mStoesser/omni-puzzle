@@ -7,7 +7,7 @@ import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.t
 import { cleanStateful, itemRect, withoutFlag } from "./compose.ts";
 import type { Stateful } from "./compose.ts";
 import { MIN_SPOT, ROOM_LIMITS } from "./logic.ts";
-import type { Condition, Effect, EscapeRoomData, EscapeRoomDocument, ImageRef, Lock, Need, Rect, Scene, Spot, Thing, View } from "./logic.ts";
+import type { Condition, Effect, EscapeRoomData, EscapeRoomDocument, ImageRef, Lock, LockKind, Need, Rect, Scene, Spot, Thing, View } from "./logic.ts";
 
 // --- Ids and new items ---
 
@@ -204,6 +204,18 @@ export function addLock(data: EscapeRoomData, name: string): { data: EscapeRoomD
 
 export function updateLock(data: EscapeRoomData, id: string, change: Partial<Omit<Lock, "id">>): EscapeRoomData {
   return { ...data, locks: replaceById(data.locks, id, (l) => ({ ...l, ...change })) };
+}
+
+/** Another kind of lock (M57; undefined = typed text). The old code means nothing there, so it is cleared. */
+export function setLockKind(data: EscapeRoomData, id: string, kind: LockKind | undefined): EscapeRoomData {
+  return {
+    ...data,
+    locks: replaceById(data.locks, id, (lock) => {
+      if (lock.kind === kind) return lock;
+      const { kind: _old, ...rest } = lock;
+      return { ...rest, code: "", ...(kind ? { kind } : {}) };
+    }),
+  };
 }
 
 export function removeLock(data: EscapeRoomData, id: string): EscapeRoomData {

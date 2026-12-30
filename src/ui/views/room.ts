@@ -9,6 +9,7 @@ import type { EscapeRoomData, ImageRef, Opening, Scene, Thing } from "../../room
 import type { RoomSave } from "../../rooms/save.ts";
 import { t, tn } from "../../i18n/t.ts";
 import { iconButton, sheet } from "../components/ui.ts";
+import { symbolCode } from "../components/symbol-code.ts";
 import { reportDialog } from "../components/report-dialog.ts";
 import type { ReportDialogActions, ReportDialogModel } from "../components/report-dialog.ts";
 import { timeAgo } from "../time.ts";
@@ -318,7 +319,9 @@ function lockSheet(model: RoomViewModel, id: string, actions: RoomViewActions) {
     >
       <h2 id="room-lock-title" class="sheet-title">${icon("lock", 20)} ${lock.name}</h2>
       ${lock.prompt ? html`<p>${lock.prompt}</p>` : nothing}
-      <label class="field">
+      ${lock.kind
+        ? symbolCode(lock.kind, model.lock.input, actions.setCode, model.lock.wrong)
+        : html`<label class="field">
         <span>${t("roomLockCode")}</span>
         <input
           class="room-code"
@@ -332,7 +335,7 @@ function lockSheet(model: RoomViewModel, id: string, actions: RoomViewActions) {
           aria-invalid=${model.lock.wrong ? "true" : "false"}
           @input=${(e: Event) => actions.setCode((e.target as HTMLInputElement).value)}
         />
-      </label>
+      </label>`}
       <p class="status-problem" role="alert">${model.lock.wrong ? t("roomLockWrong") : nothing}</p>
       <div class="dialog-actions">
         <button type="button" class="secondary" @click=${actions.closeOpen}>${t("close")}</button>

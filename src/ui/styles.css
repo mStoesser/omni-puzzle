@@ -4886,6 +4886,77 @@ a.resume-card:hover {
   text-align: center;
 }
 
+/* Locks for directions and colors (M57) */
+.sym-code {
+  display: grid;
+  gap: var(--kk-space-3);
+}
+
+.sym-entered {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-space-2);
+}
+
+.sym-sequence {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--kk-line);
+  border-radius: var(--kk-radius-md);
+}
+
+.sym-arrow {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sym-dot {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--kk-text);
+  border-radius: 50%;
+  background: var(--sym);
+}
+
+.sym-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kk-space-2);
+}
+
+.sym-keys.directions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sym-key {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 6px;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .sym-keys.colors {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .sym-keys.colors .sym-key {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.8125rem;
+  }
+}
+
 .room-dialog .status-problem:empty {
   display: none;
 }

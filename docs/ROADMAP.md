@@ -1395,6 +1395,36 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [x] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
 - [ ] Dein Test: Desktop und Handy, einmal zu zweit in einer Runde.
 
+### M57 – Escape-Raum: Schlösser mit Richtungen und Farben
+- [x] Schloss-Arten: Text (wie bisher), Richtungen (↑ → ↓ ←), Farben (sechs, mit Namen). Der Code bleibt eine Zeichenkette,
+  Ereignisse und Runden ändern sich nicht. Format-Version 5 nur für Räume mit solchen Schlössern.
+- [x] Eingabe mit großen Tasten, Pfeiltasten und Rückschritt; Editor, Prüfung, Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M58 – Escape-Raum: Animationen und Geräusche
+- [ ] Ändert sich das Bild durch einen Schalter, wird überblendet, aber erst, wenn kein Fenster mehr davor liegt.
+- [ ] Geräusche für Finden, Aufgehen und Raumwechsel (nur mit eingeschalteten Rückmeldungen).
+- [ ] Tests, Doku; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M59 – Raumbaukasten: Vorlagen
+- [ ] Fertig eingerichtete Räume zum Weiterbauen, auch die vier Standardbilder aus Teilen nachgebaut.
+- [ ] Texte, Tests, Doku; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M60 – Zweiter Beispielraum
+- [ ] Ein Escape-Raum, der Zustände, Licht, Inventar und die neuen Schlösser zeigt; Deutsch und Englisch.
+- [ ] Tests; im Browser einmal ganz durchgespielt.
+- [ ] Dein Test: einmal durchspielen.
+
+### M61 – Water-Sort
+- [ ] Farben in Gläsern sortieren: Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+- [ ] Dein Test: Desktop und Handy.
+
+### M62 – Sudoku
+- [ ] Regeln, Solver (genau eine Lösung), Notizen, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+- [ ] Dein Test: Desktop und Handy.
+
 ## Irgendwann
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln
   für nutzergenerierte Inhalte.

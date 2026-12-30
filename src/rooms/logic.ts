@@ -18,10 +18,10 @@ export const ROOM_FORMAT = 1;
 /**
  * The newest version this app reads. A room is stored with the lowest version that holds its data (`roomVersion`):
  * version 2 (M49) only for rooms with a picture built from parts, version 3 (M55) for items with states or a light,
- * version 4 (M56) with an inventory. So older apps still open all other rooms, and their
+ * version 4 (M56) with an inventory, version 5 (M57) with a lock for directions or colors. So older apps still open all other rooms, and their
  * save keys (which include the version) stay the same.
  */
-export const ROOM_VERSION = 4;
+export const ROOM_VERSION = 5;
 
 export type EscapeRoomMeta = {
   title: string;
@@ -112,8 +112,23 @@ export type Condition = { flag: string; on: boolean };
 /** A puzzle inside the escape room. Its result (meta.result, M42) is shown when solved; `onSolve` runs then. */
 export type EmbeddedPuzzle = { id: string; name: string; doc: PuzzleDocument; onSolve: readonly Effect[] };
 
-/** A code lock; `onOpen` runs when the right code is entered and again whenever an open lock is tapped. */
-export type Lock = { id: string; name: string; prompt?: string; code: string; onOpen: readonly Effect[] };
+/**
+ * M57: locks opened with symbols instead of typed text. Their code is a string with one letter per symbol, so it is
+ * compared and sent like every other code.
+ */
+export type LockKind = "directions" | "colors";
+export const LOCK_SYMBOLS: Readonly<Record<LockKind, string>> = { directions: "URDL", colors: "RBGYOP" };
+export const SYMBOL_CODE_MAX = 12;
+/** How the directions are written in texts. */
+export const DIRECTION_ARROWS: Readonly<Record<string, string>> = { U: "↑", R: "→", D: "↓", L: "←" };
+
+/** Whether a code has only symbols of its kind. */
+export function isSymbolCode(kind: LockKind, code: string): boolean {
+  return code.length <= SYMBOL_CODE_MAX && [...code].every((s) => LOCK_SYMBOLS[kind].includes(s));
+}
+
+/** A code lock (`kind` missing = typed text); `onOpen` runs when the right code is entered and again whenever an open lock is tapped. */
+export type Lock = { id: string; name: string; prompt?: string; kind?: LockKind; code: string; onOpen: readonly Effect[] };
 
 /** Something to look at: a picture, a text, or both. */
 export type View = { id: string; name: string; image?: ImageRef; text?: string };
@@ -218,8 +233,9 @@ function imageRef(value: unknown, path: string): ImageRef {
   fail(path);
 }
 
-/** The lowest version that holds this data: 4 with an inventory (M56), 3 with states or a light (M55), 2 if some picture is built from parts (M49), else 1. */
+/** The lowest version that holds this data: 5 with a lock for symbols (M57), 4 with an inventory (M56), 3 with states or a light (M55), 2 if some picture is built from parts (M49), else 1. */
 export function roomVersion(data: EscapeRoomData): number {
+  if (data.locks.some((l) => l.kind !== undefined)) return 5;
   if ((data.things ?? []).length > 0) return 4; // tap areas can only need existing things
   const stateful = (image: ImageRef | undefined) => image !== undefined && "compose" in image && hasStates(image.compose);
   if (data.scenes.some((s) => s.light !== undefined || stateful(s.image)) || data.views.some((v) => stateful(v.image))) return 3;
@@ -399,6 +415,11 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
     const lock: Lock = { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `${at}.name`), code, onOpen: effects(r.onOpen, refs, false, `${at}.onOpen`) };
     const prompt = optionalText(r.prompt, ROOM_LIMITS.prompt, `${at}.prompt`);
     if (prompt !== undefined) lock.prompt = prompt;
+    if (r.kind !== undefined) {
+      if (r.kind !== "directions" && r.kind !== "colors") fail(`${at}.kind`);
+      if (!isSymbolCode(r.kind, code)) fail(`${at}.code`);
+      lock.kind = r.kind;
+    }
     return lock;
   });
 

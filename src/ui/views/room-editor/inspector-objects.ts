@@ -11,9 +11,10 @@ import * as compose from "../../../rooms/compose.ts";
 import type { Composition } from "../../../rooms/compose.ts";
 import * as edit from "../../../rooms/edit.ts";
 import { ROOM_LIMITS } from "../../../rooms/logic.ts";
-import type { Effect, EmbeddedPuzzle, EscapeRoomData, ImageRef, Lock, View } from "../../../rooms/logic.ts";
+import type { Effect, EmbeddedPuzzle, EscapeRoomData, ImageRef, Lock, LockKind, View } from "../../../rooms/logic.ts";
 import { conditionRefs, effectRefs, lookRefs } from "../../../rooms/refs.ts";
 import type { LookSource, RefSource, TargetKind } from "../../../rooms/refs.ts";
+import { symbolCode, symbolText } from "../../components/symbol-code.ts";
 import { icon } from "../../icons.ts";
 import { effectChain, makeEffect } from "./effect-chain.ts";
 import { card, miniSegment, panelHead, textField } from "./fields.ts";
@@ -83,11 +84,12 @@ export function lockPanel(model: RoomEditorModel, actions: RoomEditorActions, lo
   const o = { kind: "lock", id: lock.id } as const;
   const ignored = doc.meta.codeHintsIgnored ?? [];
   const hidden = lock.code.trim() !== "" && hiddenCodes(doc.data).includes(lock.id) && !ignored.includes(lock.id);
+  const codeText = lock.kind ? symbolText(lock.kind, lock.code) : lock.code.trim();
   const createView = () => {
     const group = `new:codeview:${Date.now()}`;
     const id = ops.addView(actions, false, group);
     if (!id) return;
-    actions.change((d) => edit.updateView(d, id, { name: t("roomEdCodeViewName", { name: named(lock.name) }).slice(0, ROOM_LIMITS.name), text: t("roomEdCodeViewText", { code: lock.code.trim() }) }), group);
+    actions.change((d) => edit.updateView(d, id, { name: t("roomEdCodeViewName", { name: named(lock.name) }).slice(0, ROOM_LIMITS.name), text: t("roomEdCodeViewText", { code: codeText }) }), group);
     actions.select({ kind: "view", id, item: null });
     announce(t("roomEdAnnounceCodeView"));
   };
@@ -101,12 +103,27 @@ export function lockPanel(model: RoomEditorModel, actions: RoomEditorActions, lo
       null,
       html`${textField(t("roomEdName"), lock.name, ROOM_LIMITS.name, (name) => set({ name }, `lock:${lock.id}:name`), { id: "ree-name" })}
         ${textField(t("roomEdPromptLabel"), lock.prompt ?? "", ROOM_LIMITS.prompt, (prompt) => set({ prompt: prompt || undefined }, `lock:${lock.id}:prompt`), { optional: true, placeholder: t("roomEdPromptPlaceholder") })}
-        ${textField(t("roomLockCode"), lock.code, ROOM_LIMITS.code, (code) => set({ code }, `lock:${lock.id}:code`), { code: true, hint: t("roomEdCodeRule") })}`,
+        <div class="ree-field">
+          <span class="ree-field-label">${t("roomEdLockKind")}</span>
+          ${miniSegment(
+            t("roomEdLockKind"),
+            [
+              { value: "text", label: t("roomEdLockText") },
+              { value: "directions", label: t("roomEdLockDirections") },
+              { value: "colors", label: t("roomEdLockColors") },
+            ],
+            lock.kind ?? "text",
+            (kind) => actions.change((d) => edit.setLockKind(d, lock.id, kind === "text" ? undefined : (kind as LockKind))),
+          )}
+        </div>
+        ${lock.kind
+          ? symbolCode(lock.kind, lock.code, (code) => set({ code }, `lock:${lock.id}:code`))
+          : textField(t("roomLockCode"), lock.code, ROOM_LIMITS.code, (code) => set({ code }, `lock:${lock.id}:code`), { code: true, hint: t("roomEdCodeRule") })}`,
     )}
     ${hidden
       ? html`<section class="ree-card ree-warn-card" aria-labelledby="ree-code-title">
           <p class="ree-warn-title" id="ree-code-title">${icon("alert", 16)}${t("roomEdCodeWhere")}</p>
-          <p>${t("roomEdCodeNowhere", { code: lock.code.trim() })}</p>
+          <p>${t("roomEdCodeNowhere", { code: codeText })}</p>
           <div class="ree-row-actions">
             <button type="button" class="ree-small-button" @click=${createView}>${t("roomEdCodeCreateView")}</button>
             <button type="button" class="ree-small-button quiet" @click=${ignore}>${t("roomEdIgnore")}</button>
