@@ -8,6 +8,7 @@ import type { ColorId, Composition, ItemPart, SurfaceSlot } from "../../../rooms
 import * as edit from "../../../rooms/edit.ts";
 import { BUILTIN_IMAGES, ROOM_LIMITS } from "../../../rooms/logic.ts";
 import type { Condition, EscapeRoomData, ImageRef, Rect, Scene, Spot } from "../../../rooms/logic.ts";
+import { ROOM_TEMPLATES, templateOf } from "../../../rooms/templates.ts";
 import { ROOM_VIEWBOX } from "../../room-images.ts";
 import { composedPicture, itemPreview } from "../../room-parts.ts";
 import { drawnPicture } from "../../room-images.ts";
@@ -15,7 +16,7 @@ import { icon } from "../../icons.ts";
 import { effectChain } from "./effect-chain.ts";
 import { card, miniSegment, panelHead, tabs, textField } from "./fields.ts";
 import { openMenu } from "./menu.ts";
-import { COLOR_NAMES, IMAGE_NAMES, SLOT_NAMES, itemName, lightName, named, partName, stateName } from "./names.ts";
+import { COLOR_NAMES, IMAGE_NAMES, SLOT_NAMES, TEMPLATE_NAMES, itemName, lightName, named, partName, stateName } from "./names.ts";
 import * as ops from "./ops.ts";
 import { picture } from "./picture.ts";
 import { announce, composeScene, spotOnItem } from "./stage.ts";
@@ -244,7 +245,8 @@ export function picturePanel(model: RoomEditorModel, actions: RoomEditorActions,
     if (s === source) return;
     if (s === "template") setImage({ builtin: "study" });
     else if (s === "built") {
-      setImage({ compose: compose.newComposition() });
+      // From a drawn picture: its version made of parts, so tap areas still fit (M59).
+      setImage({ compose: ("builtin" in image ? templateOf(image.builtin) : null) ?? compose.newComposition() });
       actions.setMode("picture");
     } else document.getElementById("ree-upload")?.click();
   };
@@ -266,6 +268,11 @@ export function picturePanel(model: RoomEditorModel, actions: RoomEditorActions,
     )}
     ${source === "template" ? templateTiles(image as { builtin: string }, setImage) : nothing}
     ${source === "photo" ? photoCard(model, image) : nothing}
+    ${source === "built" ? furnishedRooms((image as { compose: Composition }).compose, (next) => {
+          setImage({ compose: next });
+          actions.select({ kind: "picture", scene: scene.id, item: null });
+          actions.setMode("picture");
+        }) : nothing}
     ${source === "built" ? composer(model, actions, `scene:${scene.id}`, (image as { compose: Composition }).compose, (d, f) => composeScene(d, scene.id, f), scene) : nothing}
   `;
 }
@@ -304,6 +311,25 @@ function templateTiles(image: { builtin: string }, set: (image: ImageRef) => voi
       )}
     </div>`,
   );
+}
+
+/** "Fertige Räume" (M59): furnished rooms to go on from, open as long as the room is empty. */
+function furnishedRooms(current: Composition, set: (c: Composition) => void) {
+  const pick = (c: Composition, name: string) => {
+    set(c);
+    announce(t("roomEdAnnounceFurnished", { name }));
+  };
+  const tile = (c: Composition, name: string) => html`<button type="button" class="ree-tile" @click=${() => pick(c, name)}>
+    <svg viewBox=${ROOM_VIEWBOX} aria-hidden="true">${composedPicture(c)}</svg>
+    <span>${name}</span>
+  </button>`;
+  return html`<details class="ree-card ree-details" ?open=${current.items.length === 0}>
+    <summary>${t("roomEdFurnished")}</summary>
+    <p class="ree-hint">${t("roomEdFurnishedHint")}</p>
+    <div class="ree-tiles">
+      ${ROOM_TEMPLATES.map((x) => tile(x.composition, t(TEMPLATE_NAMES[x.id])))} ${tile(compose.newComposition(), t("roomTemplateEmpty"))}
+    </div>
+  </details>`;
 }
 
 function photoCard(model: RoomEditorModel, image: ImageRef) {

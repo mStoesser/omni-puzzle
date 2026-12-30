@@ -1408,8 +1408,8 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: Desktop und Handy.
 
 ### M59 – Raumbaukasten: Vorlagen
-- [ ] Fertig eingerichtete Räume zum Weiterbauen, auch die vier Standardbilder aus Teilen nachgebaut.
-- [ ] Texte, Tests, Doku; im Browser geprüft.
+- [x] Fertig eingerichtete Räume zum Weiterbauen, auch die vier Standardbilder aus Teilen nachgebaut.
+- [x] Texte, Tests, Doku; im Browser geprüft.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M60 – Zweiter Beispielraum

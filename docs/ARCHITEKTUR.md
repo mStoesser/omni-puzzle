@@ -157,6 +157,7 @@ src/
     published.ts          # veröffentlichte Räume: Laden, Galerie, eigene, Melden, Moderation (M46)
     group.ts              # gemeinsam spielen: Codes, Namen, Ereignisse prüfen und nachspielen, Rundenstand (M47)
     round-api.ts          # Runden auf dem Server: starten, beitreten, Ereignisse, Stand abfragen, verlassen (M47)
+    templates.ts          # fertig eingerichtete Räume für den Baukasten (M59)
     compose.ts            # Raumbaukasten: Perspektive, Teile, Farben, Zustände und Licht (M55), Format, Bearbeiten (M49)
     refs.ts               # Editor: Verweis-Index, wer was benutzt (M50)
     selection.ts          # Editor: die eine Auswahl, Prüfung nach Änderungen (M50)
@@ -1659,6 +1660,15 @@ für „Woher kennen Spieler den Code?“ nutzt.
   Stand. So sieht man auch Änderungen, die ein Mitspieler in der Runde auslöst.
 - Geräusche in `core/feedback.ts` (`found`, `change`, `door`), nur mit eingeschalteten Rückmeldungen und höchstens eines je
   Schritt. „Weniger Bewegung“ schaltet die Animationen ab.
+
+### Fertige Räume im Raumbaukasten (M59)
+
+`rooms/templates.ts` enthält acht eingerichtete Räume (`ROOM_TEMPLATES`, reine Daten): Arbeitszimmer, Flur, Keller und
+Labor sind aus Teilen nachgebaut, dazu kommen Bibliothek, Schatzkammer, Salon und Dachboden. Der Editor zeigt sie im
+Baukasten als „Fertige Räume“ samt leerem Raum. Ein Raum speichert immer eine Kopie des Bildes, nie die ID der Vorlage;
+Vorlagen dürfen sich also jederzeit ändern. Wer von „Vorlage“ auf „Baukasten“ wechselt, bekommt die nachgebaute Fassung
+statt eines leeren Raums. Die Dinge stehen dort ungefähr an derselben Stelle, Tippflächen müssen höchstens etwas
+verschoben werden.
 
 ### Lösung im Editor ansehen (M52)
 

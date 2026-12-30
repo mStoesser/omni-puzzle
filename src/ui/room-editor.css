@@ -1429,6 +1429,10 @@
   cursor: pointer;
 }
 
+.ree-details .ree-tiles {
+  margin-top: 8px;
+}
+
 .ree-num-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -6,6 +6,7 @@ import type { MessageKey } from "../../../i18n/t.ts";
 import type { IconName } from "../../icons.ts";
 import type { BUILTIN_IMAGES, Effect, EscapeRoomData, THING_ICONS } from "../../../rooms/logic.ts";
 import type { ColorId, ItemPart, SurfaceSlot } from "../../../rooms/compose.ts";
+import type { RoomTemplateId } from "../../../rooms/templates.ts";
 import type { RefSource, TargetKind } from "../../../rooms/refs.ts";
 
 export const IMAGE_NAMES: Record<(typeof BUILTIN_IMAGES)[number], MessageKey> = {
@@ -13,6 +14,15 @@ export const IMAGE_NAMES: Record<(typeof BUILTIN_IMAGES)[number], MessageKey> = 
   hall: "roomImageHall",
   cellar: "roomImageCellar",
   lab: "roomImageLab",
+};
+
+/** Furnished rooms of the room kit (M59). */
+export const TEMPLATE_NAMES: Record<RoomTemplateId, MessageKey> = {
+  ...IMAGE_NAMES,
+  library: "roomTemplateLibrary",
+  vault: "roomTemplateVault",
+  salon: "roomTemplateSalon",
+  attic: "roomTemplateAttic",
 };
 
 export const SLOT_NAMES: Record<SurfaceSlot, MessageKey> = {
