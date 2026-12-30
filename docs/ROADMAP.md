@@ -1491,7 +1491,8 @@ Scheiben umstapeln, mit frei wählbarer Start- und Zielstellung.
 
 ### M71 – Brücken (`bridges`)
 Inseln mit der richtigen Zahl an Brücken verbinden. Genau eine Lösung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (5–11 Felder je Seite, genau eine Lösung. Bei mehreren Lösungen zeigt der Editor, worin sie sich unterscheiden.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M72 – Rundweg (`loop`)

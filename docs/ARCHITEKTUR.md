@@ -156,6 +156,7 @@ src/
     mines/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     onestroke/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     hanoi/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    bridges/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -785,6 +786,22 @@ type HanoiMove = { from: number; to: number };               // oberste Scheibe 
 - **Bedienung:** wie beim Wasser-Sortieren, erst anheben, dann ablegen; Ziehen geht auch. Das Ziel steht als kleines Bild
   daneben. Eine Scheibe, die nicht passt, bleibt angehoben.
 - **Theme-Rollen:** `board` Hintergrund, `wall` Stäbe, `piece` Scheiben.
+
+### Brücken (`bridges`, seit M71)
+
+```ts
+type BridgesData = { rows: string[] };                       // "1"–"8" = Insel, "." = Wasser
+type BridgesState = { bridges: string };                     // je Verbindung 0, 1 oder 2 (Reihenfolge: linksOf)
+type BridgesMove = { link: number };                         // eine Brücke mehr, nach der höchsten Zahl wieder keine
+```
+
+- 5–11 Felder je Seite, mindestens drei Inseln, keine zwei direkt nebeneinander. `linksOf` leitet aus dem Brett alle
+  Verbindungen ab; eine Verbindung ist gesperrt, solange eine kreuzende Brücken hat.
+- **Genau eine Lösung:** Der Solver grenzt je Verbindung die mögliche Zahl der Brücken ein (Summen, Kreuzungen,
+  Zusammenhang) und probiert erst dann; er sucht bis zu zwei Lösungen. Bei zweien markiert der Editor die Unterschiede.
+- **Stufe** (`stepsOf`): 1 = Zählen an einzelnen Inseln genügt, sonst nach der Zahl der Stellen, an denen man eine Brücke
+  in Gedanken ausprobieren muss. „Zufällige Inseln“ nimmt das schwerste von 20 Brettern.
+- **Theme-Rollen:** `board` Wasser, `line` mögliche Wege, `figure` Inseln, `piece` Brücken, `done` fertige Inseln.
 
 ### Nonogramm (`nonogram`, seit M22)
 
