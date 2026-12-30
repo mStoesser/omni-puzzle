@@ -1,6 +1,7 @@
 import type { PuzzleDocument, PuzzleLang } from "../core/types.ts";
 import { lightsOutExamples } from "../puzzles/lightsout/examples.ts";
 import { rushHourExamples } from "../puzzles/rushhour/examples.ts";
+import { villa } from "./example-villa.ts";
 import type { EscapeRoomDocument } from "./logic.ts";
 
 // A small escape room for tests and the player: two scenes, a puzzle with a code for a lock, a puzzle that turns on a
@@ -148,10 +149,12 @@ function study(lang: PuzzleLang): EscapeRoomDocument {
 
 export type EscapeRoomExample = { id: string; lang: PuzzleLang; doc: EscapeRoomDocument };
 
-/** One per language; the first is German (tests use it). */
+/** Each once per language; the first is the German study (tests use it). */
 export const escapeRoomExamples: readonly EscapeRoomExample[] = [
   { id: "room-study", lang: "de", doc: study("de") },
   { id: "room-study-en", lang: "en", doc: study("en") },
+  { id: "room-villa", lang: "de", doc: villa("de") },
+  { id: "room-villa-en", lang: "en", doc: villa("en") },
 ];
 
 export function escapeRoomExample(id: string): EscapeRoomExample | undefined {

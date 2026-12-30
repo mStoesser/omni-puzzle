@@ -1413,8 +1413,9 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: Desktop und Handy.
 
 ### M60 – Zweiter Beispielraum
-- [ ] Ein Escape-Raum, der Zustände, Licht, Inventar und die neuen Schlösser zeigt; Deutsch und Englisch.
-- [ ] Tests; im Browser einmal ganz durchgespielt.
+- [x] Ein Escape-Raum, der Zustände, Licht, Inventar und die neuen Schlösser zeigt; Deutsch und Englisch.
+- [x] Tests; im Browser einmal ganz durchgespielt.
+- [x] Nebenbei behoben: Rätsel im Escape-Raum bekommen am Desktop jetzt sofort die Tastatur.
 - [ ] Dein Test: einmal durchspielen.
 
 ### M61 – Water-Sort

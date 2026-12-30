@@ -1670,6 +1670,14 @@ Vorlagen dürfen sich also jederzeit ändern. Wer von „Vorlage“ auf „Bauka
 statt eines leeren Raums. Die Dinge stehen dort ungefähr an derselben Stelle, Tippflächen müssen höchstens etwas
 verschoben werden.
 
+### Zweiter Beispielraum (M60)
+
+„Die Villa des Erfinders“ (`rooms/example-villa.ts`, `room-villa` und `room-villa-en`) zeigt, was der Baukasten kann:
+gebaute Bilder mit Zuständen, Licht, Inventar, Richtungs-, Farb- und Zeitschloss. Der Aufbau steht einmal im Code, die
+Texte je Sprache; Tippflächen werden aus den Gegenständen berechnet (`itemRect`). `examples.test.ts` prüft für jeden
+Beispielraum: ladbar, gewinnbar, keine Probleme, gleicher Aufbau in beiden Sprachen. Der erste Raum bleibt unverändert,
+sonst gingen dessen Spielstände verloren.
+
 ### Lösung im Editor ansehen (M52)
 
 - Im Prüf-Panel steht die Stufe aus der kleinsten Zugzahl (`levelFromMoves`, dieselbe wie auf den Karten). „Lösung ansehen“

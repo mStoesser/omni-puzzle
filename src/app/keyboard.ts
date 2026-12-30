@@ -106,6 +106,7 @@ export function afterModeFocus(target: "board" | "button") {
 
 /** Changes when another puzzle starts playing (the data of a session stays the same across moves and restarts). */
 export function boardFocusKey(state: AppState): unknown {
+  if (state.room?.puzzle) return state.room.puzzle.session.data; // a puzzle inside an escape room
   const context = shortcutContext(state);
   return (context === "play" || context === "test") && state.play ? state.play.session.data : null;
 }
