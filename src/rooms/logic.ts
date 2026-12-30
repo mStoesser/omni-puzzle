@@ -8,8 +8,8 @@ import { DocumentError, loadDocument } from "../core/document.ts";
 import type { Registry } from "../core/registry.ts";
 import { IMAGE_KEY } from "../core/images.ts";
 import { isPuzzleLang } from "../core/types.ts";
-import { parseComposition } from "./compose.ts";
-import type { Composition } from "./compose.ts";
+import { hasStates, parseComposition, parseStateful } from "./compose.ts";
+import type { Composition, Stateful } from "./compose.ts";
 import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.ts";
 
 // --- Format ---
@@ -17,10 +17,10 @@ import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.t
 export const ROOM_FORMAT = 1;
 /**
  * The newest version this app reads. A room is stored with the lowest version that holds its data (`roomVersion`):
- * version 2 (M49) only for rooms with a picture built from parts. So older apps still open all other rooms, and their
+ * version 2 (M49) only for rooms with a picture built from parts, version 3 (M55) for items with states or a light. So older apps still open all other rooms, and their
  * save keys (which include the version) stay the same.
  */
-export const ROOM_VERSION = 2;
+export const ROOM_VERSION = 3;
 
 export type EscapeRoomMeta = {
   title: string;
@@ -63,6 +63,7 @@ export type Scene = {
   id: string;
   name: string;
   image: ImageRef;
+  light?: Stateful; // M55: the light over the picture (LIGHTS in compose.ts); missing = normal
   text?: string; // shown when entering
   hints: readonly string[]; // given one after another on request
   spots: readonly Spot[];
@@ -201,8 +202,10 @@ function imageRef(value: unknown, path: string): ImageRef {
   fail(path);
 }
 
-/** The lowest version that holds this data: 2 if some picture is built from parts (M49), else 1. */
+/** The lowest version that holds this data: 3 with states or a light (M55), 2 if some picture is built from parts (M49), else 1. */
 export function roomVersion(data: EscapeRoomData): number {
+  const stateful = (image: ImageRef | undefined) => image !== undefined && "compose" in image && hasStates(image.compose);
+  if (data.scenes.some((s) => s.light !== undefined || stateful(s.image)) || data.views.some((v) => stateful(v.image))) return 3;
   const composed = (image: ImageRef | undefined) => image !== undefined && "compose" in image;
   return data.scenes.some((s) => composed(s.image)) || data.views.some((v) => composed(v.image)) ? 2 : 1;
 }
@@ -328,6 +331,16 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
     flags: uniqueIds(rawFlags.map((s, i) => idOf(s, `flags.${i}`)), "flags"),
   };
 
+  /** The switches a look depends on must exist. */
+  const known = (of: Stateful, path: string) => {
+    for (const c of of.changes ?? []) if (!refs.flags.has(c.flag)) fail(path);
+  };
+  const image = (value: unknown, path: string): ImageRef => {
+    const ref = imageRef(value, path);
+    if ("compose" in ref) for (const item of ref.compose.items) known(item, path);
+    return ref;
+  };
+
   const flags = rawFlags.map((f, i) => {
     const r = f as Record<string, unknown>;
     return { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `flags.${i}.name`) };
@@ -337,7 +350,7 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
     const r = v as Record<string, unknown>;
     const at = `views.${i}`;
     const view: View = { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `${at}.name`) };
-    if (r.image !== undefined) view.image = imageRef(r.image, `${at}.image`);
+    if (r.image !== undefined) view.image = image(r.image, `${at}.image`);
     const body = optionalText(r.text, ROOM_LIMITS.text, `${at}.text`);
     if (body !== undefined) view.text = body;
     if (!draft && !view.image && view.text === undefined) fail(at);
@@ -388,9 +401,15 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
     });
     uniqueIds(spots, `${at}.spots`);
     const hints = list(r.hints ?? [], ROOM_LIMITS.hints, `${at}.hints`).map((h, k) => requiredText(h, ROOM_LIMITS.hint, `${at}.hints.${k}`));
-    const scene: Scene = { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `${at}.name`), image: imageRef(r.image, `${at}.image`), hints, spots };
+    const scene: Scene = { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `${at}.name`), image: image(r.image, `${at}.image`), hints, spots };
     const body = optionalText(r.text, ROOM_LIMITS.text, `${at}.text`);
     if (body !== undefined) scene.text = body;
+    if (r.light !== undefined) {
+      const light = parseStateful(r.light);
+      if (!light) fail(`${at}.light`);
+      known(light, `${at}.light`);
+      if (light.state !== undefined || light.changes) scene.light = light;
+    }
     return scene;
   });
 

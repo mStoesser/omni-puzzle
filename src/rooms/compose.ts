@@ -103,13 +103,100 @@ export const DEFAULT_COLORS = {
   } satisfies Record<ItemPart, ColorId>,
 } as const;
 
+// --- States that follow switches (M55) ---
+
+/** What every item and the light start with, unless something else is stored. */
+export const NORMAL = "normal";
+/** Every item can disappear, e.g. a key that was picked up. */
+export const GONE = "gone";
+
+/** The states of each item besides "normal" and "gone". Ids are kept forever, like parts. */
+export const ITEM_STATES: Record<ItemPart, readonly string[]> = {
+  desk: ["open"],
+  showcase: ["open", "empty"],
+  bookshelf: [],
+  safe: ["open"],
+  door: ["open"],
+  chest: ["open"],
+  painting: ["aside"],
+  lamp: ["off"],
+  plant: [],
+  clock: [],
+  window: ["night"],
+  barrel: [],
+  rug: [],
+};
+
+/** The light of a scene, laid over its picture (also over own photos). */
+export const LIGHTS = [NORMAL, "dark", "candle", "emergency"] as const;
+
+/** All states of an item, for the editor; [] for unknown items. */
+export function itemStates(part: string): readonly string[] {
+  return Object.hasOwn(ITEM_STATES, part) ? [NORMAL, ...ITEM_STATES[part as ItemPart], GONE] : [];
+}
+
+/** While the switch is on, the state is this one. */
+export type StateChange = { flag: string; state: string };
+
+/**
+ * Something that looks different depending on switches: the state at the start (missing = "normal") and changes. Of the
+ * changes whose switch is on, the last one in the list counts (e.g. showcase: open, then empty).
+ */
+export type Stateful = { state?: string; changes?: readonly StateChange[] };
+
+export const STATE_LIMITS = { changes: 3 } as const;
+
+export function stateNow(of: Stateful, flags: readonly string[]): string {
+  return of.changes?.filter((c) => flags.includes(c.flag)).at(-1)?.state ?? of.state ?? NORMAL;
+}
+
+/** Only what differs from the default, so the same look is always stored the same way. */
+export function cleanStateful({ state, changes }: Stateful): Stateful {
+  const out: Stateful = {};
+  if (state !== undefined && state !== NORMAL) out.state = state;
+  if (changes && changes.length > 0) out.changes = changes.map(({ flag, state }) => ({ flag, state }));
+  return out;
+}
+
+/** The state fields of an untrusted value, or null if malformed. Ids only need the right shape. */
+export function parseStateful(value: unknown): Stateful | null {
+  if (!isRecord(value)) return null;
+  const { state, changes } = value;
+  if (state !== undefined && (typeof state !== "string" || !PART_ID.test(state))) return null;
+  if (changes === undefined) return cleanStateful({ state });
+  if (!Array.isArray(changes) || changes.length > STATE_LIMITS.changes) return null;
+  const list: StateChange[] = [];
+  for (const c of changes) {
+    if (!isRecord(c) || typeof c.flag !== "string" || !PART_ID.test(c.flag) || typeof c.state !== "string" || !PART_ID.test(c.state)) return null;
+    list.push({ flag: c.flag, state: c.state });
+  }
+  return cleanStateful({ state, changes: list });
+}
+
+/** Without the changes of a deleted switch; the same object if it has none. */
+export function withoutFlag<T extends Stateful>(of: T, flag: string): T {
+  if (!of.changes?.some((c) => c.flag === flag)) return of;
+  const { state: _state, changes, ...rest } = of;
+  return { ...rest, ...cleanStateful({ state: of.state, changes: changes.filter((c) => c.flag !== flag) }) } as T;
+}
+
+/** Whether the picture needs format version 3: some item has a state. */
+export function hasStates(c: Composition): boolean {
+  return c.items.some((item) => item.state !== undefined || item.changes !== undefined);
+}
+
+/** The picture as it looks at the start, e.g. for the gallery card. */
+export function atStart(c: Composition): Composition {
+  return hasStates(c) ? { ...c, items: c.items.map(({ changes: _changes, ...item }) => item) } : c;
+}
+
 // --- Format ---
 
 /** A surface: which part, in which color. Ids are strings: unknown ones from newer apps are kept. */
 export type Surface = { part: string; color: string };
 
-/** An item against the back wall; later items lie in front of earlier ones. Room left for states (after M49). */
-export type PlacedItem = { part: string; x: number; color: string; flip?: true };
+/** An item against the back wall; later items lie in front of earlier ones. It may follow switches (M55). */
+export type PlacedItem = { part: string; x: number; color: string; flip?: true } & Stateful;
 
 export type Composition = {
   wall: Surface;
@@ -157,7 +244,9 @@ export function parseComposition(value: unknown): Composition | null {
     const { x, flip } = raw;
     if (typeof x !== "number" || !Number.isFinite(x) || x < 0 || x > 100) return null;
     if (flip !== undefined && flip !== true) return null;
-    items.push(flip ? { part: base.part, x, color: base.color, flip: true } : { part: base.part, x, color: base.color });
+    const states = parseStateful(raw);
+    if (!states) return null;
+    items.push({ part: base.part, x, color: base.color, ...(flip ? { flip: true as const } : {}), ...states });
   }
   out.items = items;
   return out;
@@ -165,7 +254,7 @@ export function parseComposition(value: unknown): Composition | null {
 
 const has = (list: readonly string[], id: string) => list.includes(id);
 
-/** Parts and colors this version does not know, e.g. to refuse publishing them. */
+/** Parts, colors and states this version does not know, e.g. to refuse publishing them. */
 export function unknownParts(c: Composition): string[] {
   const out: string[] = [];
   const check = (list: readonly string[], s: Surface | undefined) => {
@@ -178,7 +267,10 @@ export function unknownParts(c: Composition): string[] {
   check(CEILINGS, c.ceiling);
   check(SIDES, c.left);
   check(SIDES, c.right);
-  for (const item of c.items) check(ITEMS, item);
+  for (const item of c.items) {
+    check(ITEMS, item);
+    for (const state of [item.state, ...(item.changes ?? []).map((c) => c.state)]) if (state !== undefined && !has(itemStates(item.part), state)) out.push(state);
+  }
   return out;
 }
 
@@ -247,11 +339,12 @@ export function addItem(c: Composition, part: ItemPart): { composition: Composit
   return { composition: { ...c, items }, index: part === "rug" ? 0 : items.length - 1 };
 }
 
-export function updateItem(c: Composition, index: number, change: { x?: number; color?: string; flip?: boolean }): Composition {
+export function updateItem(c: Composition, index: number, change: { x?: number; color?: string; flip?: boolean; states?: Stateful }): Composition {
   const old = c.items[index];
   if (!old) return c;
   const next: PlacedItem = { part: old.part, x: change.x === undefined ? old.x : clampItemX(old.part, change.x), color: change.color ?? old.color };
   if (change.flip ?? old.flip) next.flip = true;
+  Object.assign(next, cleanStateful(change.states ?? old));
   return { ...c, items: c.items.map((item, i) => (i === index ? next : item)) };
 }
 

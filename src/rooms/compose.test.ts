@@ -56,7 +56,7 @@ test("parsing keeps a clean copy and drops unknown fields", () => {
   const raw = structuredClone(sample()) as any;
   raw.extra = 1;
   raw.wall.shine = true;
-  raw.items[0].state = "open";
+  raw.items[0].shine = true;
   assert.deepEqual(parseComposition(raw), sample());
   assert.deepEqual(parseComposition(newComposition()), newComposition());
 });

@@ -12,6 +12,7 @@ import type { EscapeRoomData, Rect, Scene, Spot } from "../../../rooms/logic.ts"
 import { referringSpots } from "../../../rooms/refs.ts";
 import type { TargetKind } from "../../../rooms/refs.ts";
 import { icon } from "../../icons.ts";
+import { lightLayer } from "../../room-images.ts";
 import { effectSentence } from "./effect-chain.ts";
 import { itemName, named } from "./names.ts";
 import * as ops from "./ops.ts";
@@ -275,7 +276,7 @@ function areasBox(model: RoomEditorModel, actions: RoomEditorActions, scene: Sce
     @pointercancel=${cancel}
     @keydown=${(e: KeyboardEvent) => stageKey(e, model, actions)}
   >
-    ${picture(scene.image, model.images)}
+    ${picture(scene.image, model.images)}${lightLayer(scene, [])}
     ${scene.spots.map((s) => {
       const ref = `${scene.id}/${s.id}`;
       const isSel = s.id === selected;
@@ -414,7 +415,7 @@ function itemsBox(model: RoomEditorModel, actions: RoomEditorActions, scene: Sce
       }
     }}
   >
-    ${picture(scene.image, model.images)}
+    ${picture(scene.image, model.images)}${lightLayer(scene, [])}
     ${c.items.map((it, i) => {
       const r = compose.itemRect(it);
       if (!r) return nothing;

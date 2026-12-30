@@ -4,7 +4,8 @@
 import { loadDocument, DocumentError } from "../core/document.ts";
 import type { Registry } from "../core/registry.ts";
 import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.ts";
-import { itemRect } from "./compose.ts";
+import { cleanStateful, itemRect, withoutFlag } from "./compose.ts";
+import type { Stateful } from "./compose.ts";
 import { MIN_SPOT, ROOM_LIMITS } from "./logic.ts";
 import type { Condition, Effect, EscapeRoomData, EscapeRoomDocument, ImageRef, Lock, Rect, Scene, Spot, View } from "./logic.ts";
 
@@ -114,15 +115,32 @@ export function renameFlag(data: EscapeRoomData, id: string, name: string): Esca
   return { ...data, flags: replaceById(data.flags, id, (f) => ({ ...f, name })) };
 }
 
-/** Also removes the conditions and effects that use the switch. */
+/** The light of a scene (M55); the default one is not stored. */
+export function setLight(data: EscapeRoomData, sceneId: string, light: Stateful): EscapeRoomData {
+  const clean = cleanStateful(light);
+  return {
+    ...data,
+    scenes: replaceById(data.scenes, sceneId, ({ light: _old, ...scene }) => (clean.state !== undefined || clean.changes ? { ...scene, light: clean } : scene)),
+  };
+}
+
+/** A picture without what depends on the switch. */
+function imageWithoutFlag(image: ImageRef, flag: string): ImageRef {
+  if (!("compose" in image) || !image.compose.items.some((i) => i.changes?.some((c) => c.flag === flag))) return image;
+  return { compose: { ...image.compose, items: image.compose.items.map((i) => withoutFlag(i, flag)) } };
+}
+
+/** Also removes the conditions, effects and changes of looks that use the switch. */
 export function removeFlag(data: EscapeRoomData, id: string): EscapeRoomData {
   const without = mapEffects(data, (e) => !(e.do === "flag" && e.flag === id));
   const keep = (c: Condition) => c.flag !== id;
-  return {
+  const next: EscapeRoomData = {
     ...without,
     flags: data.flags.filter((f) => f.id !== id),
-    scenes: without.scenes.map((s) => ({ ...s, spots: s.spots.map((spot) => (spot.when.every(keep) ? spot : { ...spot, when: spot.when.filter(keep) })) })),
+    scenes: without.scenes.map((s) => ({ ...s, spots: s.spots.map((spot) => (spot.when.every(keep) ? spot : { ...spot, when: spot.when.filter(keep) })), image: imageWithoutFlag(s.image, id) })),
+    views: without.views.map((v) => (v.image ? { ...v, image: imageWithoutFlag(v.image, id) } : v)),
   };
+  return data.scenes.reduce((d, s) => (s.light?.changes?.some((c) => c.flag === id) ? setLight(d, s.id, withoutFlag(s.light, id)) : d), next);
 }
 
 // --- Locks ---

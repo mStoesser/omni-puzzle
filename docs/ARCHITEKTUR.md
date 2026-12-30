@@ -124,7 +124,7 @@ src/
     room-images.ts        # Standardbilder für Escape-Räume als SVG (M44)
     room-parts.ts         # Bauteile des Raumbaukastens als SVG (M49)
     room-chunk.ts         # alles für Escape-Räume, per import() nachgeladen (M44)
-    views/room-editor/    # Escape-Raum-Editor (M50): index, topbar, outline, stage, inspector*, effect-chain, check-panel …
+    views/room-editor/    # Escape-Raum-Editor (M50): index, topbar, outline, stage, inspector*, effect-chain, check-panel, states (M55) …
     tokens-escape.css     # ergänzende Tokens des Escape-Raum-Editors (M50)
     room-editor.css       # Styles des Escape-Raum-Editors, nach styles.css eingebunden (M50)
     components/press-guard.ts  # Klick nur, wenn der Druck auf dem Knopf begann (Knöpfe, die beim Lösen erscheinen)
@@ -156,7 +156,7 @@ src/
     published.ts          # veröffentlichte Räume: Laden, Galerie, eigene, Melden, Moderation (M46)
     group.ts              # gemeinsam spielen: Codes, Namen, Ereignisse prüfen und nachspielen, Rundenstand (M47)
     round-api.ts          # Runden auf dem Server: starten, beitreten, Ereignisse, Stand abfragen, verlassen (M47)
-    compose.ts            # Raumbaukasten: Perspektive, Teile, Farben, Format, Bearbeiten (M49)
+    compose.ts            # Raumbaukasten: Perspektive, Teile, Farben, Zustände und Licht (M55), Format, Bearbeiten (M49)
     refs.ts               # Editor: Verweis-Index, wer was benutzt (M50)
     selection.ts          # Editor: die eine Auswahl, Prüfung nach Änderungen (M50)
     issues.ts             # Editor: Prüf-Ergebnis als Probleme und Hinweise, Status, Stufen, Ursache (M50)
@@ -1530,15 +1530,15 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
   Bodenlinie, Bild und Fenster höher, die Lampe hängt von der Decke). Man verschiebt sie nur seitlich; `x` ist die Mitte
   in Prozent und bleibt so, dass der Gegenstand ganz im Bild ist (`clampItemX`, auf 0,1 % gerundet). Die Reihenfolge der
   Liste bestimmt, was vorn liegt; ein Teppich kommt beim Hinzufügen nach hinten. Höchstens 16 je Bild. `itemRect` gibt
-  den Kasten in Prozent wie eine Tippfläche (für später: „Tippfläche auf Gegenstand legen“). Zustände (offen/zu) sind
-  noch nicht drin; Gegenstände sind Objekte, ein Feld dafür kann dazukommen.
+  den Kasten in Prozent wie eine Tippfläche (für später: „Tippfläche auf Gegenstand legen“). Zustände (offen/zu) kamen
+  mit M55 dazu.
 - **IDs für immer:** Eine ID bekommt nie eine andere Bedeutung, nur eine bessere Zeichnung. Laden ist tolerant: IDs in
   der richtigen Form, die diese Version nicht kennt (von einer neueren App), bleiben erhalten; gezeichnet wird dann das
   erste Teil des Platzes bzw. die Standardfarbe, ein unbekannter Gegenstand fehlt. So braucht ein neues Teil keine neue
   Formatversion. Veröffentlichen nimmt nur bekannte Teile (`unknownParts`, sonst `invalid-document`), weil der Server
   immer die neueste Version hat.
-- **Version:** `ROOM_VERSION` ist 2, aber ein Raum wird mit der niedrigsten Version gespeichert, die seine Daten fasst
-  (`roomVersion`): 2 nur mit gebautem Bild. Der Spielstand-Schlüssel enthält die Version; ein pauschaler Wechsel auf 2
+- **Version:** `ROOM_VERSION` war mit M49 2 (seit M55 3), aber ein Raum wird mit der niedrigsten Version gespeichert, die seine Daten fasst
+  (`roomVersion`): 2 nur mit gebautem Bild, 3 mit Zuständen oder Licht. Der Spielstand-Schlüssel enthält die Version; ein pauschaler Wechsel auf 2
   hätte alle Spielstände und die Verbindung zu veröffentlichten Räumen (Inhaltsschlüssel) gekappt. Ältere Apps öffnen
   weiter alle Räume ohne gebautes Bild und melden bei den anderen „neuere Version“. `roomSaveKey` rechnet die Version
   aus den Daten, nicht aus dem Feld, und der Editor setzt sie bei jeder Änderung.
@@ -1603,6 +1603,22 @@ für „Woher kennen Spieler den Code?“ nutzt.
 - **Größe:** Raum-Chunk 87,5 → 140 kB (gzip 26,7 → 40,8 kB), Texte je Sprache +10 kB, Haupt-Bundle +2,5 kB. Das CSS des
   Editors liegt mit im Start-CSS (77,6 → 108 kB, gzip 13,9 → 18,9 kB); nachladen ginge nur, wenn der Service Worker auch
   CSS-Teile vorab speichert.
+
+### Zustände und Licht im Escape-Raum (M55)
+
+- **`Stateful`** `{ state?, changes?: { flag, state }[] }` steht an Gegenständen des Raumbaukastens und als `light` an einer
+  Szene. Es gilt der letzte Eintrag, dessen Schalter an ist, sonst der Zustand am Anfang (`stateNow`); höchstens drei
+  Änderungen. Der Normalfall wird nicht gespeichert. Es gibt also keinen neuen Spielstand: alles folgt den Schaltern und
+  stimmt damit auch in der Runde.
+- **Zustände** je Teil in `ITEM_STATES` (z. B. Tresor offen, Vitrine leer, Bild zur Seite, Lampe aus), dazu für jedes
+  `gone` (verschwunden). **Licht** in `LIGHTS`: normal, dunkel, Kerze, Notlicht; eine CSS-Ebene über dem Bild, auch über
+  eigenen Fotos, unter den Tippflächen. IDs gelten wie bei den Teilen für immer: Unbekannte bleiben beim Laden
+  erhalten, Veröffentlichen lehnt sie ab. Schalter, auf die ein Zustand verweist, müssen existieren.
+- **Titelbild:** `atStart` löst die Zustände auf und lässt die Änderungen weg; so bleibt die Spalte `cover` unter 4 KB, ohne
+  Migration.
+- **Editor:** Auswahlfelder „Zustand am Anfang“ und „Mit Schalter ändern“ (`states.ts`). Gezeigt wird der Anfang; ein
+  verschwundener Gegenstand ist blass zu sehen, damit man ihn noch greifen kann, und das Licht ist schwächer. „Abgefragt in“ bei den
+  Schaltern nennt auch Gegenstände und Licht (`lookRefs`); ein gelöschter Schalter nimmt seine Änderungen mit.
 
 ### Lösung im Editor ansehen (M52)
 

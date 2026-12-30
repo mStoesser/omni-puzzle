@@ -1378,10 +1378,10 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: Desktop und Handy.
 
 ### M55 – Escape-Raum: Gegenstände mit Zuständen und Licht
-- [ ] Gegenstände des Raumbaukastens mit Zuständen (Tresor offen/zu, Tür auf, Vitrine leer), die an einem Schalter
+- [x] Gegenstände des Raumbaukastens mit Zuständen (Tresor offen/zu, Tür auf, Vitrine leer), die an einem Schalter
   hängen.
-- [ ] Lichtstimmung als Überlagerung (dunkel, Kerzenschein, Notlicht).
-- [ ] Datenformat mit neuer Version; alte Räume laden weiter; Texte, Tests, Doku; im Browser geprüft.
+- [x] Lichtstimmung als Überlagerung (dunkel, Kerzenschein, Notlicht).
+- [x] Datenformat mit neuer Version; alte Räume laden weiter; Texte, Tests, Doku; im Browser geprüft.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M56 – Escape-Raum: Inventar

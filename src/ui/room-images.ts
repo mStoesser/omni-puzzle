@@ -1,7 +1,9 @@
-import { svg } from "lit-html";
+import { html, svg } from "lit-html";
 import type { SVGTemplateResult } from "lit-html";
-import type { BuiltinImage, ImageRef } from "../rooms/logic.ts";
+import { LIGHTS, NORMAL, stateNow } from "../rooms/compose.ts";
+import type { BuiltinImage, ImageRef, Scene } from "../rooms/logic.ts";
 import { composedPicture } from "./room-parts.ts";
+import type { Look } from "./room-parts.ts";
 
 // The pictures that come with the app for escape rooms (M44): simple flat illustrations in 16:9 (1600 × 900), drawn
 // here so they need no files and no license. Placeholders, to be replaced by better pictures later; the tap areas of
@@ -137,13 +139,19 @@ export function builtinPicture(id: BuiltinImage): SVGTemplateResult {
 }
 
 /** The drawing of a built-in or built (M49) picture, to put into an `<svg viewBox=ROOM_VIEWBOX>`; null for own ones. */
-export function drawnPicture(ref: ImageRef): SVGTemplateResult | null {
+export function drawnPicture(ref: ImageRef, look: Look = {}): SVGTemplateResult | null {
   if ("builtin" in ref) return Object.hasOwn(PICTURES, ref.builtin) ? PICTURES[ref.builtin]() : null;
-  if ("compose" in ref) return composedPicture(ref.compose);
+  if ("compose" in ref) return composedPicture(ref.compose, look);
   return null;
 }
 
 /** A cover from the server (M46): the drawing if it is a built-in or built picture (unknown names: null). */
 export function coverPicture(ref: ImageRef): SVGTemplateResult | null {
   return drawnPicture(ref);
+}
+
+/** The light of a scene (M55): a layer over its picture, whatever kind it is; unknown lights look normal. */
+export function lightLayer(scene: Scene, flags: readonly string[]) {
+  const light = stateNow(scene.light ?? {}, flags);
+  return html`<div class="room-light light-${LIGHTS.some((l) => l === light) ? light : NORMAL}" aria-hidden="true"></div>`;
 }

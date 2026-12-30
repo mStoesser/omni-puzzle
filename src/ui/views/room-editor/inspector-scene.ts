@@ -7,7 +7,7 @@ import * as compose from "../../../rooms/compose.ts";
 import type { ColorId, Composition, ItemPart, SurfaceSlot } from "../../../rooms/compose.ts";
 import * as edit from "../../../rooms/edit.ts";
 import { BUILTIN_IMAGES, ROOM_LIMITS } from "../../../rooms/logic.ts";
-import type { Condition, ImageRef, Rect, Scene, Spot } from "../../../rooms/logic.ts";
+import type { Condition, EscapeRoomData, ImageRef, Rect, Scene, Spot } from "../../../rooms/logic.ts";
 import { ROOM_VIEWBOX } from "../../room-images.ts";
 import { composedPicture, itemPreview } from "../../room-parts.ts";
 import { drawnPicture } from "../../room-images.ts";
@@ -15,10 +15,11 @@ import { icon } from "../../icons.ts";
 import { effectChain } from "./effect-chain.ts";
 import { card, miniSegment, panelHead, tabs, textField } from "./fields.ts";
 import { openMenu } from "./menu.ts";
-import { COLOR_NAMES, IMAGE_NAMES, SLOT_NAMES, itemName, named, partName } from "./names.ts";
+import { COLOR_NAMES, IMAGE_NAMES, SLOT_NAMES, itemName, lightName, named, partName, stateName } from "./names.ts";
 import * as ops from "./ops.ts";
 import { picture } from "./picture.ts";
 import { announce, composeScene, spotOnItem } from "./stage.ts";
+import { stateFields } from "./states.ts";
 import type { PictureTab, RoomEditorActions, RoomEditorModel } from "./types.ts";
 
 // --- Tap area ---
@@ -191,6 +192,16 @@ export function scenePanel(model: RoomEditorModel, actions: RoomEditorActions, s
       </div>`)}
     ${card(null, textField(t("roomEdSceneText"), scene.text ?? "", ROOM_LIMITS.text, (text) => set({ text: text || undefined }, `scene:${scene.id}:text`), { rows: 3, hint: t("roomEdSceneTextHint") }))}
     ${card(
+      t("roomEdLight"),
+      stateFields(model, actions, {
+        value: scene.light ?? {},
+        states: compose.LIGHTS,
+        name: lightName,
+        put: (d, next) => edit.setLight(d, scene.id, next),
+        hint: t("roomEdLightHint"),
+      }),
+    )}
+    ${card(
       t("roomHints"),
       html`<p class="ree-hint">${t("roomEdHintsHint")}</p>
         <ol class="ree-hints">
@@ -254,7 +265,7 @@ export function picturePanel(model: RoomEditorModel, actions: RoomEditorActions,
     )}
     ${source === "template" ? templateTiles(image as { builtin: string }, setImage) : nothing}
     ${source === "photo" ? photoCard(model, image) : nothing}
-    ${source === "built" ? composer(model, actions, `scene:${scene.id}`, (image as { compose: Composition }).compose, (f) => actions.change((d) => composeScene(d, scene.id, f)), scene) : nothing}
+    ${source === "built" ? composer(model, actions, `scene:${scene.id}`, (image as { compose: Composition }).compose, (d, f) => composeScene(d, scene.id, f), scene) : nothing}
   `;
 }
 
@@ -351,7 +362,8 @@ function slotField(slot: SurfaceSlot, c: Composition, set: (f: (c: Composition) 
  * The parts of a built picture in tabs: walls, floor & ceiling, items (the selected one's card and the catalog).
  * `owner` is "scene:<id>" or "view:<id>"; `scene` is set for scenes (items there are also dragged on the stage).
  */
-export function composer(model: RoomEditorModel, actions: RoomEditorActions, owner: string, c: Composition, set: (f: (c: Composition) => Composition) => void, scene: Scene | null) {
+export function composer(model: RoomEditorModel, actions: RoomEditorActions, owner: string, c: Composition, put: (d: EscapeRoomData, f: (c: Composition) => Composition) => EscapeRoomData, scene: Scene | null) {
+  const set = (f: (c: Composition) => Composition) => actions.change((d) => put(d, f));
   const sel = model.sel;
   const index = scene ? (sel?.kind === "picture" && sel.scene === scene.id ? sel.item : null) : sel?.kind === "view" && `view:${sel.id}` === owner ? sel.item : null;
   const selectItem = (i: number | null) => {
@@ -388,6 +400,13 @@ export function composer(model: RoomEditorModel, actions: RoomEditorActions, own
           <input type="range" min="0" max="100" step="0.5" .value=${String(item.x)}
             @input=${(e: Event) => set((x) => compose.updateItem(x, index!, { x: Number((e.target as HTMLInputElement).value) }))} />
         </label>
+        ${stateFields(model, actions, {
+          value: item,
+          states: compose.itemStates(item.part),
+          name: (state) => stateName(item.part, state),
+          put: (d, states) => put(d, (x) => compose.updateItem(x, index!, { states })),
+          hint: t("roomEdStateHint"),
+        })}
         <div class="ree-item-actions">
           <button type="button" aria-pressed=${item.flip ? "true" : "false"} @click=${() => set((x) => compose.updateItem(x, index!, { flip: !item.flip }))}>${icon("rotate", 16)}${t("roomEdFlip")}</button>
           <button type="button" ?disabled=${index === 0} @click=${() => reorder(-1)}>${icon("chevronDown", 16)}${t("roomEdToBack")}</button>

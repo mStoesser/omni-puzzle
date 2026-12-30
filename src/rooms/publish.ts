@@ -9,7 +9,7 @@ import { contrastProblems } from "../core/puzzle-theme.ts";
 import type { Registry } from "../core/registry.ts";
 import type { AnyPuzzleRules, PuzzleLang } from "../core/types.ts";
 import { checkEscapeRoom } from "./check.ts";
-import { unknownParts } from "./compose.ts";
+import { LIGHTS, atStart, unknownParts } from "./compose.ts";
 import { roomImageKeys } from "./edit.ts";
 import { ROOM_LIMITS, loadEscapeRoom } from "./logic.ts";
 import type { EscapeRoomDocument, EscapeRoomMeta, ImageRef } from "./logic.ts";
@@ -75,6 +75,10 @@ export function prepareRoomPublication<T extends AnyPuzzleRules>(input: unknown,
   for (const image of pictures) {
     if (image && "compose" in image && unknownParts(image.compose).length > 0) throw new PublishError("invalid-document", "unknown parts");
   }
+  for (const { light } of doc.data.scenes) {
+    const moods = [light?.state, ...(light?.changes ?? []).map((c) => c.state)];
+    if (moods.some((m) => m !== undefined && !(LIGHTS as readonly string[]).includes(m))) throw new PublishError("invalid-document", "unknown light");
+  }
   if (doc.meta.verified !== true) throw new PublishError("not-verified");
 
   const solvers = doc.data.puzzles.filter((p) => registry.get(p.doc.type)?.solve).length;
@@ -105,7 +109,7 @@ export function prepareRoomPublication<T extends AnyPuzzleRules>(input: unknown,
     title: cleanTitle,
     description: description.trim(),
     lang: doc.meta.lang ?? null,
-    cover: start.image,
+    cover: "compose" in start.image ? { compose: atStart(start.image.compose) } : start.image,
     sceneCount: doc.data.scenes.length,
     puzzleCount: doc.data.puzzles.length,
     minSteps: check.steps,

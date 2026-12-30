@@ -1,6 +1,6 @@
 import { svg } from "lit-html";
 import type { SVGTemplateResult } from "lit-html";
-import { DEFAULT_COLORS, PERSPECTIVE, colorOf, itemBox } from "../rooms/compose.ts";
+import { DEFAULT_COLORS, GONE, NORMAL, PERSPECTIVE, colorOf, itemBox, stateNow } from "../rooms/compose.ts";
 import type { CeilingPart, ColorId, Composition, FloorPart, ItemPart, PlacedItem, SidePart, Surface, WallPart } from "../rooms/compose.ts";
 
 // The parts of the room builder (M49), drawn like the built-in pictures (room-images.ts): flat shapes in picture units
@@ -10,6 +10,8 @@ const { vanish: V, back: B, width: W, height: H } = PERSPECTIVE;
 const FAR = 1 / PERSPECTIVE.scale; // depth of the back wall; the picture plane is at depth 1
 
 type Draw = (c: string) => SVGTemplateResult;
+/** Items also look different per state (M55, ITEM_STATES); a state the drawing does not know looks normal. */
+type DrawItem = (c: string, state: string) => SVGTemplateResult;
 
 /** A color mixed towards black (amount < 0) or white (amount > 0). */
 export function shade(hex: string, amount: number): string {
@@ -134,25 +136,32 @@ const sides: Record<SidePart, Draw> = {
 
 const GOLD = "#d9b25a";
 
-const items: Record<ItemPart, Draw> = {
-  desk: (c) => svg`
+const items: Record<ItemPart, DrawItem> = {
+  desk: (c, state) => svg`
     <rect x="-250" y="-250" width="500" height="30" rx="4" fill=${shade(c, 0.1)} />
     <rect x="-230" y="-220" width="200" height="220" fill=${c} />
-    <rect x="-215" y="-205" width="170" height="60" rx="4" fill=${shade(c, 0.08)} /><circle cy="-175" r="6" cx="-130" fill=${GOLD} />
-    <rect x="-215" y="-130" width="170" height="60" rx="4" fill=${shade(c, 0.08)} /><circle cy="-100" r="6" cx="-130" fill=${GOLD} />
+    ${state === "open"
+      ? svg`<rect x="-215" y="-205" width="170" height="60" rx="4" fill=${shade(c, -0.7)} />
+          <polygon points="-205,-196 -55,-196 -40,-172 -220,-172" fill=${shade(c, -0.4)} />
+          <rect x="-222" y="-174" width="184" height="58" rx="4" fill=${shade(c, 0.18)} /><circle cy="-146" r="6" cx="-130" fill=${GOLD} />`
+      : svg`<rect x="-215" y="-205" width="170" height="60" rx="4" fill=${shade(c, 0.08)} /><circle cy="-175" r="6" cx="-130" fill=${GOLD} />`}
+    ${state === "open" ? null : svg`<rect x="-215" y="-130" width="170" height="60" rx="4" fill=${shade(c, 0.08)} /><circle cy="-100" r="6" cx="-130" fill=${GOLD} />`}
     <rect x="-30" y="-220" width="250" height="40" fill=${shade(c, -0.15)} />
     <rect x="196" y="-220" width="24" height="220" fill=${shade(c, -0.3)} />
     <rect x="-230" y="-10" width="200" height="10" fill=${shade(c, -0.35)} />`,
-  showcase: (c) => svg`
+  showcase: (c, state) => svg`
     <rect x="-120" y="-430" width="240" height="430" rx="6" fill=${c} />
     <rect x="-102" y="-410" width="204" height="340" fill="#cfe6ef" opacity="0.45" />
     <rect x="-102" y="-300" width="204" height="8" fill=${shade(c, -0.2)} />
     <rect x="-102" y="-190" width="204" height="8" fill=${shade(c, -0.2)} />
-    <path d="M-20 -300 h40 l-8 -40 h-24 z" fill=${GOLD} /><rect x="-6" y="-360" width="12" height="20" fill=${GOLD} />
-    <line x1="0" y1="-410" x2="0" y2="-70" stroke=${shade(c, -0.25)} stroke-width="4" />
-    <polygon points="-90,-400 -60,-400 -100,-330 -100,-370" fill="#ffffff" opacity="0.35" />
+    ${state === "empty" ? null : svg`<path d="M-20 -300 h40 l-8 -40 h-24 z" fill=${GOLD} /><rect x="-6" y="-360" width="12" height="20" fill=${GOLD} />`}
+    ${state === "open" || state === "empty"
+      ? svg`<polygon points="-102,-410 -176,-384 -176,-44 -102,-70" fill="#cfe6ef" opacity="0.6" stroke=${shade(c, -0.25)} stroke-width="8" />
+          <polygon points="102,-410 176,-384 176,-44 102,-70" fill="#cfe6ef" opacity="0.6" stroke=${shade(c, -0.25)} stroke-width="8" />`
+      : svg`<line x1="0" y1="-410" x2="0" y2="-70" stroke=${shade(c, -0.25)} stroke-width="4" />
+          <polygon points="-90,-400 -60,-400 -100,-330 -100,-370" fill="#ffffff" opacity="0.35" />`}
     <rect x="-120" y="-60" width="240" height="60" fill=${shade(c, -0.2)} />
-    <circle cx="14" cy="-240" r="5" fill=${GOLD} />`,
+    ${state === "open" || state === "empty" ? null : svg`<circle cx="14" cy="-240" r="5" fill=${GOLD} />`}`,
   bookshelf: (c) => svg`
     <rect x="-150" y="-500" width="300" height="500" fill=${c} />
     <rect x="-132" y="-482" width="264" height="464" fill=${shade(c, -0.35)} />
@@ -165,37 +174,60 @@ const items: Record<ItemPart, Draw> = {
         return svg`<rect x=${-126 + b * 28} y=${-382 + shelf * 116 - h} width="24" height=${h} rx="2" fill=${color} opacity="0.85" />`;
       }),
     )}`,
-  safe: (c) => svg`
+  safe: (c, state) => svg`
     <rect x="-100" y="-180" width="200" height="170" rx="8" fill=${c} />
-    <rect x="-84" y="-164" width="168" height="138" rx="6" fill=${shade(c, -0.15)} />
-    <circle cx="-10" cy="-95" r="32" fill=${shade(c, -0.45)} /><circle cx="-10" cy="-95" r="7" fill=${shade(c, 0.6)} />
-    ${range(8).map((i) => svg`<rect x="-12" y="-125" width="4" height="8" fill=${shade(c, 0.5)} transform="rotate(${i * 45} -10 -95)" />`)}
-    <rect x="44" y="-108" width="20" height="26" rx="4" fill=${shade(c, 0.6)} />
+    ${state === "open"
+      ? svg`<rect x="-84" y="-164" width="168" height="138" rx="6" fill=${shade(c, -0.8)} />
+          <rect x="-84" y="-100" width="168" height="8" fill=${shade(c, -0.4)} />
+          <polygon points="84,-168 150,-186 150,-2 84,-22" fill=${shade(c, 0.12)} stroke=${shade(c, -0.4)} stroke-width="4" />
+          <circle cx="122" cy="-95" r="14" fill=${shade(c, -0.45)} />`
+      : svg`<rect x="-84" y="-164" width="168" height="138" rx="6" fill=${shade(c, -0.15)} />
+          <circle cx="-10" cy="-95" r="32" fill=${shade(c, -0.45)} /><circle cx="-10" cy="-95" r="7" fill=${shade(c, 0.6)} />
+          ${range(8).map((i) => svg`<rect x="-12" y="-125" width="4" height="8" fill=${shade(c, 0.5)} transform="rotate(${i * 45} -10 -95)" />`)}
+          <rect x="44" y="-108" width="20" height="26" rx="4" fill=${shade(c, 0.6)} />`}
     <rect x="-90" y="-10" width="30" height="10" fill=${shade(c, -0.5)} /><rect x="60" y="-10" width="30" height="10" fill=${shade(c, -0.5)} />`,
-  door: (c) => svg`
+  door: (c, state) => svg`
     <rect x="-110" y="-480" width="220" height="480" fill="#2b2420" />
-    <rect x="-98" y="-468" width="196" height="468" fill=${c} />
-    <rect x="-78" y="-444" width="156" height="200" rx="4" fill=${shade(c, -0.12)} />
-    <rect x="-78" y="-214" width="156" height="190" rx="4" fill=${shade(c, -0.12)} />
-    <circle cx="70" cy="-232" r="10" fill=${GOLD} />`,
-  chest: (c) => svg`
-    <path d="M-115 -100 q0 -40 115 -40 q115 0 115 40 z" fill=${shade(c, 0.1)} />
+    ${state === "open"
+      ? svg`<rect x="-98" y="-468" width="196" height="468" fill="#0f0d10" />
+          <polygon points="-98,0 98,0 60,-60 -60,-60" fill="#2f2a2c" />
+          <polygon points="-98,-468 -30,-440 -30,-26 -98,0" fill=${shade(c, -0.15)} />
+          <polygon points="-88,-440 -42,-420 -42,-244 -88,-246" fill=${shade(c, -0.28)} />
+          <polygon points="-88,-214 -42,-212 -42,-50 -88,-32" fill=${shade(c, -0.28)} />
+          <circle cx="-40" cy="-230" r="8" fill=${GOLD} />`
+      : svg`<rect x="-98" y="-468" width="196" height="468" fill=${c} />
+          <rect x="-78" y="-444" width="156" height="200" rx="4" fill=${shade(c, -0.12)} />
+          <rect x="-78" y="-214" width="156" height="190" rx="4" fill=${shade(c, -0.12)} />
+          <circle cx="70" cy="-232" r="10" fill=${GOLD} />`}`,
+  chest: (c, state) => svg`
+    ${state === "open"
+      ? svg`<path d="M-115 -104 v-60 q0 -40 115 -40 q115 0 115 40 v60 z" fill=${shade(c, -0.3)} />
+          <path d="M-101 -104 v-54 q0 -32 101 -32 q101 0 101 32 v54 z" fill=${shade(c, -0.6)} />
+          <ellipse cy="-104" rx="104" ry="10" fill="#1a120a" />`
+      : svg`<path d="M-115 -100 q0 -40 115 -40 q115 0 115 40 z" fill=${shade(c, 0.1)} />`}
     <rect x="-115" y="-100" width="230" height="100" fill=${c} />
     <rect x="-115" y="-104" width="230" height="10" fill=${shade(c, -0.4)} />
-    <rect x="-80" y="-138" width="16" height="138" fill=${shade(c, -0.4)} /><rect x="64" y="-138" width="16" height="138" fill=${shade(c, -0.4)} />
+    ${[-80, 64].map((x) => svg`<rect x=${x} y=${state === "open" ? -100 : -138} width="16" height=${state === "open" ? 100 : 138} fill=${shade(c, -0.4)} />`)}
     <rect x="-14" y="-96" width="28" height="34" rx="4" fill=${GOLD} /><circle cy="-82" r="4" fill="#3d2a18" />`,
-  painting: (c) => svg`
+  painting: (c, state) => {
+    const picture = svg`
     <rect x="-130" y="-200" width="260" height="200" fill=${c} />
     <rect x="-112" y="-182" width="224" height="164" fill="#a7c4d9" />
     <circle cx="50" cy="-140" r="20" fill="#f5d76e" />
     <path d="M-112 -18 v-50 q60 -50 120 -10 q50 -40 104 0 v60 z" fill="#5f8f5a" />
-    <path d="M-112 -18 v-24 q80 -30 224 -6 v30 z" fill="#4a7347" />`,
-  lamp: (c) => svg`
+    <path d="M-112 -18 v-24 q80 -30 224 -6 v30 z" fill="#4a7347" />`;
+    // Aside: hanging crooked, a niche in the wall behind it.
+    return state === "aside"
+      ? svg`<rect x="-80" y="-170" width="130" height="120" rx="4" fill="#17130f" /><rect x="-80" y="-170" width="130" height="16" fill="#000000" opacity="0.5" />
+          <g transform="translate(74 -8) rotate(24)">${picture}</g>`
+      : picture;
+  },
+  lamp: (c, state) => svg`
     <rect x="-3" y="-200" width="6" height="120" fill="#222" />
-    <ellipse cy="-12" rx="70" ry="22" fill="#f7e9a0" opacity="0.35" />
+    ${state === "off" ? null : svg`<ellipse cy="-12" rx="70" ry="22" fill="#f7e9a0" opacity="0.35" />`}
     <path d="M-60 -20 l24 -64 h72 l24 64 z" fill=${c} />
     <ellipse cy="-20" rx="60" ry="10" fill=${shade(c, -0.3)} />
-    <circle cy="-12" r="12" fill="#fff6c8" />`,
+    <circle cy="-12" r="12" fill=${state === "off" ? "#8d8a80" : "#fff6c8"} />`,
   plant: (c) => svg`
     <ellipse cx="-30" cy="-170" rx="26" ry="70" fill="#3f8a4f" transform="rotate(-25 -30 -170)" />
     <ellipse cx="30" cy="-170" rx="26" ry="70" fill="#4a9a5a" transform="rotate(25 30 -170)" />
@@ -212,10 +244,14 @@ const items: Record<ItemPart, Draw> = {
     <rect x="-24" y="-280" width="48" height="190" rx="4" fill=${shade(c, -0.45)} />
     <line x1="0" y1="-280" x2="0" y2="-140" stroke=${GOLD} stroke-width="3" /><circle cy="-136" r="14" fill=${GOLD} />
     <rect x="-56" y="-50" width="112" height="50" fill=${c} />`,
-  window: (c) => svg`
+  window: (c, state) => svg`
     <rect x="-130" y="-260" width="260" height="240" fill=${c} />
-    <rect x="-114" y="-244" width="228" height="208" fill="#a7c4d9" />
-    <polygon points="-114,-244 -40,-244 -114,-150" fill="#d7e8f2" opacity="0.7" />
+    ${state === "night"
+      ? svg`<rect x="-114" y="-244" width="228" height="208" fill="#141c33" />
+          <circle cx="60" cy="-205" r="18" fill="#f2ecc9" /><circle cx="52" cy="-210" r="16" fill="#141c33" />
+          ${[[-80, -220], [-40, -180], [-86, -100], [30, -90], [88, -120]].map(([x, y]) => svg`<circle cx=${x} cy=${y} r="3" fill="#f2ecc9" />`)}`
+      : svg`<rect x="-114" y="-244" width="228" height="208" fill="#a7c4d9" />
+          <polygon points="-114,-244 -40,-244 -114,-150" fill="#d7e8f2" opacity="0.7" />`}
     <rect x="-6" y="-244" width="12" height="208" fill=${c} /><rect x="-114" y="-146" width="228" height="12" fill=${c} />
     <rect x="-146" y="-24" width="292" height="24" rx="4" fill=${shade(c, -0.15)} />`,
   barrel: (c) => svg`
@@ -232,7 +268,7 @@ const items: Record<ItemPart, Draw> = {
 
 // --- Putting it together ---
 
-const known = <T extends string>(table: Record<T, Draw>, part: string): part is T => Object.hasOwn(table, part);
+const known = <T extends string>(table: Record<T, unknown>, part: string): part is T => Object.hasOwn(table, part);
 
 /** A surface; parts this version does not know are drawn with the first part of their slot (see rooms/compose.ts). */
 function surfaceOf<T extends string>(table: Record<T, Draw>, fallback: T, defaults: Record<T, ColorId>, s: Surface): SVGTemplateResult {
@@ -240,17 +276,22 @@ function surfaceOf<T extends string>(table: Record<T, Draw>, fallback: T, defaul
   return table[part](colorOf(s.color, defaults[part]));
 }
 
-/** One item at its place; unknown items are left out. */
-export function placedItem(item: PlacedItem): SVGTemplateResult | null {
+/** How to draw a picture: the switches that are on; `ghosts` (editor) shows items that are gone faintly. */
+export type Look = { flags?: readonly string[]; ghosts?: boolean };
+
+/** One item at its place, as it looks now; unknown items and those that are gone are left out. */
+export function placedItem(item: PlacedItem, look: Look = {}): SVGTemplateResult | null {
+  const state = stateNow(item, look.flags ?? []);
+  if (state === GONE && !look.ghosts) return null;
   const box = itemBox(item.part);
   if (!box || !known(items, item.part)) return null;
   const x = r1((item.x / 100) * W);
   const flip = item.flip ? " scale(-1 1)" : "";
-  return svg`<g transform="translate(${x} ${box.base})${flip}">${items[item.part](colorOf(item.color, DEFAULT_COLORS.item[item.part]))}</g>`;
+  return svg`<g transform="translate(${x} ${box.base})${flip}" opacity=${state === GONE ? 0.3 : 1}>${items[item.part](colorOf(item.color, DEFAULT_COLORS.item[item.part]), state)}</g>`;
 }
 
 /** The drawing of a composition, to put into an `<svg viewBox=ROOM_VIEWBOX>`. */
-export function composedPicture(c: Composition): SVGTemplateResult {
+export function composedPicture(c: Composition, look: Look = {}): SVGTemplateResult {
   const side = (s: Surface | undefined, mirror: boolean) =>
     s ? svg`<g transform=${mirror ? `translate(${W} 0) scale(-1 1)` : ""}>${surfaceOf(sides, "plain", DEFAULT_COLORS.side, s)}</g>` : null;
   return svg`
@@ -258,16 +299,16 @@ export function composedPicture(c: Composition): SVGTemplateResult {
     ${surfaceOf(ceilings, "plain", DEFAULT_COLORS.ceiling, c.ceiling)}
     ${surfaceOf(floors, "boards", DEFAULT_COLORS.floor, c.floor)}
     ${side(c.left, false)}${side(c.right, true)}
-    ${c.items.map(placedItem)}
+    ${c.items.map((item) => placedItem(item, look))}
   `;
 }
 
 /** An item on its own, for the editor's choice of items: the drawing and a viewBox around it. */
-export function itemPreview(part: ItemPart, color?: string): { viewBox: string; drawing: SVGTemplateResult } {
+export function itemPreview(part: ItemPart, color?: string, state: string = NORMAL): { viewBox: string; drawing: SVGTemplateResult } {
   const box = itemBox(part)!;
   const pad = 12;
   return {
     viewBox: `${-box.w / 2 - pad} ${-box.h - pad} ${box.w + 2 * pad} ${box.h + 2 * pad}`,
-    drawing: items[part](colorOf(color ?? DEFAULT_COLORS.item[part], DEFAULT_COLORS.item[part])),
+    drawing: items[part](colorOf(color ?? DEFAULT_COLORS.item[part], DEFAULT_COLORS.item[part]), state),
   };
 }

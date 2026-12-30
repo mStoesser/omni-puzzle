@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DocumentError } from "../core/document.ts";
 import { rulesRegistry } from "../puzzles/rules.ts";
 import { escapeRoomExamples } from "./examples.ts";
-import { activeSpots, applyEvent, codeMatches, EMPTY_SHARED, loadEscapeRoom, mergeShared, normalizeCode, roomVersion, startProgress } from "./logic.ts";
+import { activeSpots, applyEvent, codeMatches, EMPTY_SHARED, loadEscapeRoom, ROOM_VERSION, mergeShared, normalizeCode, roomVersion, startProgress } from "./logic.ts";
 import { newComposition } from "./compose.ts";
 import { roomSaveKey } from "./save.ts";
 import type { EscapeRoomData, Progress, Shared } from "./logic.ts";
@@ -37,7 +37,7 @@ test("format, kind and version", () => {
   invalid((d) => (d.format = "1"));
   invalid((d) => (d.kind = "puzzle"));
   invalid((d) => (d.version = 0));
-  invalid((d) => (d.version = 3), "unsupported");
+  invalid((d) => (d.version = ROOM_VERSION + 1), "unsupported");
   invalid((d) => (d.data.intro = "x".repeat(600_000)), "too-large");
 });
 

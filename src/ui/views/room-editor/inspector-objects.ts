@@ -12,14 +12,14 @@ import type { Composition } from "../../../rooms/compose.ts";
 import * as edit from "../../../rooms/edit.ts";
 import { ROOM_LIMITS } from "../../../rooms/logic.ts";
 import type { Effect, EmbeddedPuzzle, EscapeRoomData, ImageRef, Lock, View } from "../../../rooms/logic.ts";
-import { conditionRefs, effectRefs } from "../../../rooms/refs.ts";
-import type { RefSource, TargetKind } from "../../../rooms/refs.ts";
+import { conditionRefs, effectRefs, lookRefs } from "../../../rooms/refs.ts";
+import type { LookSource, RefSource, TargetKind } from "../../../rooms/refs.ts";
 import { icon } from "../../icons.ts";
 import { effectChain, makeEffect } from "./effect-chain.ts";
 import { card, miniSegment, panelHead, textField } from "./fields.ts";
 import { openMenu } from "./menu.ts";
 import type { MenuEntry } from "./menu.ts";
-import { named, sourceText, spotName } from "./names.ts";
+import { itemName, named, objectName, sourceText, spotName } from "./names.ts";
 import * as ops from "./ops.ts";
 import { picture } from "./picture.ts";
 import { composer, uploadInput } from "./inspector-scene.ts";
@@ -30,6 +30,22 @@ import type { RoomEditorActions, RoomEditorModel } from "./types.ts";
 function goTo(actions: RoomEditorActions, source: RefSource) {
   if (source.kind === "spot") actions.select({ kind: "spot", scene: source.scene, spot: source.spot });
   else actions.select({ kind: source.kind, id: source.id });
+}
+
+/** Selects an item of a picture, or the scene whose light changes (M55). */
+function goToLook(actions: RoomEditorActions, source: LookSource) {
+  if (source.kind === "light") return actions.showScene(source.id);
+  actions.setPictureTab("items");
+  if (source.owner === "view") return actions.select({ kind: "view", id: source.id, item: source.item });
+  actions.select({ kind: "picture", scene: source.id, item: source.item });
+  actions.setMode("picture");
+}
+
+function lookText(data: EscapeRoomData, source: LookSource): string {
+  if (source.kind === "light") return `${t("roomEdLight")} · ${objectName(data, "scene", source.id)}`;
+  const owner = (source.owner === "scene" ? data.scenes : data.views).find((x) => x.id === source.id);
+  const part = owner?.image && "compose" in owner.image ? owner.image.compose.items[source.item]?.part : undefined;
+  return `${part ? itemName(part) : ""} · ${named(owner?.name ?? "")}`;
 }
 
 /** "Verwendet in": the places that point to an object, as links. */
@@ -149,7 +165,7 @@ export function viewPanel(model: RoomEditorModel, actions: RoomEditorActions, vi
           : nothing}`,
     )}
     ${view.image && "compose" in view.image
-      ? composer(model, actions, owner, view.image.compose, (f) => actions.change((d) => composeView(d, view.id, f)), null)
+      ? composer(model, actions, owner, view.image.compose, (d, f) => composeView(d, view.id, f), null)
       : nothing}
     ${card(null, textField(t("roomEdText"), view.text ?? "", ROOM_LIMITS.text, (text) => set({ text: text || undefined }, `view:${view.id}:text`), { rows: 4 }))}
     ${usedIn(model, actions, "view", view.id, true)}
@@ -223,6 +239,7 @@ export function flagsPanel(model: RoomEditorModel, actions: RoomEditorActions, h
   const cards: TemplateResult[] = data.flags.map((f, i) => {
     const sources = effectRefs(model.refs, "flag", f.id);
     const asked = conditionRefs(model.refs, f.id);
+    const looks = lookRefs(model.refs, f.id);
     const never = sources.length === 0;
     return html`<section class="ree-card ree-flag ${never ? "warn" : ""} ${highlight === f.id ? "highlight" : ""}" id="ree-flag-${f.id}" aria-label=${named(f.name)}>
       <div class="ree-flag-head">
@@ -238,13 +255,14 @@ export function flagsPanel(model: RoomEditorModel, actions: RoomEditorActions, h
         <dd>${never ? html`<span class="ree-warn-text">${t("roomEdNothingStaysOff")}</span>` : sources.map(sourceChip)}</dd>
         <dt>${t("roomEdAskedIn")}</dt>
         <dd>
-          ${asked.length === 0
+          ${asked.length + looks.length === 0
             ? html`<span class="ree-muted">${t("roomEdAskedNowhere")}</span>`
             : asked.map(
                 (c) => html`<button type="button" class="ree-ref-chip" @click=${() => actions.select({ kind: "spot", scene: c.scene, spot: c.spot })}>
                   ${t("roomEdKindSpot")} · ${spotName(data, c.scene, c.spot)} <span class="ree-muted">${t(c.on ? "roomEdIfOn" : "roomEdIfOff")}</span>
                 </button>`,
               )}
+          ${looks.map((s) => html`<button type="button" class="ree-ref-chip" @click=${() => goToLook(actions, s)}>${lookText(data, s)}</button>`)}
         </dd>
       </dl>
       ${never ? html`<button type="button" class="ree-small-button warn" aria-haspopup="menu" @click=${(e: Event) => whereMenu(e, f.id)}>${t("roomEdWhereOn")}</button>` : nothing}

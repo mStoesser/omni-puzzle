@@ -776,6 +776,11 @@
   pointer-events: none;
 }
 
+/* Weaker than in the game, so dark scenes can still be edited. */
+.ree-box > .room-light {
+  opacity: 0.6;
+}
+
 .ree-area {
   position: absolute;
   min-width: 0;
@@ -1371,6 +1376,43 @@
   background: var(--kk-bg);
   color: var(--kk-text);
   font-size: 14px;
+}
+
+/* States of items and light that follow switches (M55) */
+.ree-states {
+  display: grid;
+  gap: 10px;
+}
+
+.ree-state-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--kk-line);
+  border-radius: var(--kk-radius-sm);
+  font-size: 14px;
+}
+
+.ree-state-row > select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--kk-line);
+  border-radius: 9px;
+  background: var(--kk-bg);
+  color: var(--kk-text);
+  font: inherit;
+}
+
+.ree-state-row > .ree-icon {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.ree-state-row > select:last-of-type {
+  grid-column: 2 / -1;
 }
 
 /* Position & size */

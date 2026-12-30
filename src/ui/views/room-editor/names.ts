@@ -53,6 +53,37 @@ const ITEM_NAMES: Record<ItemPart, MessageKey> = {
   rug: "roomItemRug",
 };
 
+const STATE_NAMES: Record<string, MessageKey> = {
+  normal: "roomStateNormal",
+  gone: "roomStateGone",
+  "desk:open": "roomStateDeskOpen",
+  "showcase:open": "roomStateOpen",
+  "showcase:empty": "roomStateEmpty",
+  "safe:open": "roomStateOpen",
+  "door:open": "roomStateOpen",
+  "chest:open": "roomStateOpen",
+  "painting:aside": "roomStateAside",
+  "lamp:off": "roomStateOff",
+  "window:night": "roomStateNight",
+};
+
+/** A state of an item (M55); unknown ones keep their id. */
+export function stateName(part: string, state: string): string {
+  const key = Object.hasOwn(STATE_NAMES, `${part}:${state}`) ? `${part}:${state}` : state;
+  return Object.hasOwn(STATE_NAMES, key) ? t(STATE_NAMES[key]!) : state;
+}
+
+const LIGHT_NAMES: Record<string, MessageKey> = {
+  normal: "roomLightNormal",
+  dark: "roomLightDark",
+  candle: "roomLightCandle",
+  emergency: "roomLightEmergency",
+};
+
+export function lightName(id: string): string {
+  return Object.hasOwn(LIGHT_NAMES, id) ? t(LIGHT_NAMES[id]!) : id;
+}
+
 export const COLOR_NAMES: Record<ColorId, MessageKey> = {
   slate: "roomColorSlate",
   stone: "roomColorStone",

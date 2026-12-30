@@ -2,7 +2,8 @@
 // it as "Verwendet in", "Geht an durch / Abgefragt in", marks referring tap areas on the stage and names the number of
 // references when asking before a delete. Pure and DOM-free.
 
-import type { Effect, EscapeRoomData } from "./logic.ts";
+import type { Stateful } from "./compose.ts";
+import type { Effect, EscapeRoomData, ImageRef } from "./logic.ts";
 
 /** What can be pointed to. */
 export type TargetKind = "scene" | "puzzle" | "lock" | "view" | "flag";
@@ -10,8 +11,11 @@ export type TargetKind = "scene" | "puzzle" | "lock" | "view" | "flag";
 /** Where a reference comes from: a tap area's action or condition, a puzzle's `onSolve`, a lock's `onOpen`. */
 export type RefSource = { kind: "spot"; scene: string; spot: string } | { kind: "puzzle"; id: string } | { kind: "lock"; id: string };
 
-/** One reference: an effect in the source's list, or (switches only) a condition of a tap area. */
-export type RefUse = { source: RefSource; via: "effect" } | { source: RefSource & { kind: "spot" }; via: "condition"; on: boolean };
+/** Switches only (M55): an item of a built picture (of a scene or view) or the light of a scene changes with it. */
+export type LookSource = { kind: "item"; owner: "scene" | "view"; id: string; item: number } | { kind: "light"; id: string };
+
+/** One reference: an effect in the source's list, or (switches only) a condition of a tap area or a look that changes. */
+export type RefUse = { source: LookSource; via: "look" } | { source: RefSource; via: "effect" } | { source: RefSource & { kind: "spot" }; via: "condition"; on: boolean };
 
 export type RefIndex = ReadonlyMap<string, readonly RefUse[]>;
 
@@ -49,7 +53,16 @@ export function buildRefs(data: EscapeRoomData): RefIndex {
       if (target) add(target.kind, target.id, { source, via: "effect" });
     }
   };
+  const addLook = (of: Stateful | undefined, source: LookSource) => {
+    for (const flag of new Set(of?.changes?.map((c) => c.flag))) add("flag", flag, { source, via: "look" });
+  };
+  const addImage = (image: ImageRef | undefined, owner: "scene" | "view", id: string) => {
+    if (image && "compose" in image) image.compose.items.forEach((of, item) => addLook(of, { kind: "item", owner, id, item }));
+  };
+  for (const view of data.views) addImage(view.image, "view", view.id);
   for (const scene of data.scenes) {
+    addImage(scene.image, "scene", scene.id);
+    addLook(scene.light, { kind: "light", id: scene.id });
     for (const spot of scene.spots) {
       const source = { kind: "spot", scene: scene.id, spot: spot.id } as const;
       addEffects(spot.action, source);
@@ -76,11 +89,17 @@ export function conditionRefs(index: RefIndex, flag: string): readonly { scene: 
   return refsTo(index, "flag", flag).flatMap((use) => (use.via === "condition" ? [{ scene: use.source.scene, spot: use.source.spot, on: use.on }] : []));
 }
 
+/** What looks different with a switch: items of built pictures and the light of scenes (M55). */
+export function lookRefs(index: RefIndex, flag: string): readonly LookSource[] {
+  return refsTo(index, "flag", flag).flatMap((use) => (use.via === "look" ? [use.source] : []));
+}
+
 /** The tap areas (as "scene/spot") that point to a target, directly or through a puzzle or lock they open. */
 export function referringSpots(index: RefIndex, kind: TargetKind, id: string): Set<string> {
   const spots = new Set<string>();
   const visit = (k: TargetKind, target: string, depth: number) => {
     for (const use of refsTo(index, k, target)) {
+      if (use.via === "look") continue;
       const s = use.source;
       if (s.kind === "spot") spots.add(`${s.scene}/${s.spot}`);
       else if (depth === 0 && use.via === "effect") visit(s.kind, s.id, 1); // e.g. a view opened after a lock
@@ -92,6 +111,8 @@ export function referringSpots(index: RefIndex, kind: TargetKind, id: string): S
 
 /** The number of distinct places that point to a target (one tap area with an effect and a condition counts once). */
 export function refCount(index: RefIndex, kind: TargetKind, id: string): number {
-  const places = new Set(refsTo(index, kind, id).map((use) => (use.source.kind === "spot" ? `spot:${use.source.scene}/${use.source.spot}` : `${use.source.kind}:${use.source.id}`)));
+  const place = ({ source: s }: RefUse) =>
+    s.kind === "spot" ? `spot:${s.scene}/${s.spot}` : s.kind === "item" ? `item:${s.owner}/${s.id}/${s.item}` : `${s.kind}:${s.id}`;
+  const places = new Set(refsTo(index, kind, id).map(place));
   return places.size;
 }

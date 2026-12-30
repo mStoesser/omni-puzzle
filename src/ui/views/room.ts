@@ -14,7 +14,7 @@ import type { ReportDialogActions, ReportDialogModel } from "../components/repor
 import { timeAgo } from "../time.ts";
 import { guarded, markPress } from "../components/press-guard.ts";
 import { icon } from "../icons.ts";
-import { drawnPicture, ROOM_VIEWBOX } from "../room-images.ts";
+import { drawnPicture, lightLayer, ROOM_VIEWBOX } from "../room-images.ts";
 import { playStage } from "./play-stage.ts";
 import { resultView } from "./play.ts";
 import type { PlayViewModel } from "./play.ts";
@@ -111,7 +111,7 @@ export function roomView(model: RoomViewModel, actions: RoomViewActions) {
     ${roomBar(model, scene, actions)}
     <div class="room-stage-wrap">
       <div class="room-stage ${model.spotsVisible ? "show-spots" : ""}">
-        ${picture(scene.image, model.images, scene.name)}
+        ${picture(scene.image, model.images, scene.name, save.progress.shared.flags)}${lightLayer(scene, save.progress.shared.flags)}
         ${activeSpots(data, save.progress).map(
           (spot) => html`<button
             type="button"
@@ -248,9 +248,9 @@ function infoSheet(model: RoomViewModel, info: RoomInfo, actions: RoomViewAction
 }
 
 /** A scene or view picture: built in (SVG) or own (image key). */
-function picture(ref: ImageRef, images: ImageSource, label: string) {
+function picture(ref: ImageRef, images: ImageSource, label: string, flags: readonly string[]) {
   if (!("key" in ref)) {
-    return html`<svg class="room-picture" viewBox=${ROOM_VIEWBOX} role="img" aria-label=${label}>${drawnPicture(ref)}</svg>`;
+    return html`<svg class="room-picture" viewBox=${ROOM_VIEWBOX} role="img" aria-label=${label}>${drawnPicture(ref, { flags })}</svg>`;
   }
   const url = images.url(ref.key);
   return url && url !== "loading"
@@ -317,7 +317,7 @@ function viewSheet(model: RoomViewModel, id: string, actions: RoomViewActions) {
     actions.closeOpen,
     html`<div class="room-dialog">
       <h2 id="room-view-title" class="sheet-title">${view.name}</h2>
-      ${view.image ? html`<div class="room-view-picture">${picture(view.image, model.images, view.name)}</div>` : nothing}
+      ${view.image ? html`<div class="room-view-picture">${picture(view.image, model.images, view.name, model.save.progress.shared.flags)}</div>` : nothing}
       ${view.text ? html`<p class="room-story">${view.text}</p>` : nothing}
       <button class="large block" autofocus @click=${actions.closeOpen}>${t("close")}</button>
     </div>`,
