@@ -484,6 +484,11 @@ input[type="password"]:focus-visible,
   font-weight: 600;
 }
 
+/* Color paths (M54): all connected, but cells are empty */
+.fl-notice {
+  margin-top: var(--space-3);
+}
+
 /* Quiz */
 .quiz {
   display: grid;

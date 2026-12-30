@@ -541,7 +541,8 @@ type FlowMove = { color: string; path: number[] };     // der ganze neue Weg ein
 - 3–9 Felder je Seite, höchstens 10 Farben. **Ein Strich = ein Zug**, die kleinste Zugzahl ist also die Zahl der Farben
   (Stufen: bis 5 leicht, bis 7 mittel); bei Gleichstand entscheidet in der Rangliste die Zeit.
 - **Gelöst**, wenn alle Farben verbunden sind **und** jedes Feld ohne Wand bedeckt ist. Die Zeile unter dem Brett zählt
-  beides, sonst wäre unklar, warum ein Brett mit lauter verbundenen Farben noch nicht fertig ist.
+  beides. Sind alle Farben verbunden, aber Felder leer, sagt sie das deutlich, und die leeren Felder sind markiert
+  (`missingCells`).
 - Ein Weg, der über andere läuft, kürzt sie bis vor das erste überdeckte Feld (wie in den bekannten Vorbildern).
 - **Solver:** dynamische Programmierung über das „gebrochene Profil“. Die Felder werden zeilenweise gefüllt; von allem
   bisher Gefüllten zählen nur die offenen Wegenden, die in noch leere Felder führen, jedes mit seiner Farbe oder einer

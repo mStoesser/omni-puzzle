@@ -437,6 +437,8 @@ export const en: Messages = {
   flowDescription: "Connect equal colors without crossing paths until no cell is left empty.",
   flowBoard: "Board: drag from a dot to the other dot of the same color. Paths must not cross, and at the end every cell is covered. Tapping a dot removes its path. With the keyboard: the arrow keys choose a cell, Enter starts at a dot or path, the arrow keys draw, Enter sets it down, Escape cancels.",
   flProgress: "{done} of {total} colors connected, {covered} of {cells} cells covered",
+  flMissing: "All colors are connected, but {count} cells are still empty. Every cell must be covered.",
+  flMissingOne: "All colors are connected, but one cell is still empty. Every cell must be covered.",
   flPosition: "Column {column}, row {row}",
   flDot: "Dot {color}",
   flPath: "Path {color}",

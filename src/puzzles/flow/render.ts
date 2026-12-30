@@ -2,11 +2,11 @@ import { html, svg } from "lit-html";
 import { fixedOn, isDark } from "../../core/puzzle-theme.ts";
 import type { PuzzleTheme } from "../../core/puzzle-theme.ts";
 import type { PlayContext } from "../../core/types.ts";
-import { t } from "../../i18n/t.ts";
+import { t, tn } from "../../i18n/t.ts";
 import { paletteCss, paletteStyle } from "../../ui/palette.ts";
 import type { Palette } from "../../ui/palette.ts";
 import { previewSvg } from "../../ui/preview.ts";
-import { applyMove, dots, extendStroke, height, initState, isColor, isComplete, neighbours, openCells, startStroke, strokeMove, strokeTowards, width } from "./logic.ts";
+import { applyMove, dots, extendStroke, height, initState, isColor, isComplete, missingCells, neighbours, openCells, startStroke, strokeMove, strokeTowards, width } from "./logic.ts";
 import type { FlowData, FlowMove, FlowState } from "./logic.ts";
 import { FLOW_COLORS } from "./rules.ts";
 
@@ -40,7 +40,9 @@ const STYLE = svg`<style>
   .fl-cover { fill: none; stroke-width: ${U}; stroke-linecap: square; stroke-linejoin: miter; opacity: 0.2; }
   .fl-letter { fill: var(--fl-letter); font: 700 38px/1 var(--kk-font-display, system-ui), system-ui; text-anchor: middle;
                dominant-baseline: central; }
-  .fl-path, .fl-cover, .fl-dot, .fl-letter { pointer-events: none; }
+  /* Cells still empty when all colors are connected. */
+  .fl-missing { fill: none; stroke: var(--fl-wall); stroke-width: 7; stroke-dasharray: 14 10; }
+  .fl-path, .fl-cover, .fl-dot, .fl-letter, .fl-missing { pointer-events: none; }
   .fl-cell { fill: transparent; cursor: pointer; }
 </style>`;
 
@@ -82,6 +84,7 @@ export function renderPlay(ctx: Ctx) {
   const colors = [...dots(data).keys()];
   const connected = colors.filter((c) => isComplete(data, state.paths[c])).length;
   const covered = Object.values(state.paths).reduce((sum, path) => sum + path.length, 0);
+  const missing = missingCells(data, state);
   if (focused >= width(data) * height(data)) focused = 0;
   return html`
     <svg
@@ -97,10 +100,11 @@ export function renderPlay(ctx: Ctx) {
       @focusout=${(e: FocusEvent) => leave(e)}
     >
       ${STYLE} ${boardLayers(data, state)}
+      ${missing.map((i) => svg`<rect class="fl-missing" x=${(i % width(data)) * U + 14} y=${Math.floor(i / width(data)) * U + 14} width=${U - 28} height=${U - 28} rx="12"></rect>`)}
       ${[...data.rows.join("")].map((_, i) => cellButton(ctx, i))}
     </svg>
-    <p class="hint" aria-live="polite">
-      ${t("flProgress", { done: connected, total: colors.length, covered, cells: openCells(data) })}
+    <p class=${missing.length > 0 ? "notice fl-notice" : "hint"} aria-live="polite">
+      ${missing.length > 0 ? tn("flMissing", missing.length) : t("flProgress", { done: connected, total: colors.length, covered, cells: openCells(data) })}
     </p>
     <p class="visually-hidden fl-status" aria-live="polite"></p>
   `;

@@ -433,6 +433,8 @@ export const de = {
   flowDescription: "Verbinde gleiche Farben, ohne dass sich die Wege kreuzen, bis kein Feld mehr leer ist.",
   flowBoard: "Spielfeld: von einem Punkt aus zu dem anderen Punkt derselben Farbe ziehen. Wege dürfen sich nicht kreuzen, am Ende ist jedes Feld bedeckt. Einen Punkt antippen löscht seinen Weg. Mit der Tastatur: Pfeiltasten wählen ein Feld, Enter beginnt am Punkt oder Weg, Pfeiltasten zeichnen, Enter setzt ab, Escape bricht ab.",
   flProgress: "{done} von {total} Farben verbunden, {covered} von {cells} Feldern bedeckt",
+  flMissing: "Alle Farben sind verbunden, aber {count} Felder sind noch leer. Jedes Feld muss bedeckt sein.",
+  flMissingOne: "Alle Farben sind verbunden, aber ein Feld ist noch leer. Jedes Feld muss bedeckt sein.",
   flPosition: "Spalte {column}, Zeile {row}",
   flDot: "Punkt {color}",
   flPath: "Weg {color}",

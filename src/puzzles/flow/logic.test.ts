@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyMove, createDefault, extendStroke, findProblems, initState, isSolved, parseDraft, startStroke, strokeMove, strokeTowards, validate } from "./logic.ts";
+import { applyMove, createDefault, extendStroke, findProblems, initState, isSolved, missingCells, parseDraft, startStroke, strokeMove, strokeTowards, validate } from "./logic.ts";
 import type { FlowData } from "./logic.ts";
 
 // a . b      0 1 2
@@ -63,6 +63,14 @@ test("solved only when all colors are connected and every cell is covered", () =
   const full: FlowData = { rows: ["a#a", "...", "b.b"] };
   const s = [{ color: "a", path: [0, 3, 4, 5, 2] }, { color: "b", path: [8, 7, 6] }].reduce((st, m) => applyMove(full, st, m)!, initState(full));
   assert.equal(isSolved(full, s), true);
+});
+
+test("missingCells names what is empty once every color is connected", () => {
+  const board: FlowData = { rows: ["a#a", "...", "b.b", "..."] };
+  const a = applyMove(board, initState(board), { color: "a", path: [0, 3, 4, 5, 2] })!;
+  assert.deepEqual(missingCells(board, a), [], "b is not connected yet");
+  assert.deepEqual(missingCells(board, applyMove(board, a, { color: "b", path: [6, 7, 8] })!), [9, 10, 11], "walls do not count");
+  assert.deepEqual(missingCells(board, applyMove(board, a, { color: "b", path: [6, 9, 10, 11, 8] })!), [7]);
 });
 
 test("strokes start at a dot or go on from a drawn path", () => {

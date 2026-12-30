@@ -144,6 +144,14 @@ export function isSolved(data: FlowData, state: FlowState): boolean {
   return covered === openCells(data);
 }
 
+/** The cells left empty although every color is connected (the last step to the solution); [] before that and when solved. */
+export function missingCells(data: FlowData, state: FlowState): number[] {
+  const colors = [...dots(data).keys()];
+  if (colors.length === 0 || !colors.every((color) => isComplete(data, state.paths[color]))) return [];
+  const covered = new Set(Object.values(state.paths).flat());
+  return [...data.rows.join("")].flatMap((ch, cell) => (ch === "#" || covered.has(cell) ? [] : [cell]));
+}
+
 /** Number of cells to cover. */
 export function openCells(data: FlowData): number {
   return [...data.rows.join("")].filter((ch) => ch !== "#").length;
