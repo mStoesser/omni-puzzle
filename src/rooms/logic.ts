@@ -8,7 +8,7 @@ import { DocumentError, loadDocument } from "../core/document.ts";
 import type { Registry } from "../core/registry.ts";
 import { IMAGE_KEY } from "../core/images.ts";
 import { isPuzzleLang } from "../core/types.ts";
-import { hasStates, parseComposition, parseStateful } from "./compose.ts";
+import { hasStates, lookChanges, parseComposition, parseStateful } from "./compose.ts";
 import type { Composition, Stateful } from "./compose.ts";
 import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.ts";
 
@@ -563,6 +563,12 @@ export function needMet(data: EscapeRoomData, shared: Shared, spot: Spot, thing:
   const needed = data.things?.find((x) => x.id === spot.needs!.thing);
   if (needed?.used !== undefined && shared.flags.includes(needed.used)) return true;
   return thing === spot.needs.thing && inventory(data, shared).some((x) => x.id === thing);
+}
+
+/** Whether a scene looks different after some switches went on: an item of its built picture or its light (M58). */
+export function sceneChanges(scene: Scene, before: readonly string[], after: readonly string[]): boolean {
+  const items = "compose" in scene.image ? scene.image.compose.items : [];
+  return [scene.light ?? {}, ...items].some((of) => lookChanges(of, before, after));
 }
 
 /** The tap areas of the current scene that can be tapped now. */

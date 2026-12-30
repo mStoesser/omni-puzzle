@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rulesRegistry } from "../puzzles/rules.ts";
-import { ITEMS, ITEM_STATES, addItem, atStart, itemStates, newComposition, parseComposition, removeItem, stateNow, unknownParts, updateItem } from "./compose.ts";
+import { ITEMS, ITEM_STATES, addItem, atStart, itemStates, lookChanges, newComposition, parseComposition, removeItem, stateNow, unknownParts, updateItem } from "./compose.ts";
 import type { Composition } from "./compose.ts";
 import { addFlag, removeFlag, setLight, updateScene } from "./edit.ts";
 import { escapeRoomExamples } from "./examples.ts";
-import { loadEscapeRoom, roomVersion } from "./logic.ts";
+import { loadEscapeRoom, roomVersion, sceneChanges } from "./logic.ts";
 import type { EscapeRoomData } from "./logic.ts";
 import { prepareRoomPublication } from "./publish.ts";
 import { buildRefs, lookRefs, refCount, referringSpots } from "./refs.ts";
@@ -96,4 +96,14 @@ test("every item has states, and can be gone", () => {
   assert.deepEqual(Object.keys(ITEM_STATES).sort(), [...ITEMS].sort());
   assert.deepEqual(itemStates("constructor"), []);
   assert.equal(removeItem(safe(), 0).items.length, 0);
+});
+
+test("a picture changes only through switches that change a look (M58)", () => {
+  assert.equal(lookChanges({ changes: [{ flag: "a", state: "open" }] }, [], ["a"]), true);
+  assert.equal(lookChanges({ changes: [{ flag: "a", state: "open" }, { flag: "b", state: "empty" }] }, ["b"], ["a", "b"]), false, "the last change still counts");
+  const scene = withSafe().scenes.find((s) => s.id === "study")!;
+  assert.equal(sceneChanges(scene, [], ["safe-open"]), true, "item");
+  assert.equal(sceneChanges(scene, [], ["box-open"]), true, "light");
+  assert.equal(sceneChanges(scene, [], ["other"]), false);
+  assert.equal(sceneChanges(example.data.scenes[0]!, [], ["safe-open"]), false, "a drawn picture");
 });

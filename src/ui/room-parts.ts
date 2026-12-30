@@ -1,6 +1,6 @@
 import { svg } from "lit-html";
 import type { SVGTemplateResult } from "lit-html";
-import { DEFAULT_COLORS, GONE, NORMAL, PERSPECTIVE, colorOf, itemBox, stateNow } from "../rooms/compose.ts";
+import { DEFAULT_COLORS, GONE, NORMAL, PERSPECTIVE, colorOf, itemBox, lookChanges, stateNow } from "../rooms/compose.ts";
 import type { CeilingPart, ColorId, Composition, FloorPart, ItemPart, PlacedItem, SidePart, Surface, WallPart } from "../rooms/compose.ts";
 
 // The parts of the room builder (M49), drawn like the built-in pictures (room-images.ts): flat shapes in picture units
@@ -276,12 +276,22 @@ function surfaceOf<T extends string>(table: Record<T, Draw>, fallback: T, defaul
   return table[part](colorOf(s.color, defaults[part]));
 }
 
-/** How to draw a picture: the switches that are on; `ghosts` (editor) shows items that are gone faintly. */
-export type Look = { flags?: readonly string[]; ghosts?: boolean };
+/**
+ * How to draw a picture: the switches that are on; `ghosts` (editor) shows items that are gone faintly. `fresh` (M58):
+ * those of them that just went on; what changed through them fades from its old look to the new one (CSS).
+ */
+export type Look = { flags?: readonly string[]; fresh?: readonly string[]; ghosts?: boolean };
 
 /** One item at its place, as it looks now; unknown items and those that are gone are left out. */
 export function placedItem(item: PlacedItem, look: Look = {}): SVGTemplateResult | null {
-  const state = stateNow(item, look.flags ?? []);
+  const flags = look.flags ?? [];
+  if (look.fresh?.length) {
+    const before = flags.filter((f) => !look.fresh!.includes(f));
+    if (lookChanges(item, before, flags)) {
+      return svg`<g class="room-item-out">${placedItem(item, { flags: before })}</g><g class="room-item-in">${placedItem(item, { flags })}</g>`;
+    }
+  }
+  const state = stateNow(item, flags);
   if (state === GONE && !look.ghosts) return null;
   const box = itemBox(item.part);
   if (!box || !known(items, item.part)) return null;

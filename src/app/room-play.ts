@@ -2,6 +2,7 @@
 
 import { ApiError, apiErrorText } from "../core/api.ts";
 import { moveFeedback } from "../core/feedback.ts";
+import type { Feedback } from "../core/feedback.ts";
 import { DEFAULT_FILTER } from "../core/gallery.ts";
 import type { ReportReason } from "../core/moderation.ts";
 import { formatRoute } from "../core/router.ts";
@@ -131,6 +132,7 @@ export async function startRoom(
     hintsOpen: false,
     sceneText: save.introSeen,
     spotsVisible: false,
+    seen: save.progress.shared.flags,
     held: null,
     heldNote: false,
     say: null,
@@ -213,6 +215,39 @@ export async function loadRoomStatus() {
 
 export function setRoom(change: (room: RoomState) => RoomState) {
   store.set((state) => (state.room ? { ...state, room: change(state.room) } : state));
+  queueMicrotask(showChanges); // after all changes of this step
+}
+
+// --- What changes in the picture (M58) ---
+
+/** How long the picture fades (styles.css: .room-item-in, a little shorter). */
+const FADE_MS = 900;
+let fading: ReturnType<typeof setTimeout> | undefined;
+
+/** While a dialog or puzzle is open the picture keeps its old look, so the change is seen when it closes. */
+const pictureCovered = (room: RoomState) => room.open !== null || room.puzzle !== null;
+
+function showChanges() {
+  const room = store.get().room;
+  if (!room || fading !== undefined || pictureCovered(room)) return;
+  const { flags } = room.save.progress.shared;
+  if (flags.every((f) => room.seen.includes(f))) return;
+  const scene = room.doc.data.scenes.find((s) => s.id === room.save.progress.scene);
+  if (scene && rooms().sceneChanges(scene, room.seen, flags)) roomSound("change");
+  fading = setTimeout(() => {
+    fading = undefined;
+    if (store.get().room?.doc === room.doc) setRoom((r) => ({ ...r, seen: flags }));
+  }, FADE_MS);
+}
+
+let lastSound = -Infinity;
+
+/** One sound per step: the first one wins (finding a key also changes the picture). */
+function roomSound(kind: Feedback) {
+  const now = performance.now();
+  if (!store.get().feedback || now - lastSound < 200) return;
+  lastSound = now;
+  giveFeedback(kind);
 }
 
 /** Changes the saved game and writes it (small, so at once). */
@@ -227,6 +262,8 @@ export function updateRoomSave(change: (save: RoomSave) => RoomSave) {
   const found = rooms().inventory(data, save.progress.shared).filter((x) => !had.has(x.id));
   const say = found.length > 0 ? t("roomThingFound", { name: found.map((x) => x.name).join(", ") }) : null;
   setRoom((r) => ({ ...r, save, say: say ?? r.say }));
+  if (save.progress.shared.won && !room.save.progress.shared.won) roomSound("solved");
+  if (say) roomSound("found");
   if (say) setTimeout(() => setRoom((r) => (r.say === say ? { ...r, say: null } : r)), 5000);
   if (room.test) {
     // Test play saves nothing; winning from the start verifies the room (M45).
@@ -251,6 +288,7 @@ function roomStep(step: Step, before: RoomState) {
   const won = step.progress.shared.won && save.wonAfterMs === null;
   updateRoomSave((s) => ({ ...s, progress: step.progress, wonAfterMs: won ? Date.now() - s.startedAt : s.wonAfterMs }));
   const entered = step.progress.scene !== save.progress.scene;
+  if (entered) roomSound("door");
   const open = step.open;
   if (open?.kind === "puzzle") {
     const entry = before.doc.data.puzzles.find((p) => p.id === open.puzzle);
@@ -350,7 +388,7 @@ export const roomActions = {
     if (!roomEvent({ kind: "code", lock: room.open.lock, code: room.lock.input })) {
       setRoom((r) => ({ ...r, lock: { ...r.lock, wrong: true } }));
       if (store.get().feedback) giveFeedback("invalid");
-    } else if (store.get().feedback) giveFeedback("solved");
+    } else roomSound("solved");
   },
   dispatch: (move: unknown) => updateRoomPuzzle((s) => session.dispatch(s, move)),
   undo: () => updateRoomPuzzle(session.undo),
@@ -384,7 +422,7 @@ export const roomActions = {
     if (!room.save.progress.shared.won && !confirm(t("roomRestartConfirm"))) return;
     // resetAt (M48): this new game wins over the old one on the other devices.
     updateRoomSave(() => ({ ...rooms().newRoomSave(room.doc.data, Date.now()), resetAt: Date.now() }));
-    setRoom((r) => ({ ...r, open: null, puzzle: null, pendingOpen: null, hintsOpen: false, held: null, say: null, sceneText: r.save.introSeen, lock: { input: "", wrong: false } }));
+    setRoom((r) => ({ ...r, open: null, puzzle: null, pendingOpen: null, hintsOpen: false, seen: r.save.progress.shared.flags, held: null, say: null, sceneText: r.save.introSeen, lock: { input: "", wrong: false } }));
     tickRoom();
   },
   hideBrowserBars: () => hideBrowserBars(),
@@ -427,6 +465,8 @@ export function roomModel(state: AppState, room: RoomState): RoomViewModel {
   } else if (source.kind === "shared") {
     info = { author: meta.author ?? null, description: meta.description ?? "", playCount: null, publishedAt: null, access: null };
   }
+  const { flags } = save.progress.shared;
+  const shown = pictureCovered(room) ? { flags: room.seen, fresh: [] } : { flags, fresh: flags.filter((f) => !room.seen.includes(f)) };
   let backHref = escapeRoomIsExample(room.id) ? "#/" : "#/library";
   if (source.kind === "shared") backHref = "#/";
   if (source.kind === "published") {
@@ -444,6 +484,7 @@ export function roomModel(state: AppState, room: RoomState): RoomViewModel {
     hintsOpen: room.hintsOpen,
     sceneText: room.sceneText,
     spotsVisible: room.spotsVisible,
+    shown,
     held: room.held,
     heldNote: room.heldNote,
     say: room.say,

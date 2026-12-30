@@ -287,6 +287,7 @@ export const roomEditorActions = {
       hintsOpen: false,
       sceneText: save.introSeen,
       spotsVisible: false,
+      seen: save.progress.shared.flags,
       held: null,
       heldNote: false,
       say: null,

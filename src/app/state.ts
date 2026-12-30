@@ -67,6 +67,8 @@ export type RoomState = {
   hintsOpen: boolean;
   sceneText: boolean;
   spotsVisible: boolean;
+  /** M58: the switches the picture has shown; those that went on since then fade in once no dialog covers it. */
+  seen: readonly string[];
   held: string | null; // M56: the thing in hand (its id)
   heldNote: boolean; // its text is shown; closing it keeps the thing in hand, the note may cover a tap area
   say: string | null; // M56: what was just found, or why a tap area does not work yet

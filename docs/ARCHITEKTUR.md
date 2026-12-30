@@ -1651,6 +1651,15 @@ für „Woher kennen Spieler den Code?“ nutzt.
 - Eingabe in Spiel und Editor: `ui/components/symbol-code.ts`. Farben haben immer auch ihren Namen, nie nur die Farbe.
 - `hiddenCodes` sucht Richtungen als Pfeile (↑→↓←) in den Texten. Farben prüft es nicht: Ihre Namen hängen von der Sprache ab.
 
+### Animationen und Geräusche im Escape-Raum (M58)
+
+- `RoomState.seen` sind die Schalter, deren Wirkung das Bild schon gezeigt hat. Liegt ein Fenster oder Rätsel davor, wird
+  das Bild mit `seen` gezeichnet; danach gehen die neuen Schalter als `Look.fresh` ein: `placedItem` zeichnet alten und
+  neuen Zustand übereinander, CSS blendet. Nach 900 ms wird `seen` nachgezogen. Tippflächen folgen immer sofort dem echten
+  Stand. So sieht man auch Änderungen, die ein Mitspieler in der Runde auslöst.
+- Geräusche in `core/feedback.ts` (`found`, `change`, `door`), nur mit eingeschalteten Rückmeldungen und höchstens eines je
+  Schritt. „Weniger Bewegung“ schaltet die Animationen ab.
+
 ### Lösung im Editor ansehen (M52)
 
 - Im Prüf-Panel steht die Stufe aus der kleinsten Zugzahl (`levelFromMoves`, dieselbe wie auf den Karten). „Lösung ansehen“

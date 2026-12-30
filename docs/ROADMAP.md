@@ -1402,9 +1402,9 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: Desktop und Handy.
 
 ### M58 – Escape-Raum: Animationen und Geräusche
-- [ ] Ändert sich das Bild durch einen Schalter, wird überblendet, aber erst, wenn kein Fenster mehr davor liegt.
-- [ ] Geräusche für Finden, Aufgehen und Raumwechsel (nur mit eingeschalteten Rückmeldungen).
-- [ ] Tests, Doku; im Browser geprüft.
+- [x] Ändert sich das Bild durch einen Schalter, wird überblendet, aber erst, wenn kein Fenster mehr davor liegt.
+- [x] Geräusche für Finden, Aufgehen und Raumwechsel (nur mit eingeschalteten Rückmeldungen).
+- [x] Tests, Doku; im Browser geprüft.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M59 – Raumbaukasten: Vorlagen

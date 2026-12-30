@@ -4716,6 +4716,52 @@ a.resume-card:hover {
   object-fit: cover;
 }
 
+/* M58: a room fades in when entered; what a switch changed fades from the old look to the new one. */
+.room-scene {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .room-scene {
+    animation: room-fade-in 300ms ease-out;
+  }
+
+  .room-item-in {
+    animation: room-fade-in 800ms ease-out both;
+  }
+
+  .room-item-out {
+    animation: room-fade-in 800ms ease-in reverse both;
+  }
+
+  .room-thing.new {
+    animation: room-thing-new 600ms ease-out;
+  }
+}
+
+/* Without motion the old look is simply gone. */
+@media (prefers-reduced-motion: reduce) {
+  .room-item-out {
+    display: none;
+  }
+}
+
+@keyframes room-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes room-thing-new {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+
 /* The light of a scene (M55) over its picture; the tap areas come after it. */
 .room-light {
   position: absolute;

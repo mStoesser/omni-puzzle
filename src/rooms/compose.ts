@@ -150,6 +150,11 @@ export function stateNow(of: Stateful, flags: readonly string[]): string {
   return of.changes?.filter((c) => flags.includes(c.flag)).at(-1)?.state ?? of.state ?? NORMAL;
 }
 
+/** Whether something looks different after some switches went on (M58: then the picture fades over). */
+export function lookChanges(of: Stateful, before: readonly string[], after: readonly string[]): boolean {
+  return stateNow(of, before) !== stateNow(of, after);
+}
+
 /** Only what differs from the default, so the same look is always stored the same way. */
 export function cleanStateful({ state, changes }: Stateful): Stateful {
   const out: Stateful = {};
