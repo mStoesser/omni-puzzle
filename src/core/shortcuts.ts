@@ -14,6 +14,7 @@ export type Shortcut =
   | { action: "undo" }
   | { action: "redo" }
   | { action: "restart" }
+  | { action: "hint" } // play: the solver makes the next move (M53)
   | { action: "mode" } // editor: switch between building and test play
   | { action: "fullscreen" } // play: switch full screen on or off (M41)
   | { action: "leaveFull" } // play: Escape leaves the full screen (unused in the normal view)
@@ -45,6 +46,7 @@ export function shortcutFor(input: KeyInput, context: ShortcutContext, mac: bool
   if (input.key === "Escape" && !input.shiftKey && context === "play") return { action: "leaveFull" };
   if (input.shiftKey) return null;
   if (key === "r" && (context === "play" || context === "test")) return { action: "restart" };
+  if (key === "h" && context === "play") return { action: "hint" };
   if (key === "p" && context !== "play") return { action: "mode" };
   if (key === "f" && context === "play") return { action: "fullscreen" };
   if (context === "editor" && /^[0-9]$/.test(key)) return { action: "tool", index: key === "0" ? 9 : Number(key) - 1 };
@@ -74,9 +76,9 @@ export type ShortcutRow = { combos: readonly KeyCombo[]; label: MessageKey };
 
 /**
  * The shortcuts of a context for the overview. `ctrl`: the label of the Ctrl key ("Strg" on German keyboards);
- * `undo`: whether the type has undo (a quiz has none).
+ * `undo`: whether the type has undo (a quiz has none); `hint`: whether there are hints (M53).
  */
-export function shortcutRows(context: ShortcutContext, mac: boolean, ctrl: string, undo = true): ShortcutRow[] {
+export function shortcutRows(context: ShortcutContext, mac: boolean, ctrl: string, undo = true, hint = false): ShortcutRow[] {
   const mod = mac ? "⌘" : ctrl;
   const rows: ShortcutRow[] = [];
   if (context === "editor" || context === "room" || undo) {
@@ -84,6 +86,7 @@ export function shortcutRows(context: ShortcutContext, mac: boolean, ctrl: strin
     rows.push({ combos: mac ? [[mod, "⇧", "Z"]] : [[mod, "Y"], [mod, "⇧", "Z"]], label: "redo" });
   }
   if (context === "play" || context === "test") rows.push({ combos: [["R"]], label: "restart" });
+  if (context === "play" && hint) rows.push({ combos: [["H"]], label: "hint" });
   if (context === "play" || context === "test") rows.push({ combos: [["←", "↑", "→", "↓"], ["W", "A", "S", "D"]], label: "shortcutsMove" });
   if (context === "play") rows.push({ combos: [["F"]], label: "fullscreen" });
   if (context === "editor") rows.push({ combos: [["1 … 9", "0"]], label: "shortcutsTool" });
@@ -94,7 +97,7 @@ export function shortcutRows(context: ShortcutContext, mac: boolean, ctrl: strin
 }
 
 /** Actions that have a button with its shortcut shown. */
-export type ButtonAction = "undo" | "redo" | "restart" | "mode" | "fullscreen";
+export type ButtonAction = "undo" | "redo" | "restart" | "hint" | "mode" | "fullscreen";
 
 /** Value of aria-keyshortcuts for a button (key names as in the ARIA spec), e.g. "Control+Z". */
 export function ariaShortcut(action: ButtonAction, mac: boolean): string {
@@ -106,6 +109,8 @@ export function ariaShortcut(action: ButtonAction, mac: boolean): string {
       return mac ? `${mod}+Shift+Z` : `${mod}+Y ${mod}+Shift+Z`;
     case "restart":
       return "R";
+    case "hint":
+      return "H";
     case "mode":
       return "P";
     case "fullscreen":
@@ -122,6 +127,8 @@ export function shortcutHint(action: ButtonAction, mac: boolean, ctrl: string): 
       return mac ? "⌘⇧Z" : `${ctrl}+Y`;
     case "restart":
       return "R";
+    case "hint":
+      return "H";
     case "mode":
       return "P";
     case "fullscreen":

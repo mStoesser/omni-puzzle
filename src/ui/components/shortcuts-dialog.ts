@@ -7,8 +7,8 @@ import { isMac } from "../keyboard.ts";
 import { sheet } from "./ui.ts";
 
 /** Overview of the keyboard shortcuts (M33), opened with "?" or the button next to the board. */
-export function shortcutsDialog(context: ShortcutContext, undo: boolean, close: () => void) {
-  const rows = shortcutRows(context, isMac(), t("keyCtrl"), undo);
+export function shortcutsDialog(context: ShortcutContext, undo: boolean, hint: boolean, close: () => void) {
+  const rows = shortcutRows(context, isMac(), t("keyCtrl"), undo, hint);
   return sheet(
     "shortcuts-title",
     close,

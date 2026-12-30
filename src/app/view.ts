@@ -28,7 +28,7 @@ import { imprintView } from "../ui/views/imprint.ts";
 import { libraryView } from "../ui/views/library.ts";
 import { messageView } from "../ui/views/message.ts";
 import { moderationView } from "../ui/views/moderation.ts";
-import { playView } from "../ui/views/play.ts";
+import { canHint, playView } from "../ui/views/play.ts";
 import type { PlayStats, Presentation } from "../ui/views/play.ts";
 import { privacyView } from "../ui/views/privacy.ts";
 import { roundJoinView } from "../ui/views/round-join.ts";
@@ -288,7 +288,7 @@ export function page(state: AppState) {
     const full = presentationOf(state) !== "standard" || state.room !== null;
     return html`<div class="page focus ${full ? "full" : ""}">
       ${content}
-      ${context ? shortcutsDialog(context, state.play?.session.type.controls?.undo !== false, () => patch({ shortcuts: false })) : nothing}
+      ${context ? shortcutsDialog(context, state.play?.session.type.controls?.undo !== false, state.play !== null && canHint({ ...state.play, presentation: presentationOf(state) }), () => patch({ shortcuts: false })) : nothing}
     </div>`;
   }
   const account = navAccount(state);

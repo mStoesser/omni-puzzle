@@ -10,6 +10,7 @@ import { giveFeedback } from "../ui/feedback.ts";
 import { hideBrowserBars, showBrowserBars } from "../ui/fullscreen.ts";
 import type { PlayViewModel } from "../ui/views/play.ts";
 import { now, patch, store } from "./context.ts";
+import { askHint } from "./hint.ts";
 import { fullScreen } from "./full-screen.ts";
 import { downloadImages } from "./images.ts";
 import { leaderboardActions } from "./leaderboard.ts";
@@ -27,6 +28,7 @@ export const playActions = {
     const kind = moveFeedback(before, after);
     if (kind) giveFeedback(kind);
   },
+  hint: () => void askHint(),
   undo: () => updateSession(session.undo),
   redo: () => updateSession(session.redo),
   restart: () => updateSession(session.restart, { restart: true }),

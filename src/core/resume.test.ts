@@ -17,6 +17,8 @@ test("parseResume keeps a valid entry and its theme", () => {
   assert.deepEqual(parseResume(entry()), entry());
   const theme = { colors: { board: "#ffffff", line: "#dddddd", wall: "#555555", figure: "#000000", piece: "#333333", accent: "#666666", target: "#222222", done: "#777777" } };
   assert.deepEqual(parseResume(entry({ theme }))?.theme, theme);
+  assert.equal(parseResume({ ...entry(), hinted: true })?.hinted, true);
+  assert.equal("hinted" in parseResume({ ...entry(), hinted: "yes" })!, false);
   assert.equal(parseResume(entry({ theme: "night" }))?.theme, undefined);
 });
 

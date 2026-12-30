@@ -71,6 +71,7 @@ test("the overview lists what works in each context", () => {
   const labels = (rows: ReturnType<typeof shortcutRows>) => rows.map((r) => r.label);
   assert.deepEqual(labels(shortcutRows("play", false, "Strg")), ["undo", "redo", "restart", "shortcutsMove", "fullscreen", "shortcutsHelp"]);
   assert.deepEqual(labels(shortcutRows("play", false, "Strg", false)), ["restart", "shortcutsMove", "fullscreen", "shortcutsHelp"]); // quiz
+  assert.deepEqual(labels(shortcutRows("play", false, "Strg", true, true)), ["undo", "redo", "restart", "hint", "shortcutsMove", "fullscreen", "shortcutsHelp"]);
   assert.deepEqual(labels(shortcutRows("editor", false, "Strg")), ["undo", "redo", "shortcutsTool", "testPlay", "shortcutsHelp"]);
   assert.deepEqual(labels(shortcutRows("room", false, "Strg")), ["undo", "redo", "roomEdKeyNew", "roomEdKeyDuplicate", "roomEdKeyDelete", "testPlay", "shortcutsHelp"]);
   assert.deepEqual(labels(shortcutRows("test", false, "Strg")), ["undo", "redo", "restart", "shortcutsMove", "shortcutsBuild", "shortcutsHelp"]);
@@ -112,4 +113,11 @@ test("escape room editor (M50): undo, redo, test play and help; no restart, tool
   assert.deepEqual(shortcutFor(key("p"), "room", false), { action: "mode" });
   assert.deepEqual(shortcutFor(key("?"), "room", false), { action: "help" });
   for (const k of ["r", "1", "f", "Escape"]) assert.equal(shortcutFor(key(k), "room", false), null);
+});
+
+test("H asks for a hint only while playing", () => {
+  const h = { key: "h", ctrlKey: false, metaKey: false, shiftKey: false, altKey: false };
+  assert.deepEqual(shortcutFor(h, "play", false), { action: "hint" });
+  for (const context of ["test", "editor", "room"] as const) assert.equal(shortcutFor(h, context, false), null);
+  assert.equal(shortcutFor({ ...h, ctrlKey: true }, "play", false), null);
 });

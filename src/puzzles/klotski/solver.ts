@@ -8,11 +8,11 @@ import type { KlotskiData, KlotskiMove, KlotskiState } from "./logic.ts";
  * the minimal move count in the classic counting. Blocks of the same size are interchangeable: the state
  * key lists their positions sorted, which keeps the search space small (Huarong Dao: about 24 000 states).
  */
-export function solve(data: KlotskiData, limits: SolveLimits): SolveResult<KlotskiMove> {
+export function solve(data: KlotskiData, limits: SolveLimits, from?: KlotskiState): SolveResult<KlotskiMove> {
   const groups = sizeGroups(data);
   return breadthFirst<KlotskiState, KlotskiMove>(
     {
-      start: initState(data),
+      start: from ?? initState(data),
       key: (state) => stateKey(groups, state),
       *next(state) {
         for (const move of legalMoves(data, state)) {

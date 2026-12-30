@@ -27,6 +27,7 @@ export type Resume = {
   typeVersion: number;
   data: unknown;
   theme?: PuzzleTheme;
+  hinted?: true; // M53: a hint was used, so continuing it does not make it count for the leaderboard again
 };
 
 const KEY = /^[0-9a-f]{64}$/;
@@ -46,6 +47,7 @@ export function parseResume(raw: unknown): Resume | null {
   if (typeof savedAt !== "string" || typeof type !== "string" || typeof title !== "string") return null;
   if (!Number.isInteger(typeVersion) || (typeVersion as number) < 1 || data === undefined) return null;
   const resume: Resume = { route, contentKey, moves, elapsedMs, savedAt, type, title, typeVersion: typeVersion as number, data };
+  if (raw.hinted === true) resume.hinted = true;
   const theme = parseTheme(raw.theme);
   if (theme) resume.theme = theme;
   return resume;

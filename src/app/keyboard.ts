@@ -6,6 +6,7 @@ import { t } from "../i18n/t.ts";
 import { focusBoardNow } from "../ui/board-focus.ts";
 import { isMac } from "../ui/keyboard.ts";
 import { patch, store } from "./context.ts";
+import { canHint } from "../ui/views/play.ts";
 import { editorActions } from "./editor-actions.ts";
 import { playActions } from "./play-actions.ts";
 import { roomEditorActions } from "./room-editor.ts";
@@ -61,6 +62,10 @@ export function onShortcutKey(e: KeyboardEvent) {
       e.preventDefault();
       if (confirm(t("restartConfirm"))) playActions.restart();
       return;
+    case "hint":
+      if (!play || !canHint({ ...play, presentation: presentationOf(state) })) return;
+      playActions.hint();
+      break;
     case "mode":
       if (context === "room") roomEditorActions.testPlay(null);
       else if (context === "editor") editorActions.testPlay();

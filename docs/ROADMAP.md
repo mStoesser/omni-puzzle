@@ -1359,11 +1359,14 @@ Reiner Umbau ohne Änderung am Verhalten: ein Modul je Bereich unter `src/app/`,
 
 ### M53 – Hinweis im Spiel
 Der Solver rechnet ab der aktuellen Stellung und macht den nächsten Zug vor.
-- [ ] Plugin-Schnittstelle: Solver ab einem Zustand (bewusste Core-Erweiterung), für alle Typen mit Solver.
-- [ ] Rechnen in einem Web Worker, damit das Handy nicht stockt; Abbruch mit Meldung, wenn es zu lange dauert.
-- [ ] Hinweis-Knopf im Spiel. Typen ohne Solver haben keinen.
-- [ ] Rangliste und Tagesrätsel: Ein Versuch mit Hinweis kommt nicht in die Rangliste.
-- [ ] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
+- [x] Plugin-Schnittstelle: Solver ab einem Zustand (bewusste Core-Erweiterung), für alle Typen mit Solver.
+- [x] Rechnen in einem Web Worker, damit das Handy nicht stockt; Abbruch mit Meldung, wenn es zu lange dauert.
+- [x] Hinweis-Knopf im Spiel. Typen ohne Solver haben keinen.
+- [x] Rangliste und Tagesrätsel: Ein Versuch mit Hinweis kommt nicht in die Rangliste.
+- [x] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
+  (Allein mit Hinweisen lösen sich die schwersten Beispiele in genau der kleinsten Zugzahl. Nicht geprüft: der Weg
+  angemeldet mit Rangliste, also Rückfrage und „nicht eingetragen“.)
+- [ ] Dein Test: angemeldet ein veröffentlichtes Rätsel eines anderen Kontos mit Hinweis lösen – kein Eintrag.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M54 – Flow (`flow`)

@@ -2102,6 +2102,26 @@ a.icon-button {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.play-controls.with-hint {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.play-controls.single.with-hint {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* M53: takes room only when it says something. */
+.play-hint-line {
+  margin: var(--kk-space-2) 0 0;
+  color: var(--kk-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.play-hint-line:empty {
+  margin: 0;
+}
+
 .play-control {
   flex-direction: column;
   gap: var(--kk-space-1);

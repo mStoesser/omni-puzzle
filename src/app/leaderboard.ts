@@ -9,7 +9,7 @@ import { api, browserStore, store } from "./context.ts";
 import { setPublished } from "./published.ts";
 import type { AppState } from "./state.ts";
 
-function setLeaderboard(change: Partial<LeaderboardModel>, puzzleId: string) {
+export function setLeaderboard(change: Partial<LeaderboardModel>, puzzleId: string) {
   store.set((state) => {
     const published = state.play?.published;
     if (!state.play || published?.id !== puzzleId || !published.leaderboard) return state;

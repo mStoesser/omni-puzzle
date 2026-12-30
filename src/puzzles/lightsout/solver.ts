@@ -11,12 +11,8 @@ import type { LightsOutData, LightsOutMove, LightsOutState } from "./logic.ts";
 /** A bit set over the active cells, 32 cells per word. */
 type Bits = Uint32Array;
 
-export function solve(data: LightsOutData, limits: SolveLimits): SolveResult<LightsOutMove> {
-  return solveFrom(data, initState(data), limits);
-}
-
-/** Like solve, but from any state (e.g. to give a hint during play). */
-export function solveFrom(data: LightsOutData, state: LightsOutState, limits: SolveLimits): SolveResult<LightsOutMove> {
+export function solve(data: LightsOutData, limits: SolveLimits, from?: LightsOutState): SolveResult<LightsOutMove> {
+  const state = from ?? initState(data);
   const w = width(data);
   const cells: number[] = []; // active cell → cell index
   const column = new Map<number, number>(); // cell index → active cell

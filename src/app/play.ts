@@ -16,7 +16,7 @@ import type { PlayLevel, PlayOrigin, PlayViewModel } from "../ui/views/play.ts";
 import { fail, isCurrent, patch, storage, store } from "./context.ts";
 import { rememberDailyDay } from "./daily.ts";
 import { localImages } from "./images.ts";
-import { submitResult } from "./leaderboard.ts";
+import { setLeaderboard, submitResult } from "./leaderboard.ts";
 import { scheduleRender } from "./render-queue.ts";
 import { afterAttemptChange, continueAttempt } from "./resume.ts";
 import { editorChanged, save } from "./saving.ts";
@@ -131,8 +131,8 @@ export function startPlay(
   return true;
 }
 
-/** `restart`: a new attempt, so the time starts again with the next move. */
-export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, options: { restart?: boolean } = {}) {
+/** `restart`: a new attempt, so the time starts again with the next move. `hinted` (M53): the move is a hint. */
+export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, options: { restart?: boolean; hinted?: boolean } = {}) {
   const state = store.get();
   if (!state.play) return;
   const prev = state.play.session;
@@ -142,7 +142,8 @@ export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, opt
   const justSolved = next.solved && !prev.solved;
   // The dialog appears when the puzzle becomes solved and stays until dismissed or unsolved.
   const showSolved = next.solved && (state.play.showSolved || !prev.solved);
-  const play = { ...state.play, session: next, showSolved, timer: nextTimer(state.play.timer, prev, next, options.restart === true) };
+  const hinted = !options.restart && (options.hinted || state.play.hinted === true);
+  const play = { ...state.play, session: next, showSolved, hinted, hint: null, timer: nextTimer(state.play.timer, prev, next, options.restart === true) };
   ensureTicking(play.timer);
 
   if (justSolved && play.origin === "test" && state.editor) {
@@ -156,7 +157,8 @@ export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, opt
     patch({ play, progress: new Map(state.progress).set(record.key, record) });
     void save(async (s) => s.putProgress(record));
     if (play.daily) rememberDailyDay(play.daily.day);
-    if (play.published?.leaderboard) void submitResult(play.published.id, session.path(next), timeMs, play.daily?.day);
+    if (play.published?.leaderboard && hinted) setLeaderboard({ submit: { status: "hinted" } }, play.published.id);
+    else if (play.published?.leaderboard) void submitResult(play.published.id, session.path(next), timeMs, play.daily?.day);
     afterAttemptChange();
     return;
   }

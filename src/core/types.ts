@@ -105,7 +105,11 @@ export type PuzzleRules<D, S, M> = {
   applyMove(data: D, state: S, move: M): S | null;
   isSolved(data: D, state: S): boolean;
 
-  solve?(data: D, limits: SolveLimits): SolveResult<M>;
+  /**
+   * The shortest solution. `from` (M53): from this state of a running attempt instead of the start, for hints; the
+   * moves then continue that attempt.
+   */
+  solve?(data: D, limits: SolveLimits, from?: S): SolveResult<M>;
   /**
    * Difficulty from the solver's minimal move count: up to `easy` moves is easy, up to `medium` medium,
    * more is hard. Only for types with a solver; others get their difficulty from player ratings.

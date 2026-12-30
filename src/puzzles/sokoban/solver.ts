@@ -8,9 +8,9 @@ import type { SokobanData, SokobanMove, SokobanState } from "./logic.ts";
  * Breadth-first search over (figure, boxes), so the result has the minimal number of steps.
  * Boxes are compared as a set; pushes onto dead squares (from which no goal is reachable) are skipped.
  */
-export function solve(data: SokobanData, limits: SolveLimits): SolveResult<SokobanMove> {
+export function solve(data: SokobanData, limits: SolveLimits, from?: SokobanState): SolveResult<SokobanMove> {
   const board = prepare(data);
-  const start = initState(data);
+  const start = from ?? initState(data);
   if (start.player < 0 || start.boxes.length === 0) return { status: "unsolvable" };
   const live = liveCells(board);
   if (start.boxes.some((b) => !live[b])) return { status: "unsolvable" };

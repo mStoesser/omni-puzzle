@@ -10,6 +10,7 @@ export type SubmitState =
   | { status: "idle" } // not solved yet in this session
   | { status: "sending" }
   | { status: "done"; improved: boolean; daily?: DailyOutcome } // `daily`: played as the puzzle of the day
+  | { status: "hinted" } // solved with a hint (M53): not sent
   | { status: "queued" } // offline: sent later
   | { status: "error"; text: MessageKey };
 
@@ -101,6 +102,8 @@ export function leaderboardOutcome(model: LeaderboardModel, viewer: LeaderboardV
       ? hint(viewer)
       : submit.status === "sending" || (submit.status === "done" && !board && !model.error)
         ? html`<p class="hint">${t("leaderboardSending")}</p>`
+        : submit.status === "hinted"
+          ? html`<p class="hint">${t("hintNotRanked")}</p>`
         : submit.status === "queued"
           ? html`<p class="hint">${t("leaderboardQueued")}</p>`
           : submit.status === "error"

@@ -25,6 +25,7 @@ function resumeEntry(state: AppState): Resume | null {
     title: play.title,
     typeVersion: type.minVersion?.(data) ?? type.version,
     data,
+    ...(play.hinted ? { hinted: true as const } : {}),
     ...(play.theme ? { theme: play.theme } : {}),
   };
 }
@@ -85,5 +86,5 @@ export async function continueAttempt() {
   if (play.session.history.length > 1) return; // the player already started over before the entry was loaded
   const continued = replay(play.session.type, play.session.data, resume.moves);
   if (!continued) return clearResume();
-  patch({ play: { ...play, session: continued, timer: continuedTimer(resume.elapsedMs) } });
+  patch({ play: { ...play, session: continued, timer: continuedTimer(resume.elapsedMs), hinted: resume.hinted === true } });
 }

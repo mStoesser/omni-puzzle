@@ -225,7 +225,8 @@ type PuzzleType<D, S, M> = {
   isSolved(data: D, state: S): boolean;
 
   // --- Solver (optional, rein) ---
-  solve?(data: D, limits: { maxNodes: number }): SolveResult<M>;
+  // `from` (M53): ab diesem Zustand eines laufenden Versuchs statt vom Start, für Hinweise
+  solve?(data: D, limits: { maxNodes: number }, from?: S): SolveResult<M>;
 
   // --- Darstellung ---
   renderPlay(ctx: PlayContext<D, S, M>): TemplateResult;
@@ -650,7 +651,7 @@ Die Datenbank `raetsel` enthält diese Stores:
 - `public/sw.js`: Netzwerk zuerst, Cache als Fallback. Beim Installieren werden App-Shell und die gebauten
   Bundles (aus `index.html` gelesen) gecacht, also funktioniert die App schon nach dem ersten Besuch offline. Seit v2
   folgt er in den Bundles den Verweisen `"./name-hash.js"` und cacht auch die per `import()` geladenen Teile (beide
-  Sprachen, Escape-Raum); ohne die Texte könnte die App nach einem Update offline nicht starten. Doppelte Verweise
+  Sprachen, Escape-Raum, seit v3 auch den Hinweis-Worker); ohne die Texte könnte die App nach einem Update offline nicht starten. Doppelte Verweise
   werden vorher entfernt, sonst scheitert `cache.addAll` und mit ihm die ganze Installation.
   Offline-Navigation (auch geteilte Links) bekommt die App-Shell. Geteilte Rätsel funktionieren offline,
   weil sie komplett im Link stecken. Registriert wird der Service Worker nur im Produktions-Build.
@@ -1089,7 +1090,7 @@ Solver und Daten bleiben unberührt.
 
 - **Zuordnung** (`core/shortcuts.ts`, rein und getestet): `shortcutFor(taste, kontext, mac)` mit den Kontexten Spiel,
   Editor und Probespielen im Editor. Strg bzw. Cmd + Z rückgängig, Strg Y oder Strg Umschalt Z wiederholen (Mac:
-  Cmd Umschalt Z), R Neustart (Spiel), Ziffern 1–9 und 0 Werkzeug (Editor), P Bauen/Probespielen, „?“ Übersicht.
+  Cmd Umschalt Z), R Neustart (Spiel), H Hinweis (Spiel, M53), Ziffern 1–9 und 0 Werkzeug (Editor), P Bauen/Probespielen, „?“ Übersicht.
   Mit Alt nie: AltGr meldet auf vielen Tastaturen Strg + Alt.
 - **Ein Listener** am `document` (`app/keyboard.ts`, `onShortcutKey`), aktiv nur in den Fokus-Ansichten mit Spiel oder Editor.
   Er greift nicht, wenn das Spielfeld die Taste schon verarbeitet hat (`defaultPrevented`: Pfeile, WASD, Enter auf einer
@@ -1577,6 +1578,20 @@ für „Woher kennen Spieler den Code?“ nutzt.
 - `core/solution.ts` (rein): eine Spiel-Session, in der alle Züge schon gemacht sind; „vor“ und „zurück“ laufen durch ihre
   Historie. Sie ist nie der eigene Versuch, zählt also nicht als selbst gelöst. Das Spielfeld ist das `renderPlay` des
   Typs, ohne dass Züge ankommen. Ansicht: `ui/components/solution-dialog.ts`, Aktionen: `app/solution.ts`.
+
+### Hinweis im Spiel (M53)
+
+- **Schnittstelle:** `solve(data, limits, from)` sucht ab einem Zustand. Alle Typen mit Solver können das; ein Test prüft
+  für jedes Beispiel, dass aus der Mitte einer kürzesten Lösung genau der Rest fehlt.
+- **Rechnen** in einem Web Worker (`app/hint-worker.ts`, nur DOM-freie Regeln), höchstens 200 000 Knoten und 10 s; ein Worker
+  je Frage, damit er sich abbrechen lässt. Hat man inzwischen weitergespielt, verfällt die Antwort. Der erste Zug der
+  Antwort wird gemacht. In einer Sackgasse sagt der Hinweis, dass man zurückgehen muss.
+- **Wo:** Knopf und Taste H im normalen Spiel. Nicht beim Probespielen (man soll selbst lösen), im Escape-Modus, in
+  Escape-Räumen und bei Typen ohne Solver (`canHint` in `ui/views/play.ts`).
+- **Rangliste:** `play.hinted` gilt für den ganzen Versuch, auch nach Rückgängig und Weiterspielen (`resume.hinted`). Er wird
+  nicht an `submit-score` geschickt; wer sich eintragen könnte, wird vorher gefragt. „Neustart“ beginnt einen Versuch ohne
+  Hinweis. Fortschritt, Bestwert und Tagesserie zählen wie sonst. Das ist eine Regel der App: Der Server sieht einer
+  Zugfolge nicht an, woher sie kommt, ein fremder Solver bleibt also möglich.
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

@@ -1,7 +1,7 @@
 import { DELTA, DIRS, opposite } from "../../core/grid.ts";
 import type { SolveLimits, SolveResult } from "../../core/types.ts";
 import { BIT, canTurn, height, isFixed, maskAt, rotateMask, width } from "./logic.ts";
-import type { PipesData, PipesMove } from "./logic.ts";
+import type { PipesData, PipesMove, PipesState } from "./logic.ts";
 
 // Backtracking over the orientation of every tile, with constraint propagation and branch & bound.
 //
@@ -36,8 +36,8 @@ type Board = {
   source: number;
 };
 
-export function solve(data: PipesData, limits: SolveLimits): SolveResult<PipesMove> {
-  const board = prepare(data);
+export function solve(data: PipesData, limits: SolveLimits, from?: PipesState): SolveResult<PipesMove> {
+  const board = prepare(data, from);
   const domains = new Uint16Array(board.w * board.h);
   board.cost.forEach((costs, cell) => {
     for (let m = 0; m < 16; m++) if (costs[m]! >= 0) domains[cell]! |= 1 << m;
@@ -96,7 +96,7 @@ export function solve(data: PipesData, limits: SolveLimits): SolveResult<PipesMo
   return { status: "solved", moves };
 }
 
-function prepare(data: PipesData): Board {
+function prepare(data: PipesData, from?: PipesState): Board {
   const w = width(data);
   const h = height(data);
   const cost: Int8Array[] = [];
@@ -104,7 +104,7 @@ function prepare(data: PipesData): Board {
   const hasPipe = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const base = maskAt(data, x, y);
+      const base = rotateMask(maskAt(data, x, y), (from?.turns[y * w + x] ?? 0) % 4);
       const costs = new Int8Array(16).fill(-1);
       const turnable = canTurn(base) && !isFixed(data, x, y);
       for (let k = turnable ? 3 : 0; k >= 0; k--) costs[rotateMask(base, k)] = k; // lowest k wins

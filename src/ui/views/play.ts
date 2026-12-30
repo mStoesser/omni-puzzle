@@ -11,6 +11,7 @@ import type { PuzzleResult } from "../../core/result.ts";
 import { formatDuration } from "../../core/timer.ts";
 import type { Timer } from "../../core/timer.ts";
 import { t, tn } from "../../i18n/t.ts";
+import type { MessageKey } from "../../i18n/t.ts";
 import { leaderboardOutcome, leaderboardSection } from "../components/leaderboard.ts";
 import type { LeaderboardActions, LeaderboardModel, LeaderboardViewer } from "../components/leaderboard.ts";
 import { reportDialog } from "../components/report-dialog.ts";
@@ -21,7 +22,7 @@ import { guarded, markPress } from "../components/press-guard.ts";
 import type { MenuItem } from "../components/ui.ts";
 import { icon } from "../icons.ts";
 import { buttonShortcut } from "../keyboard.ts";
-import { playStage } from "./play-stage.ts";
+import { hintButtonState, playStage } from "./play-stage.ts";
 
 /** Where the puzzle comes from: built-in example, share link, published, own library, or test play from the editor. */
 export type PlayOrigin = "example" | "shared" | "published" | "own" | "test";
@@ -60,6 +61,10 @@ export type PlayViewModel = {
   /** Played as the puzzle of `day` (M26); `streak` (days in a row) is computed when rendering. */
   daily?: { day: string; streak?: number };
   levels?: readonly PlayLevel[]; // all examples of the type, shown beside the board on desktop
+  /** M53: this attempt used a hint, so it does not enter the leaderboard; a restart starts a clean one. */
+  hinted?: boolean;
+  /** M53: the solver is searching, or why there was no hint; cleared by the next move. */
+  hint?: { busy: boolean; message: MessageKey | null } | null;
   timer: Timer; // play time of this attempt
   /** M38: the puzzle can be passed on (not in test play, own puzzles only once the creator solved them). */
   shareable?: boolean;
@@ -93,7 +98,16 @@ export type PublishedInfo = {
   viewer?: LeaderboardViewer;
 };
 
+/**
+ * Whether the hint button shows (M53): types with a solver, but not in test play (the creator proves the puzzle can be
+ * solved; the editor shows the solution) nor in escape mode (made by the creator to be solved without help).
+ */
+export function canHint(model: Pick<PlayViewModel, "session" | "origin" | "presentation">): boolean {
+  return model.session.type.solve !== undefined && model.origin !== "test" && model.presentation !== "escape";
+}
+
 export type PlayViewActions = {
+  hint(): void;
   dispatch(move: unknown): void;
   undo(): void;
   redo(): void;
@@ -192,6 +206,7 @@ function fullBar(model: PlayViewModel, actions: PlayViewActions, leave: boolean)
         ? html`${iconButton({ label: t("undo"), icon: "undo", onClick: actions.undo, disabled: !canUndo(session), shortcut: buttonShortcut("undo") })}
           ${iconButton({ label: t("redo"), icon: "redo", onClick: actions.redo, disabled: !canRedo(session), shortcut: buttonShortcut("redo") })}`
         : nothing}
+      ${canHint(model) && leave ? iconButton({ label: t("hint"), icon: "bulb", onClick: actions.hint, disabled: hintButtonState(model), shortcut: buttonShortcut("hint") }) : nothing}
       ${iconButton({ label: t("restart"), icon: "restart", onClick: actions.restart, disabled: session.history.length === 1, shortcut: buttonShortcut("restart") })}
     </nav>`;
 }
