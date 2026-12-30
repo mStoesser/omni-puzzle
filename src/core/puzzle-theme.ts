@@ -136,6 +136,9 @@ export const CONTRAST_PAIRS: readonly (readonly [ThemeRole, ThemeRole, number])[
 export type FixedColor = { light: string; dark: string };
 export const FIXED_MIN_CONTRAST = 2;
 
+/** M65: what breaks the rules (a digit twice, two tents side by side) stays red in every theme; shapes say it too. */
+export const CONFLICT_COLOR: FixedColor = { light: "#c6262e", dark: "#ff7a70" };
+
 /** What a type's renderer takes from a theme (from its rules, so the server can check it). */
 export type ThemeUse = { roles: readonly ThemeRole[]; fixed?: readonly FixedColor[] };
 

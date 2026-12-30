@@ -31,6 +31,8 @@ export type GridEditorOptions = {
   height: number;
   /** Adds a tappable ring of cells around the board (x/y = -1 and width/height), e.g. for exits. */
   ring: boolean;
+  /** M65: free space around the board in board units, e.g. for numbers at the edge; without a ring only. */
+  margin?: number;
   /** Steppers for width and height; without it, the type offers its own numbers in `settings` or none. */
   size?: { min: number; max: number; onResize(width: number, height: number): void };
   /** Shown after width and height. */
@@ -56,7 +58,7 @@ export type GridEditorOptions = {
  */
 export function gridEditor(options: GridEditorOptions): TemplateResult {
   const { width: w, height: h, ring, size } = options;
-  const margin = ring ? CELL : 0;
+  const margin = ring ? CELL : (options.margin ?? 0);
   const first = ring ? -1 : 0;
   const cells: TemplateResult[] = [];
   for (let y = first; y < h - first; y++) {

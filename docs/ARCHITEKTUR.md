@@ -150,6 +150,7 @@ src/
     sudoku/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     cipher/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     wordsearch/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    tents/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -663,6 +664,28 @@ type WordSearchMove = { from: number; to: number };             // Strich vom er
 - **Stufe** (`measure`): nur rechts und unten leicht, auch schräg mittel, auch rückwärts schwer.
 - **Bedienung:** Ziehen rastet in den acht Richtungen ein (`snap`); oder ersten und letzten Buchstaben antippen.
 - **Theme-Rollen:** `board` Gitter, `figure` Buchstaben, `accent` Markierung.
+
+### Zelte & Bäume (`tents`, seit M65)
+
+```ts
+type TentsData = { rows: string[]; across: number[]; down: number[] }; // "T" = Baum, "." = Wiese; Zelte je Zeile und Spalte
+type TentsState = { cells: string };                                   // dazu "A" = Zelt, "x" = als Wiese markiert
+type TentsMove = { cells: number[]; mark: "." | "A" | "x" };           // ein Strich über mehrere Felder ist ein Zug
+```
+
+- 4–12 Felder je Seite. Neben jeden Baum (nicht schräg) gehört ein eigenes Zelt; Zelte berühren sich auch schräg nicht.
+  `validate` verlangt **genau eine Lösung**. Im Entwurf stehen die Zelte des Autors als `A` in `rows`; `validate` lässt
+  sie weg, ein Remix holt sie sich aus der Lösung zurück (`draftOf`).
+- **Solver** (`analyze`): Er schließt so lange, bis nichts mehr folgt, und rät erst dann beim Baum mit den wenigsten
+  Plätzen. Ob jedes Zelt seinen eigenen Baum hat, prüft am Ende eine Zuordnung (`paired`). Gegen vollständiges
+  Durchprobieren auf 4×4 getestet.
+- **Stufe** (`measure`): leicht = ein Blick auf einen Baum oder eine Reihe reicht; mittel = man muss die Möglichkeiten,
+  eine Reihe zu füllen, vergleichen; schwer = darüber hinaus.
+- **Bedienung:** Tippen wechselt Zelt → Wiese → leer; Ziehen markiert Wiese, langes Drücken oder Rechtsklick auch.
+- **Core:** `ui/components/cell-board.ts` ist seitdem die gemeinsame Tippschicht für Felderbretter (Tippen, Ziehen,
+  langes Drücken, Pfeiltasten); `gridEditor` kann mit `margin` Platz für Zahlen am Rand lassen; `CONFLICT_COLOR` liegt in
+  `core/puzzle-theme.ts`, Zufall mit Startwert in `core/random.ts`.
+- **Theme-Rollen:** `board` Wiese, `line` Linien, `wall` Bäume, `figure` Zahlen, `piece` Zelte, `accent` markierte Wiese.
 
 ### Nonogramm (`nonogram`, seit M22)
 

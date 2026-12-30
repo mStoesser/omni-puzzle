@@ -45,6 +45,9 @@ export const TOOL_ICONS = {
   // Nonogram play tools
   cross: svg`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`,
   zoom: svg`<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/>`,
+  // Tents
+  tree: svg`<path d="M12 22v-6"/><path d="M12 2a5 5 0 0 0-4.6 6.9A4.5 4.5 0 0 0 9 17h6a4.5 4.5 0 0 0 1.6-8.1A5 5 0 0 0 12 2z"/>`,
+  tent: svg`<path d="M12 4 2 20h20z"/><path d="m12 11-5 9"/><path d="m12 11 5 9"/>`,
   // Quiz
   image: svg`<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`,
 } as const;

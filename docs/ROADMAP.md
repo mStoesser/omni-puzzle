@@ -1451,7 +1451,9 @@ Eigene Wörter eingeben, das Gitter entsteht automatisch. Übrige Buchstaben kö
 
 ### M65 – Zelte & Bäume (`tents`)
 Neben jeden Baum ein Zelt, Zelte berühren sich nie, Zahlen am Rand. Genau eine Lösung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (4–12 Felder je Seite. Im Editor setzt man Bäume und Zelte, die Zahlen rechnet die App aus; „Zufälliger Zeltplatz“
+  findet sofort einen mit genau einer Lösung.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M66 – Schiebepuzzle (`sliding`)

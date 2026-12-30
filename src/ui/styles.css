@@ -5390,3 +5390,31 @@ input.mono {
   height: auto;
   justify-self: center;
 }
+
+/* ===== Tap layer of boards made of cells (ui/components/cell-board.ts) ===== */
+.cb-cell {
+  fill: transparent;
+  stroke: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.cell-board.strokes {
+  touch-action: none;
+}
+
+.cb-cell.cb-on {
+  fill: var(--focus);
+  fill-opacity: 0.3;
+}
+
+.cb-cell:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 8;
+}
+
+.board svg:has(.cell-board) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}

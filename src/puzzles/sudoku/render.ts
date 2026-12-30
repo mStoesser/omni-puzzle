@@ -1,7 +1,7 @@
 import { html, svg } from "lit-html";
 import type { SVGTemplateResult } from "lit-html";
 import { live } from "lit-html/directives/live.js";
-import { fixedOn, mix } from "../../core/puzzle-theme.ts";
+import { CONFLICT_COLOR, fixedOn, mix } from "../../core/puzzle-theme.ts";
 import type { PuzzleTheme } from "../../core/puzzle-theme.ts";
 import type { PlayContext } from "../../core/types.ts";
 import { t, tn } from "../../i18n/t.ts";
@@ -12,7 +12,6 @@ import { previewSvg } from "../../ui/preview.ts";
 import { TOOL_ICONS } from "../../ui/tool-icons.ts";
 import { BOXES, conflicts, geometry, isGiven } from "./logic.ts";
 import type { SudokuData, SudokuMove, SudokuState } from "./logic.ts";
-import { CONFLICT_COLOR } from "./rules.ts";
 
 type Ctx = PlayContext<SudokuData, SudokuState, SudokuMove>;
 
