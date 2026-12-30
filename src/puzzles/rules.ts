@@ -6,6 +6,7 @@ import { tentsRules } from "./tents/rules.ts";
 import { slidingRules } from "./sliding/rules.ts";
 import { binairoRules } from "./binairo/rules.ts";
 import { minesRules } from "./mines/rules.ts";
+import { onestrokeRules } from "./onestroke/rules.ts";
 import { flowRules } from "./flow/rules.ts";
 import { iceRules } from "./ice/rules.ts";
 import { klotskiRules } from "./klotski/rules.ts";
@@ -21,4 +22,4 @@ import { watersortRules } from "./watersort/rules.ts";
 
 // The rules of every puzzle type, without UI: used by the publish function on the server.
 // Each type registered in index.ts must be listed here too (checked by rules.test.ts).
-export const rulesRegistry = createRegistry<AnyPuzzleRules>([rushHourRules, laserRules, iceRules, sokobanRules, klotskiRules, lightsOutRules, pipesRules, flowRules, watersortRules, sudokuRules, cipherRules, wordSearchRules, tentsRules, slidingRules, binairoRules, minesRules, nonogramRules, quizRules]);
+export const rulesRegistry = createRegistry<AnyPuzzleRules>([rushHourRules, laserRules, iceRules, sokobanRules, klotskiRules, lightsOutRules, pipesRules, flowRules, watersortRules, sudokuRules, cipherRules, wordSearchRules, tentsRules, slidingRules, binairoRules, minesRules, onestrokeRules, nonogramRules, quizRules]);

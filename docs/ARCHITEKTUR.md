@@ -154,6 +154,7 @@ src/
     sliding/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     binairo/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     mines/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    onestroke/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -749,6 +750,24 @@ type MinesMove = { cell: number; act: "open" | "flag" };     // open auf einer o
 - Eine getroffene Mine beendet den Versuch (`x`); weiter geht es mit Rückgängig oder Neustart, Hinweise gibt es dann nicht.
 - **Bedienung:** Umschalter „Aufdecken/Flagge“, dazu langes Drücken und Rechtsklick für Flaggen.
 - **Theme-Rollen:** `board` offene Felder, `line` Linien, `wall` Minen, `figure` Zahlen, `piece` verdeckte Felder.
+
+### Ein Strich (`onestroke`, seit M69)
+
+```ts
+type Line = [from: number, to: number, oneWay?: 1];          // Punkte: y * width + x
+type OneStrokeData = { width: number; height: number; lines: Line[] };
+type OneStrokeState = { path: number[] };                    // besuchte Punkte
+type OneStrokeMove = { to: number };                         // der vorletzte Punkt nimmt die letzte Linie zurück
+```
+
+- Raster 2–7 Punkte je Seite, 3–48 Linien. Eine Linie hält an jedem Rasterpunkt, über den sie geht (`pointsBetween`);
+  deshalb können sich zwei Linien nie überdecken. Kreuzungen ohne Punkt sind erlaubt.
+- **Solver:** Ohne Einbahnstraßen entscheidet die Regel von Euler (zusammenhängend, höchstens zwei Punkte mit ungerade
+  vielen Linien) in jedem Schritt sofort; mit ihnen ist sie nur notwendig, dann wird mit Merken von Sackgassen gesucht
+  (höchstens 20 000 Schritte). Hinweise nehmen so wenige Linien wie möglich zurück.
+- **Stufe** nach der Zahl der Linien, Einbahnstraßen zählen dreifach. Bestenliste nach Zeit, weil jede Lösung gleich
+  viele Züge hat.
+- **Theme-Rollen:** `board` Hintergrund, `line` Linien, `figure` Punkte, `piece` Stift.
 
 ### Nonogramm (`nonogram`, seit M22)
 

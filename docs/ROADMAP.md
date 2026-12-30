@@ -1478,7 +1478,9 @@ Minen allein durch Logik finden; jedes Feld lässt sich erschließen.
 
 ### M69 – Ein-Strich-Rätsel (`onestroke`)
 Eine Figur nachzeichnen, ohne abzusetzen.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Punkte auf einem Raster bis 7×7, bis zu 48 Linien, dazu Einbahnstraßen. Der Editor kreist die Punkte ein, an denen
+  es scheitert, und zeichnet auf Wunsch eine zufällige Figur.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M70 – Türme von Hanoi (`hanoi`)
