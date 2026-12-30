@@ -146,6 +146,7 @@ src/
     lightsout/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     pipes/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     flow/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    watersort/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -563,6 +564,28 @@ type FlowMove = { color: string; path: number[] };     // der ganze neue Weg ein
 - **Editor:** „Punkt“ setzt den fehlenden zweiten Punkt oder beginnt die nächste freie Farbe. „Zufälliges Brett“
   verändert einen Weg durch alle Felder zufällig (Backbite) und schneidet ihn in Stücke; es ist also immer lösbar. Bis
   7×7 wird bis zu 40-mal nach einem Brett mit nur einer Lösung gesucht.
+
+### Farbgläser (`watersort`, seit M61)
+
+```ts
+type WaterData = { size: number; glasses: string[] };  // Portionen je Glas; je Glas von unten nach oben ein Buchstabe "a"–"j"
+type WaterState = { glasses: string[] };
+type WaterMove = { from: number; to: number };          // umgießen
+```
+
+- 3–12 Gläser mit 2–6 Portionen, höchstens 10 Farben. Eine Farbe darf auch mehrere Gläser füllen; ihre Portionen müssen
+  aber ganze Gläser ergeben. Gegossen wird in ein leeres Glas oder auf dieselbe Farbe, immer so viel, wie passt. Ein
+  fertiges Glas ist verkorkt: Aus ihm wird nicht mehr gegossen.
+- **Gelöst**, wenn jedes Glas leer oder voll mit einer Farbe ist. Geht kein Zug mehr, sagt es die Zeile unter dem Brett.
+- **Solver:** A* mit der kleinsten Zahl an Zügen. Untere Schranke: Ein Zug verbindet höchstens zwei Farbstücke, dazu
+  kommt ein Zug für jede Farbe, die noch in keinem Glas ganz unten liegt, aber eins braucht. Die Reihenfolge der Gläser
+  zählt nicht (sortierter Schlüssel). Zehn Farben zu je sechs Portionen brauchten gemessen höchstens 0,1 s. Gegen
+  Breitensuche auf kleinen Rätseln getestet, auch mitten im Spiel.
+- **Bedienung:** erstes Tippen hebt ein Glas an, zweites gießt; Ziehen von Glas zu Glas geht auch. Welches Glas angehoben
+  ist, steht nicht im Zustand, sondern im Renderer und gilt nur für genau diesen Zustand.
+- **Farben** gehören zu den Regeln (`WATER_COLORS`), jede Portion trägt einen Buchstaben.
+- **Core:** `gridEditor` kann seitdem ohne Breite/Höhe auskommen (`size` ist optional, eigene Zahlen über `settings`) und
+  Werkzeuge mit Farbpunkt statt Symbol zeigen (`swatch`).
 
 ### Nonogramm (`nonogram`, seit M22)
 
@@ -1010,16 +1033,16 @@ Solver und Daten bleiben unberührt.
 - **Rollen** (`core/puzzle-theme.ts`): Jeder Typ ordnet seine Teile gemeinsamen Rollen zu und nutzt nur die, die er
   hat. So passt jedes Theme auf jeden Typ.
 
-  | Rolle | Bedeutung | Ausparken | Klotski | Sokoban | Eis | Laser | Lights Out | Rohre | Nonogramm | Farbwege |
-  |---|---|---|---|---|---|---|---|---|---|---|
-  | `board` | Brett, Untergrund | Brett | Brett | Boden | Eis | Brett | Brett (neu) | Kachel | Papier | Brett |
-  | `line` | Raster, dezente Linien | Linien | Linien | Fugen | Linien | Linien | Loch-Umriss | Spalt | Linien | Linien |
-  | `wall` | Hindernis | – | – | Wand | Fels | Wand, fester Spiegel | – | feste Kachel, Nieten | – | Wand |
-  | `figure` | Spielfigur | – | – | Figur | Figur | Laser | – | Quelle | – | – |
-  | `piece` | bewegliches Teil | Autos waagrecht | 1×1 (2×1 gemischt) | Kiste | – | Spiegel | Licht aus | Rohr | Füllung, Zahlen | – |
-  | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – | – |
-  | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – | – |
-  | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild | – |
+  | Rolle | Bedeutung | Ausparken | Klotski | Sokoban | Eis | Laser | Lights Out | Rohre | Nonogramm | Farbwege | Farbgläser |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | `board` | Brett, Untergrund | Brett | Brett | Boden | Eis | Brett | Brett (neu) | Kachel | Papier | Brett | Hintergrund |
+  | `line` | Raster, dezente Linien | Linien | Linien | Fugen | Linien | Linien | Loch-Umriss | Spalt | Linien | Linien | – |
+  | `wall` | Hindernis | – | – | Wand | Fels | Wand, fester Spiegel | – | feste Kachel, Nieten | – | Wand | Gläser |
+  | `figure` | Spielfigur | – | – | Figur | Figur | Laser | – | Quelle | – | – | – |
+  | `piece` | bewegliches Teil | Autos waagrecht | 1×1 (2×1 gemischt) | Kiste | – | Spiegel | Licht aus | Rohr | Füllung, Zahlen | – | – |
+  | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – | – | – |
+  | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – | – | – |
+  | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild | – | – |
 
   Abgeleitete Farben (Kanten, Glanzlichter, Gesicht der Figur, Mittellinien) rechnet die Palette aus den Rollen
   (`mix`, `detailOn`). Das **Quiz** hat kein Spielfeld und ist nicht themebar; `loadDocument` verwirft dort `meta.theme`.
@@ -1037,8 +1060,8 @@ Solver und Daten bleiben unberührt.
   Duplikat, der Fortschritt bleibt. Ein Remix behält das Theme.
 - **Kontrast** (`contrastProblems`): Nur Paare von Rollen, die der Typ hat. Teile auf dem Brett (`piece`, `wall`,
   `figure`, `target`, `done`, `accent` gegen `board`) brauchen 3:1, `figure` auf `accent` (Figur auf Sand) 2:1,
-  `done` neben `piece` 1,5:1, Linien 1,2:1. Laser- und Wegfarben gehören zu den Regeln (`LASER_COLORS`,
-  `FLOW_COLORS`, `themeFixed`): Ein Theme wählt nur über die Helligkeit des Bretts die helle oder dunkle Variante, die mindestens 2:1
+  `done` neben `piece` 1,5:1, Linien 1,2:1. Laser-, Weg- und Wasserfarben gehören zu den Regeln
+  (`LASER_COLORS`, `FLOW_COLORS`, `WATER_COLORS`, `themeFixed`): Ein Theme wählt nur über die Helligkeit des Bretts die helle oder dunkle Variante, die mindestens 2:1
   zum Brett haben muss. `preparePublication` lehnt zu wenig Kontrast mit `theme-contrast` ab; ein Test prüft alle
   vorgefertigten Themes auf allen Typen.
 - **Farbe ist nie der einzige Unterschied:** Dafür kamen Formmerkmale dazu: ein Pfeil zum Ausgang auf dem Zielblock

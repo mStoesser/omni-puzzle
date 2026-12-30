@@ -377,6 +377,12 @@ input[type="password"]:focus-visible,
   pointer-events: none;
 }
 
+.tool-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
 /* Tools: tiles in a 5-column grid; the selected one gets a 2 px brand frame. */
 .tool > span {
   display: grid;
@@ -485,7 +491,8 @@ input[type="password"]:focus-visible,
 }
 
 /* Color paths (M54): all connected, but cells are empty */
-.fl-notice {
+.fl-notice,
+.ws-notice {
   margin-top: var(--space-3);
 }
 

@@ -15,6 +15,7 @@ import { EDIT_PALETTE as nonogramEdit, PALETTE as nonogram } from "./nonogram/re
 import { PALETTE as pipes } from "./pipes/render.ts";
 import { PALETTE as rushhour } from "./rushhour/render.ts";
 import { PALETTE as sokoban } from "./sokoban/render.ts";
+import { PALETTE as watersort } from "./watersort/render.ts";
 
 test("every puzzle type has its rules registered for the server", () => {
   const ids = (list: readonly { id: string; version: number }[]) => list.map((t) => `${t.id}@${t.version}`).sort();
@@ -36,7 +37,7 @@ test("each renderer's palette takes exactly the theme roles its rules report", (
   // The contrast check (also on the server) only tests pairs of these roles.
   const palettes: Record<string, Palette[]> = {
     flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
-    pipes: [pipes], rushhour: [rushhour], sokoban: [sokoban],
+    pipes: [pipes], rushhour: [rushhour], sokoban: [sokoban], watersort: [watersort],
   };
   for (const type of rulesRegistry.all()) {
     const list = palettes[type.id];

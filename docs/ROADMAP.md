@@ -1419,7 +1419,9 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: einmal durchspielen.
 
 ### M61 – Water-Sort
-- [ ] Farben in Gläsern sortieren: Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+- [x] Farben in Gläsern sortieren: Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+  (Name in der App: „Farbgläser“ / „Color Glasses“. Der Solver findet die kleinste Zugzahl auch bei zehn Farben. Keine
+  Migration nötig. Im Headless Chrome mit Tippen, Ziehen, Tastatur und Hinweis geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M62 – Sudoku
@@ -1429,17 +1431,17 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 ## Irgendwann
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln
   für nutzergenerierte Inhalte.
-- [ ] Escape-Raum, Ideen für nach Phase 6: Aktionen lösen Animationen aus, Audio- und Videonachrichten, Intro-Video,
-  Ketten im Escape-Modus, weitere Schlösser (Richtungen, Farben), Verlassen auf einem Kiosk-Tablet erschweren (z. B. lange
+- [ ] Escape-Raum, Ideen für nach Phase 6: Audio- und Videonachrichten, Intro-Video,
+  Ketten im Escape-Modus, Verlassen auf einem Kiosk-Tablet erschweren (z. B. lange
   drücken; ganz verhindern kann ein Browser es nicht).
-- [ ] Raumbaukasten, nach M49: Vorlagen zum Start (die Standardbilder aus Teilen nachgebaut); Gegenstände frei in die Tiefe stellen
+- [ ] Raumbaukasten, nach M49: Gegenstände frei in die Tiefe stellen
   (größer/kleiner); bessere Zeichnungen der Teile.
 - [ ] Geheime Codes und Ergebnisse (Weg 1): Sie liegen in einer Tabelle ohne Leserecht, nicht im Dokument. Nach dem
   Lösen schickt die App die Zugfolge an eine Edge Function, die sie mit `rules.ts` nachspielt wie `submit-score`, und
   gibt das Ergebnis nur bei „gelöst“ heraus (mit Limit gegen Durchprobieren). Preis: nur veröffentlicht und online.
   Grenze: Wer die Daten hat, kann einen Solver lösen lassen; geheim heißt „nur durch Lösen“. Verworfen: das Ergebnis
   mit einem Schlüssel aus der Lösung verschlüsseln, weil das nur bei Typen mit genau einer Lösung geht.
-- [ ] Weitere Typen aus dem Katalog (Logikgatter, Sudoku, Schiebepuzzle, Water-Sort …).
+- [ ] Weitere Typen aus dem Katalog (Logikgatter, Schiebepuzzle …).
 
 ---
 

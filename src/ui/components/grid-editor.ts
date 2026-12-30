@@ -17,7 +17,8 @@ export const CELL = 100;
  * `group`: a heading shown before the first tool of each group, so long palettes stay clear (e.g. laser).
  */
 /** `icon` (M39): a line icon of the shared tool catalog; decorative, the label names the tool. */
-export type PaletteItem = { id: string; label: string; icon: ToolIconName; paint?: boolean; group?: string };
+/** `swatch` (M61): a CSS color shown as a filled circle instead of the icon, e.g. for the colors of water sort. */
+export type PaletteItem = { id: string; label: string; icon?: ToolIconName; swatch?: string; paint?: boolean; group?: string };
 
 /** A further number in the settings next to width and height (e.g. the laser's inventory). */
 export type SettingStepper = { label: string; value: number; min: number; max: number; set(value: number): void };
@@ -27,7 +28,8 @@ export type GridEditorOptions = {
   height: number;
   /** Adds a tappable ring of cells around the board (x/y = -1 and width/height), e.g. for exits. */
   ring: boolean;
-  size: { min: number; max: number; onResize(width: number, height: number): void };
+  /** Steppers for width and height; without it, the type offers its own numbers in `settings` or none. */
+  size?: { min: number; max: number; onResize(width: number, height: number): void };
   /** Shown after width and height. */
   settings?: readonly SettingStepper[];
   palette: readonly PaletteItem[];
@@ -50,7 +52,7 @@ export type GridEditorOptions = {
  * The selected tool lives in native radio buttons, so it needs no app state.
  */
 export function gridEditor(options: GridEditorOptions): TemplateResult {
-  const { width: w, height: h, ring } = options;
+  const { width: w, height: h, ring, size } = options;
   const margin = ring ? CELL : 0;
   const first = ring ? -1 : 0;
   const cells: TemplateResult[] = [];
@@ -93,7 +95,7 @@ export function gridEditor(options: GridEditorOptions): TemplateResult {
             <label class="tool">
               <input type="radio" name="tool" value=${item.id} ?checked=${i === 0} aria-keyshortcuts=${toolKey(i) ?? nothing} />
               <span
-                >${iconSvg(TOOL_ICONS[item.icon], 22)} ${item.label}${toolKey(i) === null
+                >${item.icon ? iconSvg(TOOL_ICONS[item.icon], 22) : html`<i class="tool-swatch" style="background:${item.swatch}" aria-hidden="true"></i>`} ${item.label}${toolKey(i) === null
                   ? nothing
                   : html`<kbd class="kbd-only tool-key" aria-hidden="true">${toolKey(i)}</kbd>`}</span
               >
@@ -114,11 +116,14 @@ export function gridEditor(options: GridEditorOptions): TemplateResult {
       >
         ${options.board} ${cells}
       </svg>
-      <div class="size-controls">
-        ${stepper(t("width"), w, options.size, (v) => options.size.onResize(v, h))}
-        ${stepper(t("height"), h, options.size, (v) => options.size.onResize(w, v))}
-        ${options.settings?.map((s) => stepper(s.label, s.value, s, (v) => s.set(v)))}
-      </div>
+      ${size || options.settings
+        ? html`<div class="size-controls">
+            ${size
+              ? html`${stepper(t("width"), w, size, (v) => size.onResize(v, h))} ${stepper(t("height"), h, size, (v) => size.onResize(w, v))}`
+              : nothing}
+            ${options.settings?.map((s) => stepper(s.label, s.value, s, (v) => s.set(v)))}
+          </div>`
+        : nothing}
     </form>
   `;
 }

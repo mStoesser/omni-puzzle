@@ -37,7 +37,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Sokoban | Kisten auf Zielfelder schieben | **umgesetzt** (M18) |
 | Eis-Rutschen | Spielfigur rutscht, bis sie anstößt | **umgesetzt** (M17) |
 | Schiebepuzzle (15er) | Kacheln in die richtige Reihenfolge bringen | später |
-| Water-Sort | Farben in Gläsern sortieren | später |
+| Farbgläser (Water-Sort) | Farben in Gläsern sortieren | **umgesetzt** (M61) |
 | Türme von Hanoi | Scheiben umstapeln | später |
 
 ### Licht / Strahlen
