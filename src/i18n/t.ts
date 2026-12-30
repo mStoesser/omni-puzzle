@@ -68,7 +68,7 @@ export function primaryLanguage(tag: string): string {
 
 /** Looks up a UI text and replaces `{name}` placeholders with the given params. */
 export function t(key: MessageKey, params?: Readonly<Record<string, string | number>>): string {
-  const template: string = MESSAGES[active]?.[key] ?? key; // only before the start, see main.ts
+  const template: string = MESSAGES[active]?.[key] ?? key; // only before the start, see app/context.ts
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.hasOwn(params, name) ? String(params[name]) : match,

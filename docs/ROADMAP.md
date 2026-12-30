@@ -1334,28 +1334,66 @@ Spielstand- noch Inhaltsschlüssel, weil die nur aus Version und Daten entstehen
 - [x] Breite Bildschirme: Der ganze Editor (mit Kopfzeile) wird höchstens 1800 px breit und steht mittig; die
   Bühne wächst darüber nicht weiter.
 
+## Phase 7: Aufräumen und Ausbau
+
+### M51 – `main.ts` aufteilen
+`src/main.ts` ist auf über 4300 Zeilen gewachsen und enthält Zustand, Laden, Aktionen und Ansichten aller Bereiche.
+Reiner Umbau ohne Änderung am Verhalten: ein Modul je Bereich unter `src/app/`, `main.ts` nur noch für den Start.
+- [x] Zustandstypen (`app/state.ts`), gemeinsame Grundlage ohne Zyklen (`app/context.ts`: Store, Speicher, API) und
+  Render-Auslöser (`app/render-queue.ts`).
+- [x] Ein Modul je Bereich (Spielen, Weiterspielen, Ranglisten, Galerie, Ketten, Editor, Teilen, Veröffentlichen,
+  Bilder, Sync, Bibliothek, Konto, Escape-Raum, Runde, Raum-Editor, Moderation, Ansichten, Tastenkürzel).
+- [x] Keine zwischen Modulen beschriebenen globalen Variablen.
+- [x] `ARCHITEKTUR.md`; Tests, Typecheck, Build; im Browser geprüft.
+  (33 Module, das größte hat rund 450 Zeilen. Alter und neuer Build im Headless Chrome verglichen: gleiche Seiten;
+  Züge, Rückgängig, Vollbild, Weiterspielen, alle Editoren, Escape-Raum und Raum-Editor ohne Fehler.)
+- [ ] Dein Test: App einmal durchklicken (Desktop und Handy).
+
+### M52 – Solver im Editor zeigen: Schwierigkeit und Lösung
+- [ ] Schwierigkeitsstufe im Prüf-Panel (aus der minimalen Zugzahl, wie auf den Karten), auch in der Live-Prüfung.
+- [ ] „Lösung ansehen“ im Prüf-Panel: das Spielfeld spielt die Zugfolge des Solvers ab (Abspielen/Pause, einzelne
+  Schritte vor und zurück, von vorn). Zählt nicht als selbst gelöst.
+- [ ] Logik rein und getestet; Texte in `de.ts` und `en.ts`; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M53 – Hinweis im Spiel
+Der Solver rechnet ab der aktuellen Stellung und macht den nächsten Zug vor.
+- [ ] Plugin-Schnittstelle: Solver ab einem Zustand (bewusste Core-Erweiterung), für alle Typen mit Solver.
+- [ ] Rechnen in einem Web Worker, damit das Handy nicht stockt; Abbruch mit Meldung, wenn es zu lange dauert.
+- [ ] Hinweis-Knopf im Spiel. Typen ohne Solver haben keinen.
+- [ ] Rangliste und Tagesrätsel: Ein Versuch mit Hinweis kommt nicht in die Rangliste.
+- [ ] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M54 – Flow (`flow`)
+Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen siehe Phase 3.
+- [ ] Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+- [ ] Dein Test: Desktop und Handy.
+
+### M55 – Escape-Raum: Gegenstände mit Zuständen und Licht
+- [ ] Gegenstände des Raumbaukastens mit Zuständen (Tresor offen/zu, Tür auf, Vitrine leer), die an einem Schalter
+  hängen.
+- [ ] Lichtstimmung als Überlagerung (dunkel, Kerzenschein, Notlicht).
+- [ ] Datenformat mit neuer Version; alte Räume laden weiter; Texte, Tests, Doku; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M56 – Escape-Raum: Inventar
+- [ ] Gegenstände einsammeln und auf Flächen benutzen. Format und Bedienung vor der Umsetzung festlegen.
+
 ## Irgendwann
-- [ ] Hinweis-Knopf in der Steuerleiste des Spiels (vierte Schaltfläche). Offene Fragen: Hinweis ab der aktuellen
-  Stellung (Solver von einem Zustand aus, Core-Erweiterung), Typen ohne Solver (Nonogramm, Quiz), zählt eine Lösung
-  mit Hinweis für Ranglisten und Tagesrätsel, Solver-Laufzeit auf dem Handy (ggf. Web Worker).
-- [ ] Schwierigkeitsstufe im Editor anzeigen (Live-Prüfung und Prüf-Panel).
-- [ ] „Lösung abspielen“ im Prüf-Panel des Editors.
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln
   für nutzergenerierte Inhalte.
 - [ ] Escape-Raum, Ideen für nach Phase 6: Aktionen lösen Animationen aus, Audio- und Videonachrichten, Intro-Video,
-  Inventar (Gegenstände sammeln und benutzen; Schalter wie „Schlüssel gefunden“ ersetzen es vorerst), Ketten im
-  Escape-Modus, weitere Schlösser (Richtungen, Farben), Verlassen auf einem Kiosk-Tablet erschweren (z. B. lange
+  Ketten im Escape-Modus, weitere Schlösser (Richtungen, Farben), Verlassen auf einem Kiosk-Tablet erschweren (z. B. lange
   drücken; ganz verhindern kann ein Browser es nicht).
-- [ ] Raumbaukasten, nach M49: Gegenstände mit Zuständen (Tresor offen/zu, Tür auf, Vitrine leer), die an einem
-  Schalter hängen; „Tippfläche auf Gegenstand legen“; Lichtstimmung als Überlagerung (dunkel, Kerzenschein,
-  Notlicht); Vorlagen zum Start (die Standardbilder aus Teilen nachgebaut); Gegenstände frei in die Tiefe stellen
+- [ ] Raumbaukasten, nach M49: Vorlagen zum Start (die Standardbilder aus Teilen nachgebaut); Gegenstände frei in die Tiefe stellen
   (größer/kleiner); bessere Zeichnungen der Teile.
 - [ ] Geheime Codes und Ergebnisse (Weg 1): Sie liegen in einer Tabelle ohne Leserecht, nicht im Dokument. Nach dem
   Lösen schickt die App die Zugfolge an eine Edge Function, die sie mit `rules.ts` nachspielt wie `submit-score`, und
   gibt das Ergebnis nur bei „gelöst“ heraus (mit Limit gegen Durchprobieren). Preis: nur veröffentlicht und online.
   Grenze: Wer die Daten hat, kann einen Solver lösen lassen; geheim heißt „nur durch Lösen“. Verworfen: das Ergebnis
   mit einem Schlüssel aus der Lösung verschlüsseln, weil das nur bei Typen mit genau einer Lösung geht.
-- [ ] Weitere Typen aus dem Katalog (Flow, Logikgatter, Sudoku, Schiebepuzzle, Water-Sort …).
+- [ ] Weitere Typen aus dem Katalog (Logikgatter, Sudoku, Schiebepuzzle, Water-Sort …).
 
 ---
 

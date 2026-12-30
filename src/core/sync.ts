@@ -185,7 +185,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Checks one row of sync_pull(). Documents must pass `accept` (loadDocument as a draft, in main.ts); rooms only need
+ * Checks one row of sync_pull(). Documents must pass `accept` (loadDocument as a draft, in app/sync.ts); rooms only need
  * to be one (they are checked when opened). Rejected or malformed rows are skipped, their change number still moves
  * the cursor.
  */

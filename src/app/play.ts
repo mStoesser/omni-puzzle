@@ -1,0 +1,210 @@
+// Playing a puzzle: opening it, moves, play time (M25).
+
+import { loadDocument } from "../core/document.ts";
+import { formatRoute } from "../core/router.ts";
+import type { Route } from "../core/router.ts";
+import * as session from "../core/session.ts";
+import type { AnyPlaySession } from "../core/session.ts";
+import { decodeDocument } from "../core/share.ts";
+import { progressKey, recordSolve } from "../core/storage.ts";
+import { IDLE_TIMER, elapsedMs, isRunning, pauseTimer, resumeTimer, startTimer } from "../core/timer.ts";
+import type { AnyPuzzleType, ImageSource, PuzzleDocument } from "../core/types.ts";
+import { language } from "../i18n/t.ts";
+import { examplesIn, registry } from "../puzzles/index.ts";
+import type { Example } from "../puzzles/index.ts";
+import type { PlayLevel, PlayOrigin, PlayViewModel } from "../ui/views/play.ts";
+import { fail, isCurrent, patch, storage, store } from "./context.ts";
+import { rememberDailyDay } from "./daily.ts";
+import { localImages } from "./images.ts";
+import { submitResult } from "./leaderboard.ts";
+import { scheduleRender } from "./render-queue.ts";
+import { afterAttemptChange, continueAttempt } from "./resume.ts";
+import { editorChanged, save } from "./saving.ts";
+import { linkError } from "./share.ts";
+import type { AppState } from "./state.ts";
+
+export async function openPlay(route: Route & { name: "play" }) {
+  const example = exampleById(route.id);
+  if (example) return startPlay(route, example.doc, "example");
+
+  patch({ pending: true });
+  const record = await (await storage).getPuzzle(route.id);
+  if (!isCurrent(route)) return;
+  if (!record) return fail(route, { text: "puzzleNotFound" });
+  startPlay(route, record.doc, "own", { localId: record.id });
+}
+
+export async function openShared(route: Route & { name: "shared" }) {
+  patch({ pending: true });
+  try {
+    const doc = await decodeDocument(route.code);
+    if (isCurrent(route)) startPlay(route, doc, "shared");
+  } catch (error) {
+    console.warn(error);
+    fail(route, linkError(error));
+  }
+}
+
+/** An example by id, with its title in the app's language; also one written in another language. */
+export function exampleById(id: string): Example | undefined {
+  return examplesIn(language(), "all").find((e) => e.id === id);
+}
+
+/** The examples of the same type and in the same language as `current`, in their order. */
+function sameKindExamples(current: Example): Example[] {
+  const lang = current.lang ?? language();
+  return examplesIn(language(), "all").filter((e) => e.doc.type === current.doc.type && (!e.lang || e.lang === lang));
+}
+
+/** All examples of the same type with their progress, for the level list beside the board. */
+export function exampleLevels(state: AppState, id: string): PlayLevel[] {
+  const current = exampleById(id);
+  if (!current) return [];
+  return sameKindExamples(current)
+    .map((e) => ({
+      href: formatRoute({ name: "play", id: e.id }),
+      title: e.doc.meta.title,
+      current: e.id === id,
+      solved: state.progress.get(state.exampleKeys.get(e.id) ?? "")?.solved === true,
+      minMoves: e.doc.meta.minMoves ?? null,
+    }));
+}
+
+/** Level position and the following example of the same type. */
+function exampleNeighbours(route: Route): Pick<PlayViewModel, "level" | "next"> {
+  if (route.name !== "play") return {};
+  const current = exampleById(route.id);
+  if (!current) return {};
+  const own = sameKindExamples(current);
+  const index = own.indexOf(current);
+  const next = own[index + 1];
+  return {
+    level: { index: index + 1, total: own.length },
+    ...(next ? { next: { href: formatRoute({ name: "play", id: next.id }), title: next.doc.meta.title } } : {}),
+  };
+}
+
+export function startPlay(
+  route: Route,
+  raw: unknown,
+  origin: PlayOrigin,
+  extra: Pick<PlayViewModel, "localId" | "published" | "backHref" | "daily"> & { title?: string; images?: ImageSource } = {},
+): boolean {
+  let loaded: { type: AnyPuzzleType; doc: PuzzleDocument };
+  try {
+    loaded = loadDocument(raw, registry);
+  } catch (error) {
+    console.warn(error);
+    const info = linkError(error);
+    if (origin === "own" && !info.reload) {
+      fail(route, { text: "notPlayable", action: { href: `#/edit/${extra.localId}`, label: "edit" } });
+    } else {
+      fail(route, info);
+    }
+    return false;
+  }
+  const { type, doc } = loaded;
+  const play: PlayViewModel = {
+    title: extra.title ?? doc.meta.title,
+    session: session.createSession(type, doc.data),
+    showSolved: false,
+    presentation: "standard",
+    origin,
+    progressKey: progressKey(doc),
+    ...(doc.meta.lang ? { lang: doc.meta.lang } : {}),
+    ...(doc.meta.theme ? { theme: doc.meta.theme } : {}),
+    ...(doc.meta.description ? { description: doc.meta.description } : {}),
+    ...(doc.meta.result ? { result: doc.meta.result } : {}),
+    images: extra.images ?? localImages,
+    minMoves: doc.meta.minMoves ?? null,
+    timer: IDLE_TIMER,
+    // Own puzzles like in the editor: only once the creator solved them. Hidden ones are not in the gallery.
+    shareable: origin === "own" ? doc.meta.verified === true : extra.published?.hidden !== true,
+  };
+  if (origin === "example") Object.assign(play, exampleNeighbours(route));
+  if (extra.localId !== undefined) play.localId = extra.localId;
+  if (extra.published !== undefined) play.published = extra.published;
+  if (extra.backHref !== undefined) play.backHref = extra.backHref;
+  if (extra.daily !== undefined) play.daily = extra.daily;
+  patch({ pending: false, play });
+  void continueAttempt();
+  return true;
+}
+
+/** `restart`: a new attempt, so the time starts again with the next move. */
+export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, options: { restart?: boolean } = {}) {
+  const state = store.get();
+  if (!state.play) return;
+  const prev = state.play.session;
+  const next = change(prev);
+  if (next === prev) return;
+
+  const justSolved = next.solved && !prev.solved;
+  // The dialog appears when the puzzle becomes solved and stays until dismissed or unsolved.
+  const showSolved = next.solved && (state.play.showSolved || !prev.solved);
+  const play = { ...state.play, session: next, showSolved, timer: nextTimer(state.play.timer, prev, next, options.restart === true) };
+  ensureTicking(play.timer);
+
+  if (justSolved && play.origin === "test" && state.editor) {
+    patch({ play, editor: { ...state.editor, verifiedData: next.data } });
+    editorChanged();
+    return;
+  }
+  if (justSolved && play.progressKey !== null) {
+    const timeMs = solveTime(play.timer);
+    const record = recordSolve(state.progress.get(play.progressKey), play.progressKey, session.moveCount(next), timeMs);
+    patch({ play, progress: new Map(state.progress).set(record.key, record) });
+    void save(async (s) => s.putProgress(record));
+    if (play.daily) rememberDailyDay(play.daily.day);
+    if (play.published?.leaderboard) void submitResult(play.published.id, session.path(next), timeMs, play.daily?.day);
+    afterAttemptChange();
+    return;
+  }
+  patch({ play });
+  afterAttemptChange();
+}
+
+/** Runs from the first move until solved; restarting starts a new attempt, undoing a solution continues it. */
+function nextTimer(timer: PlayViewModel["timer"], prev: AnyPlaySession, next: AnyPlaySession, restart: boolean) {
+  const at = performance.now();
+  if (restart) return IDLE_TIMER;
+  if (next.solved) return pauseTimer(startTimer(timer, at), at);
+  if (prev.solved) return resumeTimer(timer, at);
+  // A continued attempt (M36) is started but paused until its next move.
+  return document.visibilityState === "hidden" ? timer : resumeTimer(startTimer(timer, at), at);
+}
+
+/** Whole milliseconds, at least 1 (a one-move puzzle can be solved within the same millisecond). */
+function solveTime(timer: PlayViewModel["timer"]) {
+  return Math.max(1, Math.round(elapsedMs(timer, performance.now())));
+}
+
+// While the time runs, the page renders once a second, so the "time" tile counts up (not when it is hidden, M34).
+let tick: ReturnType<typeof setInterval> | undefined;
+
+function ensureTicking(timer: PlayViewModel["timer"]) {
+  if (isRunning(timer) && tick === undefined) {
+    tick = setInterval(() => {
+      const play = store.get().play;
+      if (!play || !isRunning(play.timer)) {
+        clearInterval(tick);
+        tick = undefined;
+        return;
+      }
+      if (store.get().showTimer) scheduleRender();
+    }, 1000);
+  }
+}
+
+/** The time pauses while the page is hidden (other tab, app in the background, screen off). */
+export function onVisibility() {
+  store.set((state) => {
+    if (!state.play) return state;
+    const at = performance.now();
+    const timer =
+      document.visibilityState === "hidden" ? pauseTimer(state.play.timer, at) : state.play.session.solved ? state.play.timer : resumeTimer(state.play.timer, at);
+    return timer === state.play.timer ? state : { ...state, play: { ...state.play, timer } };
+  });
+  const play = store.get().play;
+  if (play) ensureTicking(play.timer);
+}

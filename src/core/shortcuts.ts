@@ -1,5 +1,5 @@
 // Keyboard shortcuts in play and editor (M33). Pure: maps a key press to an action and describes the shortcuts for the
-// overview; main.ts listens on the document and carries the actions out. Puzzles handle their own keys first (arrow keys,
+// overview; app/keyboard.ts listens on the document and carries the actions out. Puzzles handle their own keys first (arrow keys,
 // WASD, Enter on a cell) and mark them with preventDefault, so a shortcut never steals a move.
 
 import type { MessageKey } from "../i18n/t.ts";

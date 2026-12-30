@@ -50,6 +50,22 @@ Phase 2: + Backend (Galerie, Accounts, Bewertungen)
 }
 ```
 
+## App-Module (`src/app/`, M51)
+
+`main.ts` startet nur. Zustand, Laden und Aktionen liegen in einem Modul je Bereich (`play.ts`, `gallery.ts`,
+`chains.ts`, `sync.ts`, `room-play.ts` …), die Ansicht zum Zustand in `view.ts`.
+
+- **`state.ts`** enthält nur Typen (`AppState`, `RoomState`, `RoomEditorState` …).
+- **`context.ts`** ist die Grundlage: Store, `patch`, Speicher, API, Anmeldung. Es importiert kein anderes App-Modul
+  (außer Typen), ist also immer zuerst ausgewertet. Hier wartet die App auch auf die Texte der aktiven Sprache.
+- **`render-queue.ts`**: `scheduleRender()` fasst alle Änderungen eines Tasks zu einem Zeichnen zusammen; `main.ts` setzt
+  mit `onRender`, was gezeichnet wird. So braucht kein Modul die Ansichten, um ein Zeichnen auszulösen.
+- **Zyklen** sind zwischen den Bereichen erlaubt (Teilen braucht Spielen und umgekehrt), aber nur, wenn das andere Modul
+  erst **innerhalb von Funktionen** benutzt wird. Objekte, die beim Laden aus anderen Modulen zusammengesetzt werden,
+  liegen deshalb in `play-actions.ts` und `editor-actions.ts`; nur `view.ts`, `keyboard.ts` und `main.ts` importieren sie.
+- **Keine Variable wird aus einem anderen Modul beschrieben.** Was mehrere Module ändern, steht im Store oder in einem
+  Objekt (`full-screen.ts`).
+
 ## Ordnerstruktur
 
 ```
@@ -59,7 +75,8 @@ public/
   sw.js
   icons/
 src/
-  main.ts                 # Bootstrapping, Router-Start, Render-Loop
+  main.ts                 # nur der Start: Listener, Zeichnen der Seite, Router (M51)
+  app/                    # Zustand und Aktionen der App, ein Modul je Bereich (M51, siehe „App-Module“)
   i18n/de.ts              # alle UI-Texte (Deutsch, legt die Schlüssel fest)
   i18n/en.ts              # dieselben Schlüssel auf Englisch (M28)
   i18n/t.ts               # aktive Sprache, t(key, params) mit {platzhalter}, tn() für Mehrzahl, perLocale()
@@ -701,7 +718,7 @@ GitHub Pages (statische App) ──fetch──▶ Supabase (Frankfurt)
   Refresh-Token ab, ist man abgemeldet; bei Netzfehlern bleibt die Sitzung erhalten. Andere Tabs übernehmen Änderungen über
   das `storage`-Event.
 - **Mail-Links:** Bestätigungs- und Reset-Mails führen per `redirect_to` zurück auf die App-Adresse, die Tokens stehen im
-  Fragment (`#access_token=…&type=signup|recovery` bzw. `#error=…&error_code=otp_expired`). `main.ts` wertet das Fragment
+  Fragment (`#access_token=…&type=signup|recovery` bzw. `#error=…&error_code=otp_expired`). `app/account.ts` wertet das Fragment
   **vor** dem Start des Hash-Routers aus und ersetzt es durch `#/account` (bei `recovery` mit dem Formular „Neues Passwort“).
 - `core/account.ts`: Profil laden, Anzeigename prüfen (`username_available`, gleiche Regel wie der Check-Constraint) und ändern,
   Konto löschen, deutsche Fehlertexte für Auth-Fehlercodes.
@@ -915,10 +932,10 @@ Editor ──POST /functions/v1/publish {doc, title, description} + Nutzer-Token
   `<key>One` genommen, falls es ihn gibt. Die Zahl steht als `{count}` im Text.
 - **Aktive Sprache** (`ui/language.ts`): „Automatisch“ (Standard) nimmt die erste Sprache aus `navigator.languages`, die
   die App kann, sonst Englisch. Unter Profil › Darstellung › Sprache fest wählbar, gespeichert im `localStorage`
-  (`knobelkiste-lang`). `main.ts` setzt sie vor dem ersten Rendern; ein Wechsel rendert neu ohne Neuladen,
+  (`knobelkiste-lang`). `app/context.ts` setzt sie vor dem ersten Rendern; ein Wechsel rendert neu ohne Neuladen,
   `<html lang>`, `document.title` und die Seitenbeschreibung folgen. Das Manifest bleibt deutsch.
 - **Nur die aktive Sprache laden** (seit M45): `i18n/t.ts` importiert `de.ts` nur als Typ und lädt die Texte einer
-  Sprache per `import()` (`loadMessages`), jede Sprache ist eine eigene Datei. `main.ts` wartet beim Start mit
+  Sprache per `import()` (`loadMessages`), jede Sprache ist eine eigene Datei. `app/context.ts` wartet beim Start mit
   Top-Level-`await` auf `startLanguage` (gewählte Sprache, sonst die andere; lädt keine, startet die App trotzdem und zeigt
   die Schlüssel). `applyLanguage` ist asynchron; scheitert ein Wechsel offline, bleibt die Sprache und ein Hinweis
   erscheint (`languageUnavailable`). `setLanguage` verlangt geladene Texte; Tests geben sie mit `provideMessages` vor
@@ -1073,7 +1090,7 @@ Solver und Daten bleiben unberührt.
   Editor und Probespielen im Editor. Strg bzw. Cmd + Z rückgängig, Strg Y oder Strg Umschalt Z wiederholen (Mac:
   Cmd Umschalt Z), R Neustart (Spiel), Ziffern 1–9 und 0 Werkzeug (Editor), P Bauen/Probespielen, „?“ Übersicht.
   Mit Alt nie: AltGr meldet auf vielen Tastaturen Strg + Alt.
-- **Ein Listener** am `document` (`main.ts`, `onShortcutKey`), aktiv nur in den Fokus-Ansichten mit Spiel oder Editor.
+- **Ein Listener** am `document` (`app/keyboard.ts`, `onShortcutKey`), aktiv nur in den Fokus-Ansichten mit Spiel oder Editor.
   Er greift nicht, wenn das Spielfeld die Taste schon verarbeitet hat (`defaultPrevented`: Pfeile, WASD, Enter auf einer
   Zelle), in Textfeldern, Auswahllisten und editierbarem Inhalt (`keysStayInTarget`; Textfelder behalten ihr eigenes
   Rückgängig) und solange ein Dialog, Sheet oder Menü offen ist.
@@ -1154,7 +1171,7 @@ Solver und Daten bleiben unberührt.
 
 ### Teilen aus dem Spiel und QR-Code (M38)
 
-- **Welcher Link** (`openPlayShare` in `main.ts`): Veröffentlichte Rätsel und das Tagesrätsel teilen `#/g/<id>`,
+- **Welcher Link** (`openPlayShare` in `app/share.ts`): Veröffentlichte Rätsel und das Tagesrätsel teilen `#/g/<id>`,
   Schritte einer Kette die Kette (`#/c/<id>`), geteilte Links sich selbst; Beispiele und eigene Rätsel bekommen wie im
   Editor einen Link mit dem ganzen Rätsel (`#/p/<code>`). Eigene Rätsel nur, wenn sie geprüft sind (`meta.verified`),
   und das Teilen zählt für „Per Link geteilt“ (M35). Versteckte Rätsel und das Probespielen haben keinen Teilen-Knopf.
@@ -1193,7 +1210,7 @@ Solver und Daten bleiben unberührt.
   Gelöst-Sheet, Meldedialog; eingebettet im Editor (Probespielen) ohne Kopf. Weitere Hüllen: `"full"` (Vollbild,
   M41) und `"escape"` (Escape-Modus, M42).
 - Die Präsentation gehört zum Spiel-Zustand, nicht zum Rätsel. Session, Timer, Fortschritt, Ranglisten, Weiterspielen
-  und Rückmeldung (`updateSession` in `main.ts`) sind von ihr unabhängig; `showSolved` sagt nur, ob die Rückmeldung zum
+  und Rückmeldung (`updateSession` in `app/play.ts`) sind von ihr unabhängig; `showSolved` sagt nur, ob die Rückmeldung zum
   Lösen sichtbar ist. Die Plugins merken von der Hülle nichts.
 
 ### Vollbild beim Spielen (M41)
@@ -1201,7 +1218,7 @@ Solver und Daten bleiben unberührt.
 - **Modus in der Adresse** (`core/router.ts`): Rätsel-Routen (`play`, `shared`, `published`, `chain`, `daily`) dürfen
   `?mode=<wort>` tragen; `parseAddress` liefert `{ route, mode }`, ein unbekannter Modus heißt normale Ansicht, jeder
   andere Query-Teil führt wie bisher zur Startseite. `Route` selbst kennt keinen Modus: `isCurrent` vergleicht Routen
-  über die Objekt-Identität, und ein Umschalten soll Rätsel und Versuch nicht neu laden. `enterAddress` (in `main.ts`)
+  über die Objekt-Identität, und ein Umschalten soll Rätsel und Versuch nicht neu laden. `enterAddress` (in `app/routes.ts`)
   setzt deshalb bei gleicher Route nur `AppState.mode`. Neue Teilen-Links (Teilen-Sheet, QR-Code, Link nach dem
   Veröffentlichen) tragen den Modus aus `linkMode(hasResult)`: `"escape"` für ein Rätsel mit Ergebnis (M42), sonst
   `"full"`. Alte App-Versionen schicken solche Links auf die Startseite; das ist
@@ -1306,7 +1323,7 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
 - **Route** `#/room/<id>` (vorerst nur die Beispiele, je eines pro Sprache). Navigationsbereich „focus“, Seite mit
   `.page.full` wie das Vollbild; der Wake Lock gilt auch hier. Kein `?mode=`: Ein Escape-Raum hat immer seine eigene
   Bühne.
-- **Zustand** `AppState.room` (`RoomState` in `main.ts`): Dokument, Speicherschlüssel, gespeichertes Spiel (`RoomSave`),
+- **Zustand** `AppState.room` (`RoomState` in `app/state.ts`): Dokument, Speicherschlüssel, gespeichertes Spiel (`RoomSave`),
   was gerade offen ist (Schloss oder Ansicht), das laufende Rätsel, was ein gelöstes Rätsel beim Zurückkehren öffnet,
   Code-Eingabe, Hinweis-Dialog, Raumtext, „Bereiche zeigen“. Jede Änderung läuft über `applyEvent` (M43); die Ansicht
   rechnet nichts selbst.
@@ -1325,7 +1342,7 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
   geänderter Raum beginnt also neu. `parseRoomSave` prüft gegen den Raum. Die Startseite liest den Status der Beispiele
   („Angefangen“, „Entkommen“).
 - **Nachladen:** `ui/room-chunk.ts` bündelt alles, was nur ein Escape-Raum braucht (Ansicht, Bilder, Logik, Beispiele,
-  Speichern). `main.ts` importiert davon nur Typen und lädt den Teil per `import()` (`loadRoomChunk`), beim Öffnen eines
+  Speichern). Die App-Module importieren davon nur Typen und laden den Teil per `import()` (`loadRoomChunk`), beim Öffnen eines
   Raums und auf der Startseite, die damit ihre Karten zeichnet. Der Service Worker (Netz zuerst, Cache als Rückfall)
   legt ihn beim ersten Laden ab; ohne Verbindung und ohne Cache meldet der Raum `roomUnavailable`.
 - **Standardbilder** (`ui/room-images.ts`): `study`, `hall`, `cellar`, `lab` als SVG-Zeichnungen (1600 × 900) im Code,
@@ -1342,7 +1359,7 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
 - **Bearbeiten** (`rooms/edit.ts`): reine Funktionen für Räume, Bereiche (`clampRect`, `rectBetween`), Schalter,
   Schlösser, Ansichten und Rätsel. Löschen räumt Verweise mit auf (Bedingungen, Effekte, Startraum).
   `allowedEffects` sagt, welche Effekte eine Liste noch aufnehmen darf. `roomImageKeys` sammelt die eigenen Bilder.
-- **Zustand** `AppState.roomEditor` (`main.ts`): Entwurf, verifizierte Daten (Vergleich per Referenz wie bei Rätseln),
+- **Zustand** `AppState.roomEditor` (`app/room-editor.ts`): Entwurf, verifizierte Daten (Vergleich per Referenz wie bei Rätseln),
   gewählter Teil, Raum und Bereich, Rätsel-Auswahl offen. Jede Änderung läuft als `change(update)` über eine Funktion aus
   `rooms/edit.ts`; gespeichert wird 0,4 s nach der letzten Änderung und beim Routenwechsel. Entwurfs-Probleme und
   Prüfung (`checkEscapeRoom`) sind pro Datenobjekt in einer `WeakMap` zwischengespeichert.
@@ -1428,7 +1445,7 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
 - **Räume** wie Rätsel (M27): Die neuere Änderung gewinnt, Löschen hinterlässt einen Grabstein. Markierung und Grabstein
   heißen `r:<id>` (im selben Store wie die der Rätsel, deren ids keinen Doppelpunkt haben). `core/sync.ts` lädt dafür
   keine Raum-Logik: Vom Server kommt ein Raum, wenn sein Dokument `kind: "escape-room"` hat; geprüft wird er beim Öffnen.
-  Nur die Bilder eines Raums brauchen die Logik (`roomImageKeys`, auch die der eingebetteten Quiz): `main.ts` reicht
+  Nur die Bilder eines Raums brauchen die Logik (`roomImageKeys`, auch die der eingebetteten Quiz): `app/sync.ts` reicht
   `roomImageKeysOf` herein, das den Raum-Chunk lädt; ohne ihn (offline, nicht im Cache) wartet der Raum auf den
   nächsten Sync.
 - **Spielstände** (`mergeRoomSave`, rein und getestet): Was irgendwo erreicht wurde, zählt, wie im Gruppenspiel
@@ -1514,7 +1531,7 @@ für „Woher kennen Spieler den Code?“ nutzt.
   Raumbild mit Gegenstand, Rätsel, Schloss, Ansicht, Schalter-Übersicht, Story; `null` = der Raum auf der Bühne), und das
   Eigenschaften-Panel zeigt genau sie. Struktur, Bühne und Panel leiten alle Hervorhebungen daraus ab. Die alten Tabs
   entfallen; `validSelection` fängt Auswahlen ab, die nach Rückgängig oder Löschen nicht mehr existieren.
-- **Zustand** `RoomEditorState` (`main.ts`): Entwurf und `history` (eine `EditorSession<EscapeRoomDocument>` aus
+- **Zustand** `RoomEditorState` (`app/state.ts`): Entwurf und `history` (eine `EditorSession<EscapeRoomDocument>` aus
   `core/editor-session.ts`), Szene auf der Bühne, `mode` (`areas` | `picture`), `sel`, Suche, zugeklappte Räume, Reiter,
   offene Panels und `checkedData`. Jede Änderung läuft über `change(update, group)`: Änderungen mit derselben Gruppe
   hintereinander sind ein Rückgängig-Schritt (ein Ziehvorgang, Tippen in einem Feld, Pfeiltasten auf einer Fläche, ein
