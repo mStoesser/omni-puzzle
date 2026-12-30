@@ -87,7 +87,7 @@ export function toDocument<D>(
     description?: string; // M34; empty or blank = none
     result?: string; // M42; empty or blank = none
     verified: boolean;
-    solve: SolveResult<unknown> | null;
+    minMoves: number | null;
   },
 ): PuzzleDocument<D> {
   const meta: PuzzleMeta = { title: session.title, createdAt: info.createdAt };
@@ -98,6 +98,6 @@ export function toDocument<D>(
   if (info.lang) meta.lang = info.lang;
   if (info.theme) meta.theme = info.theme;
   if (info.verified) meta.verified = true;
-  if (info.solve?.status === "solved") meta.minMoves = info.solve.moves.length;
+  if (info.minMoves !== null) meta.minMoves = info.minMoves;
   return { format: 1, type: info.type, typeVersion: info.typeVersion, meta, data: currentData(session) };
 }

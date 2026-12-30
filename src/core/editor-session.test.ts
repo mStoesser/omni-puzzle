@@ -115,7 +115,7 @@ test("readiness: sharing needs verification and a non-negative solver result", (
 
 test("toDocument keeps a description (M34), trimmed, and leaves out a blank one", () => {
   const session = createEditorSession({ n: 1 }, "Titel");
-  const info = { type: "x", typeVersion: 1, createdAt: "2026-11-10T10:00:00.000Z", verified: false, solve: null };
+  const info = { type: "x", typeVersion: 1, createdAt: "2026-11-10T10:00:00.000Z", verified: false, minMoves: null };
   assert.equal(toDocument(session, { ...info, description: "  Ein Tipp.\n" }).meta.description, "Ein Tipp.");
   assert.equal("description" in toDocument(session, { ...info, description: "   " }).meta, false);
   assert.equal("description" in toDocument(session, info).meta, false);
@@ -123,7 +123,7 @@ test("toDocument keeps a description (M34), trimmed, and leaves out a blank one"
 
 test("toDocument keeps a result (M42), trimmed, and leaves out a blank one", () => {
   const session = createEditorSession({ n: 1 }, "Titel");
-  const info = { type: "x", typeVersion: 1, createdAt: "2026-11-10T10:00:00.000Z", verified: false, solve: null };
+  const info = { type: "x", typeVersion: 1, createdAt: "2026-11-10T10:00:00.000Z", verified: false, minMoves: null };
   assert.equal(toDocument(session, { ...info, result: " 4711 " }).meta.result, "4711");
   assert.equal("result" in toDocument(session, { ...info, result: " " }).meta, false);
   assert.equal("result" in toDocument(session, info).meta, false);
@@ -132,18 +132,17 @@ test("toDocument keeps a result (M42), trimmed, and leaves out a blank one", () 
 test("toDocument builds the envelope from the current editor state", () => {
   const session = updateData(createEditorSession({ n: 1 }, "Titel"), { n: 2 });
   const info = { type: "x", typeVersion: 3, createdAt: "2026-10-29T10:00:00.000Z" };
-  assert.deepEqual(toDocument(session, { ...info, verified: false, solve: null }), {
+  assert.deepEqual(toDocument(session, { ...info, verified: false, minMoves: null }), {
     format: 1,
     type: "x",
     typeVersion: 3,
     meta: { title: "Titel", createdAt: info.createdAt },
     data: { n: 2 },
   });
-  const solved = toDocument(session, { ...info, verified: true, solve: { status: "solved", moves: [1, 2, 3] } });
+  const solved = toDocument(session, { ...info, verified: true, minMoves: 3 });
   assert.deepEqual(solved.meta, { title: "Titel", createdAt: info.createdAt, verified: true, minMoves: 3 });
-  assert.equal(toDocument(session, { ...info, verified: false, solve: { status: "aborted" } }).meta.minMoves, undefined);
   const theme = { colors: { board: "#ffffff", line: "#dddddd", wall: "#555555", figure: "#000000", piece: "#333333", accent: "#666666", target: "#222222", done: "#777777" } };
-  assert.deepEqual(toDocument(session, { ...info, lang: "en", theme, verified: false, solve: null }).meta, {
+  assert.deepEqual(toDocument(session, { ...info, lang: "en", theme, verified: false, minMoves: null }).meta, {
     title: "Titel", createdAt: info.createdAt, lang: "en", theme,
   });
 });

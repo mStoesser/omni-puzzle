@@ -1,6 +1,6 @@
 import { html, nothing } from "lit-html";
 import { canRedoEdit, canUndoEdit, currentData, readiness } from "../../core/editor-session.ts";
-import { levelFromMoves } from "../../core/difficulty.ts";
+import { measuredLevel, minMovesOf } from "../../core/difficulty.ts";
 import type { Solution } from "../../core/solution.ts";
 import type { EditorSession } from "../../core/editor-session.ts";
 import { PUZZLE_LANGS } from "../../core/types.ts";
@@ -80,13 +80,14 @@ export function editorView(model: EditorViewModel, actions: EditorViewActions) {
   const hasSolver = type.solve !== undefined;
   const { canTest, canShare } = readiness({ ...model, hasSolver });
   const mode = model.testPlay ? "test" : "build";
+  const minMoves = minMovesOf(type, model.solve);
   const undoRedo = html`${iconButton({ label: t("undo"), icon: "undo", onClick: actions.undo, disabled: !canUndoEdit(session) || mode === "test", shortcut: buttonShortcut("undo") })}
   ${iconButton({ label: t("redo"), icon: "redo", onClick: actions.redo, disabled: !canRedoEdit(session) || mode === "test", shortcut: buttonShortcut("redo") })}`;
   const check = html`<section class="editor-check" aria-labelledby="editor-check-title">
     <h2 id="editor-check-title" class="desktop-only">${t("editorCheck")}</h2>
     ${checkLine(model, hasSolver)}
-    ${model.solve?.status === "solved"
-      ? html`<p class="check-fact desktop-only"><span>${t("editorShortest")}</span><strong>${tn("homeLevelMoves", model.solve.moves.length)}</strong></p>`
+    ${minMoves !== null
+      ? html`<p class="check-fact desktop-only"><span>${t("editorShortest")}</span><strong>${tn("homeLevelMoves", minMoves)}</strong></p>`
       : nothing}
     ${model.solve?.status === "solved" && model.solve.moves.length > 0 && !model.testPlay
       ? html`<button type="button" class="secondary check-solution" @click=${actions.openSolution}>${icon("play", 16)}${t("solutionShow")}</button>`
@@ -177,7 +178,7 @@ export function editorView(model: EditorViewModel, actions: EditorViewActions) {
       ? shareDialog(model.share, actions.share, {
           publishing: model.publishing,
           username: model.username,
-          minMoves: model.solve?.status === "solved" ? model.solve.moves.length : null,
+          minMoves,
           theme: !model.theme ? null : themeWarnings(type, model.theme).length === 0 ? "ok" : "low-contrast",
           openPublish: actions.openPublish,
         })
@@ -352,7 +353,7 @@ function checkLine(model: EditorViewModel, hasSolver: boolean) {
         ? model.verified
           ? ["ok", t("statusVerified")]
           : ["", t("statusPlayable")]
-        : solveLine(type, model.solve);
+        : solveLine(type, currentData(model.session), model.solve);
   return html`<div class="check-line ${tone}" role="status">
     ${icon(tone === "ok" ? "check" : tone === "problem" ? "alert" : "info", 18)}
     <span>${text}</span>
@@ -365,12 +366,13 @@ function checkLine(model: EditorViewModel, hasSolver: boolean) {
     : nothing}`;
 }
 
-function solveLine(type: AnyPuzzleType, solve: SolveResult<unknown> | null): [string, string] {
+function solveLine(type: AnyPuzzleType, data: unknown, solve: SolveResult<unknown> | null): [string, string] {
   if (!solve) return ["", t("statusChecking")];
   switch (solve.status) {
     case "solved": {
-      const level = levelFromMoves(type, solve.moves.length); // M52: as on the cards of the gallery
-      return ["ok", [tn("checkSolvable", solve.moves.length), ...(level ? [t(`level${level}`)] : [])].join(" · ")];
+      const level = measuredLevel(type, data, solve); // M52: as on the cards of the gallery
+      const minMoves = minMovesOf(type, solve);
+      return ["ok", [minMoves === null ? t("checkSolvableShort") : tn("checkSolvable", minMoves), ...(level ? [t(`level${level}`)] : [])].join(" · ")];
     }
     case "unsolvable":
       return ["problem", t("statusUnsolvable")];

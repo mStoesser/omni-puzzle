@@ -17,8 +17,11 @@ export const CELL = 100;
  * `group`: a heading shown before the first tool of each group, so long palettes stay clear (e.g. laser).
  */
 /** `icon` (M39): a line icon of the shared tool catalog; decorative, the label names the tool. */
-/** `swatch` (M61): a CSS color shown as a filled circle instead of the icon, e.g. for the colors of water sort. */
-export type PaletteItem = { id: string; label: string; icon?: ToolIconName; swatch?: string; paint?: boolean; group?: string };
+/**
+ * `swatch` (M61): a CSS color shown as a filled circle instead of the icon, e.g. for the colors of water sort.
+ * `big` (M62): the label itself is the picture, e.g. a digit.
+ */
+export type PaletteItem = { id: string; label: string; icon?: ToolIconName; swatch?: string; big?: boolean; paint?: boolean; group?: string };
 
 /** A further number in the settings next to width and height (e.g. the laser's inventory). */
 export type SettingStepper = { label: string; value: number; min: number; max: number; set(value: number): void };
@@ -95,7 +98,8 @@ export function gridEditor(options: GridEditorOptions): TemplateResult {
             <label class="tool">
               <input type="radio" name="tool" value=${item.id} ?checked=${i === 0} aria-keyshortcuts=${toolKey(i) ?? nothing} />
               <span
-                >${item.icon ? iconSvg(TOOL_ICONS[item.icon], 22) : html`<i class="tool-swatch" style="background:${item.swatch}" aria-hidden="true"></i>`} ${item.label}${toolKey(i) === null
+                >${item.icon ? iconSvg(TOOL_ICONS[item.icon], 22) : item.swatch ? html`<i class="tool-swatch" style="background:${item.swatch}" aria-hidden="true"></i>` : nothing}
+                ${item.big ? html`<b class="tool-big">${item.label}</b>` : item.label}${toolKey(i) === null
                   ? nothing
                   : html`<kbd class="kbd-only tool-key" aria-hidden="true">${toolKey(i)}</kbd>`}</span
               >

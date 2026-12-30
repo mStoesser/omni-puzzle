@@ -1,6 +1,7 @@
 // What the editor view can do.
 
 import * as editing from "../core/editor-session.ts";
+import { minMovesOf } from "../core/difficulty.ts";
 import { sameTheme } from "../core/puzzle-theme.ts";
 import type { PuzzleTheme } from "../core/puzzle-theme.ts";
 import * as themes from "../core/saved-themes.ts";
@@ -10,7 +11,7 @@ import { IDLE_TIMER } from "../core/timer.ts";
 import type { PuzzleLang } from "../core/types.ts";
 import type { PlayViewModel } from "../ui/views/play.ts";
 import { patch, store } from "./context.ts";
-import { cachedSolve, editorCheck, minMovesOf, updateEditor } from "./editor.ts";
+import { cachedSolve, editorCheck, updateEditor } from "./editor.ts";
 import { localImages } from "./images.ts";
 import { openPublish, publishActions } from "./publish.ts";
 import { editorChanged } from "./saving.ts";
@@ -70,7 +71,7 @@ export const editorActions = {
       ...(editor.theme ? { theme: editor.theme } : {}),
       ...(editor.result.trim() ? { result: editor.result.trim() } : {}), // M42: the creator checks it after solving
       images: localImages,
-      minMoves: minMovesOf(cachedSolve(editing.currentData(editor.session))),
+      minMoves: minMovesOf(editor.type, cachedSolve(editing.currentData(editor.session))),
       timer: IDLE_TIMER,
     };
     patch({ play });

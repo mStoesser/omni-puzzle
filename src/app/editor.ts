@@ -2,6 +2,7 @@
 
 import { loadDocument } from "../core/document.ts";
 import * as editing from "../core/editor-session.ts";
+import { minMovesOf } from "../core/difficulty.ts";
 import type { EditorSession } from "../core/editor-session.ts";
 import type { Route } from "../core/router.ts";
 import { newPuzzleId } from "../core/storage.ts";
@@ -84,7 +85,7 @@ export function editorDocument(editor: EditorState): PuzzleDocument {
     description: editor.description,
     result: editor.result,
     verified: isVerified(editor),
-    solve: cachedSolve(editing.currentData(editor.session)),
+    minMoves: minMovesOf(editor.type, cachedSolve(editing.currentData(editor.session))),
   });
 }
 
@@ -106,10 +107,6 @@ export function editorCheck(editor: EditorState) {
     solve: cachedSolve(data),
     verified: isVerified(editor),
   };
-}
-
-export function minMovesOf(solve: SolveResult<unknown> | null): number | null {
-  return solve?.status === "solved" ? solve.moves.length : null;
 }
 
 // Solver results per data object; undo/redo hits the cache.

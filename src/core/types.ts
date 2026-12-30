@@ -1,6 +1,7 @@
 import type { SVGTemplateResult, TemplateResult } from "lit-html";
 import type { MessageKey } from "../i18n/t.ts";
 import type { IconRole } from "./icon-catalog.ts";
+import type { Level } from "./difficulty.ts";
 import type { FixedColor, PuzzleTheme, ThemeRole } from "./puzzle-theme.ts";
 
 /** Language of a puzzle's texts (M28); also what the gallery filters by. */
@@ -115,6 +116,11 @@ export type PuzzleRules<D, S, M> = {
    * more is hard. Only for types with a solver; others get their difficulty from player ratings.
    */
   levels?: { easy: number; medium: number };
+  /**
+   * M62: difficulty judged from the (validated) data, for types whose number of moves says nothing (Sudoku: always the
+   * empty cells). `solve` then only gives hints and the solution; its length is no minimal move count (see minMovesOf).
+   */
+  measure?(data: D): Level;
   /**
    * How the leaderboard of a published puzzle ranks solutions (M25): fewest moves (ties broken by time) or fastest
    * time. Without it, the type has no leaderboard (e.g. a quiz). The submit-score function replays the moves with

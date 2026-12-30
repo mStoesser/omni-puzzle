@@ -1,4 +1,4 @@
-import { levelFromMoves } from "./difficulty.ts";
+import { measuredLevel, minMovesOf } from "./difficulty.ts";
 import { IMAGE_LIMITS, fromBase64, imageProblem, sniffImageType } from "./images.ts";
 import type { ImageType } from "./images.ts";
 import type { Level } from "./difficulty.ts";
@@ -55,7 +55,7 @@ export type Publication = {
   title: string;
   description: string;
   minMoves: number | null; // null = no solver or the search limit was reached
-  difficulty: Level | null; // from minMoves; null = unknown (ratings decide later)
+  difficulty: Level | null; // measured (measuredLevel); null = unknown (ratings decide later)
   lang: PuzzleLang | null; // M28: column puzzles.lang, for the gallery filter
 };
 
@@ -95,12 +95,9 @@ export function preparePublication(input: unknown, registry: Registry<AnyPuzzleR
     throw new PublishError("theme-contrast");
   }
 
-  let minMoves: number | null = null;
-  if (type.solve) {
-    const result = type.solve(doc.data, PUBLISH.solveLimits);
-    if (result.status === "unsolvable") throw new PublishError("unsolvable");
-    if (result.status === "solved") minMoves = result.moves.length;
-  }
+  const result = type.solve?.(doc.data, PUBLISH.solveLimits) ?? null;
+  if (result?.status === "unsolvable") throw new PublishError("unsolvable");
+  const minMoves = minMovesOf(type, result);
 
   // Author and description are columns of their own; the document keeps only what describes the puzzle.
   const meta: PuzzleMeta = { title: cleanTitle, createdAt: doc.meta.createdAt, verified: true };
@@ -117,7 +114,7 @@ export function preparePublication(input: unknown, registry: Registry<AnyPuzzleR
     title: cleanTitle,
     description: description.trim(),
     minMoves,
-    difficulty: minMoves === null ? null : levelFromMoves(type, minMoves),
+    difficulty: measuredLevel(type, doc.data, result),
     lang: doc.meta.lang ?? null,
   };
 }

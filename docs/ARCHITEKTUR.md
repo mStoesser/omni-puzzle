@@ -147,6 +147,7 @@ src/
     pipes/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     flow/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     watersort/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sudoku/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -586,6 +587,32 @@ type WaterMove = { from: number; to: number };          // umgießen
 - **Farben** gehören zu den Regeln (`WATER_COLORS`), jede Portion trägt einen Buchstaben.
 - **Core:** `gridEditor` kann seitdem ohne Breite/Höhe auskommen (`size` ist optional, eigene Zahlen über `settings`) und
   Werkzeuge mit Farbpunkt statt Symbol zeigen (`swatch`).
+
+### Sudoku (`sudoku`, seit M62)
+
+```ts
+type SudokuData = { rows: string[] };                    // 4, 6 oder 9 Zeilen; "1"–"9" = Vorgabe, "." = leer
+type SudokuState = { cells: string; notes: number[] };   // Ziffern wie rows, aneinandergehängt; Notizen als Bits (1 << Ziffer)
+type SudokuMove = { cell: number; digit: number; note?: true };  // 0 leert das Feld; note schaltet eine Notiz um
+```
+
+- Größen 4 (Kästen 2×2), 6 (3×2) und 9 (3×3). `validate` verlangt **genau eine Lösung**, wie beim Nonogramm.
+- Eine gesetzte Ziffer entfernt sich aus den Notizen derselben Zeile, Spalte und desselben Kastens. Doppelte Ziffern
+  werden rot und unterstrichen; ob eine Ziffer zur Lösung passt, verrät das Brett nicht. Die Rangliste zählt die Zeit.
+- **Suche** (`search`): probiert immer dort weiter, wo am wenigsten Möglichkeiten bleiben (Feld oder Ziffer), und zählt
+  bis zu zwei Lösungen. Nach 20 000 Schritten gibt sie auf (`too-hard`); auch Gitter mit 17 Vorgaben bleiben darunter.
+- **Hinweise** (`solve`): zuerst falsche Ziffern berichtigen, dann in einer Reihenfolge, die man selbst finden könnte.
+- **Stufe** (`measure`): Leicht = einzelne Ziffern reichen (nur ein Platz oder nur eine Ziffer möglich), Mittel = dazu
+  Überschneidungen von Zeile/Spalte und Kasten sowie Paare, Schwer = alles darüber hinaus.
+- **Core:** Neu ist `PuzzleRules.measure`. Ein Typ damit beurteilt seine Stufe selbst; die Länge von `solve` gilt dann
+  nirgends als kleinste Zugzahl (`minMovesOf` und `measuredLevel` in `core/difficulty.ts`, auch auf dem Server).
+  `gridEditor` zeigt Werkzeuge mit `big` als große Beschriftung.
+- **Bedienung:** Feld wählen, dann Ziffer; dieselbe Ziffer noch einmal leert es. Tastatur: Pfeile, Ziffern, mit Umschalt
+  als Notiz, Entf, N für Notizen. Das gewählte Feld steht nicht im Zustand; Hinweis, Rückgängig und Wiederholen wählen
+  das Feld, das sich geändert hat.
+- **Editor:** „Vorgaben ergänzen“ sucht eine zufällige Lösung zu den vorhandenen Ziffern und fügt nur so viele hinzu, wie
+  für die Eindeutigkeit nötig sind. Bleiben nur wenige Felder offen, umrahmt er die, in denen sich zwei Lösungen
+  unterscheiden.
 
 ### Nonogramm (`nonogram`, seit M22)
 
@@ -1033,16 +1060,16 @@ Solver und Daten bleiben unberührt.
 - **Rollen** (`core/puzzle-theme.ts`): Jeder Typ ordnet seine Teile gemeinsamen Rollen zu und nutzt nur die, die er
   hat. So passt jedes Theme auf jeden Typ.
 
-  | Rolle | Bedeutung | Ausparken | Klotski | Sokoban | Eis | Laser | Lights Out | Rohre | Nonogramm | Farbwege | Farbgläser |
-  |---|---|---|---|---|---|---|---|---|---|---|---|
-  | `board` | Brett, Untergrund | Brett | Brett | Boden | Eis | Brett | Brett (neu) | Kachel | Papier | Brett | Hintergrund |
-  | `line` | Raster, dezente Linien | Linien | Linien | Fugen | Linien | Linien | Loch-Umriss | Spalt | Linien | Linien | – |
-  | `wall` | Hindernis | – | – | Wand | Fels | Wand, fester Spiegel | – | feste Kachel, Nieten | – | Wand | Gläser |
-  | `figure` | Spielfigur | – | – | Figur | Figur | Laser | – | Quelle | – | – | – |
-  | `piece` | bewegliches Teil | Autos waagrecht | 1×1 (2×1 gemischt) | Kiste | – | Spiegel | Licht aus | Rohr | Füllung, Zahlen | – | – |
-  | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – | – | – |
-  | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – | – | – |
-  | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild | – | – |
+  | Rolle | Bedeutung | Ausparken | Klotski | Sokoban | Eis | Laser | Lights Out | Rohre | Nonogramm | Farbwege | Farbgläser | Sudoku |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | `board` | Brett, Untergrund | Brett | Brett | Boden | Eis | Brett | Brett (neu) | Kachel | Papier | Brett | Hintergrund | Gitter |
+  | `line` | Raster, dezente Linien | Linien | Linien | Fugen | Linien | Linien | Loch-Umriss | Spalt | Linien | Linien | – | Linien |
+  | `wall` | Hindernis | – | – | Wand | Fels | Wand, fester Spiegel | – | feste Kachel, Nieten | – | Wand | Gläser | – |
+  | `figure` | Spielfigur | – | – | Figur | Figur | Laser | – | Quelle | – | – | – | eigene Ziffern |
+  | `piece` | bewegliches Teil | Autos waagrecht | 1×1 (2×1 gemischt) | Kiste | – | Spiegel | Licht aus | Rohr | Füllung, Zahlen | – | – | Vorgaben |
+  | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – | – | – | – |
+  | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – | – | – | – |
+  | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild | – | – | – |
 
   Abgeleitete Farben (Kanten, Glanzlichter, Gesicht der Figur, Mittellinien) rechnet die Palette aus den Rollen
   (`mix`, `detailOn`). Das **Quiz** hat kein Spielfeld und ist nicht themebar; `loadDocument` verwirft dort `meta.theme`.

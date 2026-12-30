@@ -10,8 +10,9 @@ import { nonogramRules } from "./nonogram/rules.ts";
 import { pipesRules } from "./pipes/rules.ts";
 import { quizRules } from "./quiz/rules.ts";
 import { rushHourRules } from "./rushhour/rules.ts";
+import { sudokuRules } from "./sudoku/rules.ts";
 import { watersortRules } from "./watersort/rules.ts";
 
 // The rules of every puzzle type, without UI: used by the publish function on the server.
 // Each type registered in index.ts must be listed here too (checked by rules.test.ts).
-export const rulesRegistry = createRegistry<AnyPuzzleRules>([rushHourRules, laserRules, iceRules, sokobanRules, klotskiRules, lightsOutRules, pipesRules, flowRules, watersortRules, nonogramRules, quizRules]);
+export const rulesRegistry = createRegistry<AnyPuzzleRules>([rushHourRules, laserRules, iceRules, sokobanRules, klotskiRules, lightsOutRules, pipesRules, flowRules, watersortRules, sudokuRules, nonogramRules, quizRules]);

@@ -1425,7 +1425,9 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: Desktop und Handy.
 
 ### M62 – Sudoku
-- [ ] Regeln, Solver (genau eine Lösung), Notizen, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+- [x] Regeln, Solver (genau eine Lösung), Notizen, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+  (4×4, 6×6 und 9×9. Die Stufe richtet sich nach den nötigen Techniken, Hinweise berichtigen zuerst Fehler. Im Editor
+  „Vorgaben ergänzen“ und „Zufälliges Sudoku“. Keine Migration nötig. Im Headless Chrome mit Touch und Tastatur geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ## Irgendwann

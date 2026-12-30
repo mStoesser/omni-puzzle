@@ -20,11 +20,13 @@ import { quiz } from "./quiz/index.ts";
 import { quizExamples } from "./quiz/examples.ts";
 import { rushHour } from "./rushhour/index.ts";
 import { rushHourExamples } from "./rushhour/examples.ts";
+import { sudoku } from "./sudoku/index.ts";
+import { sudokuExamples } from "./sudoku/examples.ts";
 import { watersort } from "./watersort/index.ts";
 import { watersortExamples } from "./watersort/examples.ts";
 
 // Every puzzle type is registered here and nowhere else.
-export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sokoban, klotski, lightsOut, pipes, flow, watersort, nonogram, quiz]);
+export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sokoban, klotski, lightsOut, pipes, flow, watersort, sudoku, nonogram, quiz]);
 
 /**
  * A built-in puzzle. `title`: its title in every language (puzzles without text); `lang`: the one language
@@ -33,7 +35,7 @@ export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sok
 export type Example = { id: string; doc: PuzzleDocument; title?: ExampleTitle; lang?: PuzzleLang };
 
 /** Built-in puzzles, playable via #/play/<id>. Titles in German; see examplesIn() for the app's language. */
-export const examples: readonly Example[] = [...rushHourExamples, ...laserExamples, ...iceExamples, ...sokobanExamples, ...klotskiExamples, ...lightsOutExamples, ...pipesExamples, ...flowExamples, ...watersortExamples, ...nonogramExamples, ...quizExamples];
+export const examples: readonly Example[] = [...rushHourExamples, ...laserExamples, ...iceExamples, ...sokobanExamples, ...klotskiExamples, ...lightsOutExamples, ...pipesExamples, ...flowExamples, ...watersortExamples, ...sudokuExamples, ...nonogramExamples, ...quizExamples];
 
 const localized = new Map<PuzzleLang, readonly Example[]>();
 
