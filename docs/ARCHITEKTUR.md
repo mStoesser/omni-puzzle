@@ -144,6 +144,7 @@ src/
     klotski/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     lightsout/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     pipes/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    flow/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -527,6 +528,38 @@ type PipesMove = { x: number; y: number };       // eine Kachel im Uhrzeigersinn
   „Verdrehen“ dreht alle drehbaren Kacheln zufällig. Gebaut wird also in gelöster Stellung, dann gemischt.
 - Beispiele sind per Skript erzeugt: von der Quelle aus gewachsene Zufallsnetze (eines mit Schleife, zwei mit festen Kacheln),
   zufällig verdreht, ausgewählt nach Zahl der Drehungen.
+
+### Farbwege (`flow`, seit M54)
+
+```ts
+type FlowData = { rows: string[] };   // je Zelle: "." leer, "#" Wand, "a"–"j" Punkt dieser Farbe (jede Farbe genau zweimal)
+type FlowState = { paths: Record<string, number[]> };  // Weg je Farbe als Zellindizes, von einem ihrer Punkte aus
+type FlowMove = { color: string; path: number[] };     // der ganze neue Weg einer Farbe; leer = löschen
+```
+
+- 3–9 Felder je Seite, höchstens 10 Farben. **Ein Strich = ein Zug**, die kleinste Zugzahl ist also die Zahl der Farben
+  (Stufen: bis 5 leicht, bis 7 mittel); bei Gleichstand entscheidet in der Rangliste die Zeit.
+- **Gelöst**, wenn alle Farben verbunden sind **und** jedes Feld ohne Wand bedeckt ist. Die Zeile unter dem Brett zählt
+  beides, sonst wäre unklar, warum ein Brett mit lauter verbundenen Farben noch nicht fertig ist.
+- Ein Weg, der über andere läuft, kürzt sie bis vor das erste überdeckte Feld (wie in den bekannten Vorbildern).
+- **Solver:** dynamische Programmierung über das „gebrochene Profil“. Die Felder werden zeilenweise gefüllt; von allem
+  bisher Gefüllten zählen nur die offenen Wegenden, die in noch leere Felder führen, jedes mit seiner Farbe oder einer
+  Paarnummer (der Weg hat noch keinen Punkt). Füllungen mit gleichem Profil lassen sich gleich fortsetzen, also bleibt
+  eine davon. Das ist exakt: „unlösbar“ ist ein Beweis, und nebenbei fällt ab, ob es **genau eine Lösung** gibt
+  (`hasUniqueSolution`). Zehn Profile zählen als ein Suchknoten, weil sie viel billiger sind als Zustände der anderen
+  Solver. So bleiben die gemessenen 9×9-Bretter unter dem Limit des Servers (höchstens 0,3 s); 10×10 brauchte bis zu 2 s,
+  deshalb ist bei 9 Schluss. Gegen vollständiges Durchprobieren auf kleinen Brettern getestet.
+- **Ab einem Zustand:** Zuerst bleiben die fertigen Wege stehen; geht das nicht auf, wird das ganze Brett neu gelöst. Die
+  Zugzahl ist dann nicht immer die kleinstmögliche, für einen Hinweis reicht das.
+- **Bedienung:** Ziehen von einem Punkt oder einem gezeichneten Weg aus; zurückfahren kürzt, übersprungene Felder füllt
+  `strokeTowards`. Während des Ziehens ändern sich nur die `d`-Attribute der Wege; vor dem Zug werden sie
+  zurückgesetzt, damit lit-html seinen Stand vorfindet. Tastatur: Enter nimmt auf, Pfeile zeichnen, Enter setzt ab,
+  Escape bricht ab.
+- **Farben** gehören zu den Regeln (`FLOW_COLORS`, `themeFixed` wie beim Laser). Die Punkte tragen Buchstaben, Farbe ist
+  also nie der einzige Unterschied.
+- **Editor:** „Punkt“ setzt den fehlenden zweiten Punkt oder beginnt die nächste freie Farbe. „Zufälliges Brett“
+  verändert einen Weg durch alle Felder zufällig (Backbite) und schneidet ihn in Stücke; es ist also immer lösbar. Bis
+  7×7 wird bis zu 40-mal nach einem Brett mit nur einer Lösung gesucht.
 
 ### Nonogramm (`nonogram`, seit M22)
 
@@ -974,16 +1007,16 @@ Solver und Daten bleiben unberührt.
 - **Rollen** (`core/puzzle-theme.ts`): Jeder Typ ordnet seine Teile gemeinsamen Rollen zu und nutzt nur die, die er
   hat. So passt jedes Theme auf jeden Typ.
 
-  | Rolle | Bedeutung | Ausparken | Klotski | Sokoban | Eis | Laser | Lights Out | Rohre | Nonogramm |
-  |---|---|---|---|---|---|---|---|---|---|
-  | `board` | Brett, Untergrund | Brett | Brett | Boden | Eis | Brett | Brett (neu) | Kachel | Papier |
-  | `line` | Raster, dezente Linien | Linien | Linien | Fugen | Linien | Linien | Loch-Umriss | Spalt | Linien |
-  | `wall` | Hindernis | – | – | Wand | Fels | Wand, fester Spiegel | – | feste Kachel, Nieten | – |
-  | `figure` | Spielfigur | – | – | Figur | Figur | Laser | – | Quelle | – |
-  | `piece` | bewegliches Teil | Autos waagrecht | 1×1 (2×1 gemischt) | Kiste | – | Spiegel | Licht aus | Rohr | Füllung, Zahlen |
-  | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – |
-  | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – |
-  | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild |
+  | Rolle | Bedeutung | Ausparken | Klotski | Sokoban | Eis | Laser | Lights Out | Rohre | Nonogramm | Farbwege |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | `board` | Brett, Untergrund | Brett | Brett | Boden | Eis | Brett | Brett (neu) | Kachel | Papier | Brett |
+  | `line` | Raster, dezente Linien | Linien | Linien | Fugen | Linien | Linien | Loch-Umriss | Spalt | Linien | Linien |
+  | `wall` | Hindernis | – | – | Wand | Fels | Wand, fester Spiegel | – | feste Kachel, Nieten | – | Wand |
+  | `figure` | Spielfigur | – | – | Figur | Figur | Laser | – | Quelle | – | – |
+  | `piece` | bewegliches Teil | Autos waagrecht | 1×1 (2×1 gemischt) | Kiste | – | Spiegel | Licht aus | Rohr | Füllung, Zahlen | – |
+  | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – | – |
+  | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – | – |
+  | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild | – |
 
   Abgeleitete Farben (Kanten, Glanzlichter, Gesicht der Figur, Mittellinien) rechnet die Palette aus den Rollen
   (`mix`, `detailOn`). Das **Quiz** hat kein Spielfeld und ist nicht themebar; `loadDocument` verwirft dort `meta.theme`.
@@ -1001,8 +1034,8 @@ Solver und Daten bleiben unberührt.
   Duplikat, der Fortschritt bleibt. Ein Remix behält das Theme.
 - **Kontrast** (`contrastProblems`): Nur Paare von Rollen, die der Typ hat. Teile auf dem Brett (`piece`, `wall`,
   `figure`, `target`, `done`, `accent` gegen `board`) brauchen 3:1, `figure` auf `accent` (Figur auf Sand) 2:1,
-  `done` neben `piece` 1,5:1, Linien 1,2:1. Die Laserfarben gehören zu den Regeln (`LASER_COLORS` in `laser/rules.ts`,
-  `themeFixed`): Ein Theme wählt nur über die Helligkeit des Bretts die helle oder dunkle Variante, die mindestens 2:1
+  `done` neben `piece` 1,5:1, Linien 1,2:1. Laser- und Wegfarben gehören zu den Regeln (`LASER_COLORS`,
+  `FLOW_COLORS`, `themeFixed`): Ein Theme wählt nur über die Helligkeit des Bretts die helle oder dunkle Variante, die mindestens 2:1
   zum Brett haben muss. `preparePublication` lehnt zu wenig Kontrast mit `theme-contrast` ab; ein Test prüft alle
   vorgefertigten Themes auf allen Typen.
 - **Farbe ist nie der einzige Unterschied:** Dafür kamen Formmerkmale dazu: ein Pfeil zum Ausgang auf dem Zielblock

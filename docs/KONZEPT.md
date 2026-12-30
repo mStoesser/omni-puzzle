@@ -51,7 +51,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Typ | Beschreibung | Status |
 |---|---|---|
 | Rohre / Leitungen | Rohrstücke drehen, bis alles verbunden ist | **umgesetzt** (M21) |
-| Flow | Gleiche Farben verbinden, ohne Kreuzungen | später |
+| Farbwege (Flow) | Gleiche Farben verbinden, ohne Kreuzungen | **umgesetzt** (M54) |
 | Logikgatter | Schaltung bauen, damit der Ausgang leuchtet | später |
 
 ### Logik-Gitter

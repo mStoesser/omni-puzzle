@@ -1371,7 +1371,10 @@ Der Solver rechnet ab der aktuellen Stellung und macht den nächsten Zug vor.
 
 ### M54 – Flow (`flow`)
 Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen siehe Phase 3.
-- [ ] Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+- [x] Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
+  (Name in der App: „Farbwege“ / „Color Paths“. 3–9 Felder je Seite, bis 10 Farben, dazu Wände; alle Felder müssen bedeckt
+  sein. Exakter Solver, der auch prüft, ob es genau eine Lösung gibt. Fünf Beispiele mit genau einer Lösung. Keine
+  Migration nötig. Im Headless Chrome mit Touch, Tastatur und Hinweisen gelöst.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M55 – Escape-Raum: Gegenstände mit Zuständen und Licht
