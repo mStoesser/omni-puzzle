@@ -5380,6 +5380,14 @@ input.mono {
   border-color: var(--kk-brand);
 }
 
+.form-choice input:focus-visible {
+  outline: none;
+}
+
+.editor-body:has(> .form-editor) .editor-settings-title {
+  display: none !important;
+}
+
 .form-choice label:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 2px;

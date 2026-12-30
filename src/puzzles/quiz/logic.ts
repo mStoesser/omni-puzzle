@@ -1,5 +1,5 @@
 import { normalizeAnswer, sha256Hex } from "../../core/hash.ts";
-import { IMAGE_KEY, IMAGE_LIMITS } from "../../core/images.ts";
+import { IMAGE_LIMITS, parseImageRef } from "../../core/images.ts";
 import type { ImageRef } from "../../core/images.ts";
 
 export type QuestionKind = "single" | "multi" | "text" | "number";
@@ -181,8 +181,7 @@ function parseQuestion(raw: unknown): QuizQuestion {
   const question = parseQuestionBody(raw);
   const image = (raw as Record<string, unknown>).image;
   if (image === undefined) return question;
-  if (!isRecord(image) || typeof image.key !== "string" || !IMAGE_KEY.test(image.key)) throw new Error("image");
-  return { ...question, image: { key: image.key, alt: string(image.alt, IMAGE_LIMITS.maxAlt, "image alt") } };
+  return { ...question, image: parseImageRef(image) };
 }
 
 function parseQuestionBody(raw: unknown): QuizQuestion {

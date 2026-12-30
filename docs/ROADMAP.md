@@ -1458,7 +1458,9 @@ Neben jeden Baum ein Zelt, Zelte berühren sich nie, Zahlen am Rand. Genau eine 
 
 ### M66 – Schiebepuzzle (`sliding`)
 Kacheln in die richtige Reihenfolge schieben, mit Zahlen oder einem eigenen Foto.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (3×3 bis 5×5, mit Zahlen oder eigenem Foto, auf Wunsch mit Zahlen darauf. Hinweise gehen auf jedem Brett, aber nicht
+  auf dem kürzesten Weg. In Teilen-Links fehlt das Foto wie beim Quiz; dann zeigen die Kacheln Zahlen.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M67 – Binairo (`binairo`)

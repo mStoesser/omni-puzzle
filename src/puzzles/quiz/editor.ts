@@ -4,8 +4,8 @@ import { IMAGE_LIMITS } from "../../core/images.ts";
 import type { EditorContext } from "../../core/types.ts";
 import { t } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
-import { icon, iconSvg } from "../../ui/icons.ts";
-import { TOOL_ICONS } from "../../ui/tool-icons.ts";
+import { imageField } from "../../ui/components/image-field.ts";
+import { icon } from "../../ui/icons.ts";
 import {
   addOption,
   addQuestion,
@@ -25,7 +25,7 @@ import {
 } from "./edit.ts";
 import { LIMITS, QUESTION_KINDS, correctChoices, findProblems, newQuestionId, textHash } from "./logic.ts";
 import type { ProblemCode, QuestionKind, QuizData, QuizQuestion } from "./logic.ts";
-import { parseDecimal, questionImage } from "./render.ts";
+import { parseDecimal } from "./render.ts";
 
 type Ctx = EditorContext<QuizData>;
 
@@ -131,47 +131,12 @@ function questionEditor(q: QuizQuestion, i: number, ctx: Ctx, problem: boolean) 
         .value=${q.text}
         @change=${(e: Event) => ctx.update(setQuestionText(data, i, inputValue(e)))}
       ></textarea>
-      ${imageEditor(q, i, ctx)}
+      ${imageField(q.image, ctx.images, (image) => {
+        const next = image?.key === q.image?.key && image ? setImageAlt(data, i, image.alt) : setImage(data, i, image?.key ?? null);
+        ctx.update(next);
+      })}
       ${answerEditor(q, i, ctx)}
     </li>
-  `;
-}
-
-function imageEditor(q: QuizQuestion, i: number, ctx: Ctx) {
-  const { data } = ctx;
-  // The core scales, encodes and stores the picture; on failure it shows the reason itself.
-  const pick = (e: Event) => {
-    const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = "";
-    if (file) ctx.images.add(file).then((key) => ctx.update(setImage(data, i, key)), () => {});
-  };
-  const fileButton = (label: MessageKey) => html`<label class="button secondary quiz-image-pick">
-    ${iconSvg(TOOL_ICONS.image, 18)}${t(label)}
-    <input type="file" accept="image/*" class="visually-hidden" @change=${pick} />
-  </label>`;
-  if (!q.image) return html`<div class="quiz-image-actions">${fileButton("quizImageAdd")}</div>`;
-  return html`
-    <div class="quiz-image-edit">
-      ${questionImage(q.image, ctx.images)}
-      <label class="field">
-        <span>${t("quizImageAlt")}</span>
-        <input
-          type="text"
-          required
-          maxlength=${IMAGE_LIMITS.maxAlt}
-          .value=${q.image.alt}
-          @change=${(e: Event) => ctx.update(setImageAlt(data, i, inputValue(e)))}
-        />
-        <span class="hint">${t("quizImageAltHint")}</span>
-      </label>
-      <div class="quiz-image-actions">
-        ${fileButton("quizImageReplace")}
-        <button type="button" class="secondary danger" @click=${() => ctx.update(setImage(data, i, null))}>
-          ${t("quizImageRemove")}
-        </button>
-      </div>
-    </div>
   `;
 }
 

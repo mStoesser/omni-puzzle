@@ -151,6 +151,7 @@ src/
     cipher/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     wordsearch/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     tents/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sliding/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -686,6 +687,31 @@ type TentsMove = { cells: number[]; mark: "." | "A" | "x" };           // ein St
   langes Drücken, Pfeiltasten); `gridEditor` kann mit `margin` Platz für Zahlen am Rand lassen; `CONFLICT_COLOR` liegt in
   `core/puzzle-theme.ts`, Zufall mit Startwert in `core/random.ts`.
 - **Theme-Rollen:** `board` Wiese, `line` Linien, `wall` Bäume, `figure` Zahlen, `piece` Zelte, `accent` markierte Wiese.
+
+### Schiebepuzzle (`sliding`, seit M66)
+
+```ts
+type SlidingData = {
+  width: number; height: number;   // 3–5
+  start: number[];                 // Kachel je Feld, 0 = Lücke
+  image?: ImageRef;                // Foto statt Zahlen (core/images.ts)
+  numbers?: true;                  // Zahlen auf dem Foto
+};
+type SlidingState = { tiles: number[] };
+type SlidingMove = { cell: number };  // diese Kachel und alle dazwischen rutschen zur Lücke; zählt als ein Zug
+```
+
+- `validate` prüft über die Parität der Anordnung, ob das Brett lösbar ist (`solvable`, gegen alle Stellungen von 3×2
+  getestet). Der Editor mischt durch echte Züge, unlösbare Bretter entstehen dort also nicht.
+- **Solver:** Der kürzeste Weg ist bei großen Brettern viel zu teuer. `solve` geht vor wie ein Mensch: erst die oberen
+  Zeilen, dann die linken Spalten, jede Kachel auf dem kürzesten Weg, der Fertiges stehen lässt, am Ende die letzten
+  2×3 zusammen; ab 14 Zügen vor dem Ziel den kürzesten Weg. Das klappt immer (höchstens einige Millisekunden) und ist von jedem Zustand aus die Fortsetzung
+  desselben Wegs. Weil er nicht der kürzeste ist, gibt es `measure` und damit keine kleinste Zugzahl. Die Rangliste
+  zählt trotzdem Züge.
+- **Stufe:** nach der Länge dieses Wegs, bis 20 leicht, bis 60 mittel.
+- **Foto:** Es wird mittig zugeschnitten; jede Kachel zeigt ihren Ausschnitt. Fehlt es (Teilen-Link, Kartenvorschau),
+  stehen Zahlen darauf. Bildauswahl und Anzeige teilt sich der Typ mit dem Quiz (`ui/components/image-field.ts`).
+- **Theme-Rollen:** `board` Brett, `line` Rahmen, `piece` Kacheln.
 
 ### Nonogramm (`nonogram`, seit M22)
 

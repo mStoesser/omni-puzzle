@@ -17,6 +17,14 @@ export type ImageType = "image/webp" | "image/jpeg";
 /** A picture in a puzzle; `alt` is required (accessibility, and shown instead of the image in share links). */
 export type ImageRef = { key: string; alt: string };
 
+/** Checks an untrusted reference and returns a clean copy; throws if it is malformed. An empty alt text is allowed (drafts). */
+export function parseImageRef(raw: unknown): ImageRef {
+  const { key, alt } = (raw ?? {}) as Partial<Record<keyof ImageRef, unknown>>;
+  if (typeof key !== "string" || !IMAGE_KEY.test(key)) throw new Error("image");
+  if (typeof alt !== "string" || alt.length > IMAGE_LIMITS.maxAlt) throw new Error("image alt");
+  return { key, alt };
+}
+
 export function imageKey(bytes: Uint8Array): string {
   return sha256Bytes(bytes);
 }
