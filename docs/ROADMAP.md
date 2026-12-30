@@ -1385,7 +1385,15 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [ ] Dein Test: Desktop und Handy.
 
 ### M56 – Escape-Raum: Inventar
-- [ ] Gegenstände einsammeln und auf Flächen benutzen. Format und Bedienung vor der Umsetzung festlegen.
+- [x] Festgelegt: Ein Gegenstand (`things`: Name, Symbol, optional Text) hängt an Schaltern. Er ist im Inventar, sobald
+  sein Schalter „gefunden“ an ist, und verschwindet daraus, wenn ein zweiter Schalter „verbraucht“ angeht. So bleiben
+  Spielstand, Sync und gemeinsames Spielen unverändert (Schalter gehen nur an, eine Gruppe teilt sich das Inventar), und
+  im Raumbild verschwindet der Gegenstand mit demselben Schalter (M55). Eine Fläche kann einen Gegenstand brauchen
+  (`needs`). Bedienung: Gegenstand im Inventar antippen, dann die Fläche; ohne ihn erscheint ein Text.
+- [x] Format (neue Version), Logik, Prüfung, Verweise; Spielansicht mit Inventar; Editor; Runde (Logik
+  getestet, noch nicht zu zweit im Browser).
+- [x] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy, einmal zu zweit in einer Runde.
 
 ## Irgendwann
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln

@@ -17,10 +17,11 @@ import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.t
 export const ROOM_FORMAT = 1;
 /**
  * The newest version this app reads. A room is stored with the lowest version that holds its data (`roomVersion`):
- * version 2 (M49) only for rooms with a picture built from parts, version 3 (M55) for items with states or a light. So older apps still open all other rooms, and their
+ * version 2 (M49) only for rooms with a picture built from parts, version 3 (M55) for items with states or a light,
+ * version 4 (M56) with an inventory. So older apps still open all other rooms, and their
  * save keys (which include the version) stay the same.
  */
-export const ROOM_VERSION = 3;
+export const ROOM_VERSION = 4;
 
 export type EscapeRoomMeta = {
   title: string;
@@ -53,10 +54,23 @@ export type EscapeRoomData = {
   puzzles: readonly EmbeddedPuzzle[];
   locks: readonly Lock[];
   views: readonly View[];
+  things?: readonly Thing[]; // M56; missing = no inventory (so older rooms keep their save key)
 };
 
 /** A switch with a name for the editor. It only ever turns on (see Shared). */
 export type Flag = { id: string; name: string };
+
+/**
+ * M56: something to carry. It follows switches, so nothing new is saved or shared: it is in the inventory once `have` is
+ * on, until `used` is on (missing = never used up). `text` is shown when it is chosen, e.g. what a note says.
+ */
+export type Thing = { id: string; name: string; icon: string; have: string; used?: string; text?: string };
+
+/** The symbols of things (drawn in ui/thing-icons.ts). Kept forever, like the parts of the room builder. */
+export const THING_ICONS = ["key", "card", "note", "crowbar", "torch", "coin", "gem", "fuse", "book", "bottle"] as const;
+
+/** A tap area that only works with a thing; `text` is shown without it (missing = a standard text). */
+export type Need = { thing: string; text?: string };
 
 /** One room: a 16:9 picture with tap areas. */
 export type Scene = {
@@ -87,6 +101,7 @@ export type Spot = {
   rect: Rect;
   when: readonly Condition[]; // all must hold; empty = always
   action: readonly Effect[];
+  needs?: Need; // M56
 };
 
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -123,6 +138,7 @@ export const ROOM_LIMITS = {
   locks: 30,
   views: 50,
   flags: 64,
+  things: 20,
   effects: 8, // per list
   conditions: 4, // per spot
   hints: 5, // per scene
@@ -202,8 +218,9 @@ function imageRef(value: unknown, path: string): ImageRef {
   fail(path);
 }
 
-/** The lowest version that holds this data: 3 with states or a light (M55), 2 if some picture is built from parts (M49), else 1. */
+/** The lowest version that holds this data: 4 with an inventory (M56), 3 with states or a light (M55), 2 if some picture is built from parts (M49), else 1. */
 export function roomVersion(data: EscapeRoomData): number {
+  if ((data.things ?? []).length > 0) return 4; // tap areas can only need existing things
   const stateful = (image: ImageRef | undefined) => image !== undefined && "compose" in image && hasStates(image.compose);
   if (data.scenes.some((s) => s.light !== undefined || stateful(s.image)) || data.views.some((v) => stateful(v.image))) return 3;
   const composed = (image: ImageRef | undefined) => image !== undefined && "compose" in image;
@@ -217,7 +234,7 @@ function rect(value: unknown, path: string): Rect {
   return { x: x!, y: y!, w: w!, h: h! };
 }
 
-type Refs = { scenes: Set<string>; puzzles: Set<string>; locks: Set<string>; views: Set<string>; flags: Set<string> };
+type Refs = { scenes: Set<string>; puzzles: Set<string>; locks: Set<string>; views: Set<string>; flags: Set<string>; things: Set<string> };
 
 /** `opening`: whether the list may open puzzles and locks (spot actions) or only views (onSolve, onOpen). */
 function effects(value: unknown, refs: Refs, opening: boolean, path: string): Effect[] {
@@ -319,6 +336,7 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
   const rawLocks = list(raw.locks, ROOM_LIMITS.locks, "locks");
   const rawViews = list(raw.views, ROOM_LIMITS.views, "views");
   const rawFlags = list(raw.flags, ROOM_LIMITS.flags, "flags");
+  const rawThings = list(raw.things ?? [], ROOM_LIMITS.things, "things");
   if (rawScenes.length === 0) fail("scenes");
   const idOf = (item: unknown, path: string) => (isRecord(item) ? { id: id(item.id, path) } : fail(path));
 
@@ -329,6 +347,7 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
     locks: uniqueIds(rawLocks.map((s, i) => idOf(s, `locks.${i}`)), "locks"),
     views: uniqueIds(rawViews.map((s, i) => idOf(s, `views.${i}`)), "views"),
     flags: uniqueIds(rawFlags.map((s, i) => idOf(s, `flags.${i}`)), "flags"),
+    things: uniqueIds(rawThings.map((s, i) => idOf(s, `things.${i}`)), "things"),
   };
 
   /** The switches a look depends on must exist. */
@@ -344,6 +363,21 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
   const flags = rawFlags.map((f, i) => {
     const r = f as Record<string, unknown>;
     return { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `flags.${i}.name`) };
+  });
+
+  const things = rawThings.map((x, i): Thing => {
+    const r = x as Record<string, unknown>;
+    const at = `things.${i}`;
+    const flag = (value: unknown) => {
+      const f = id(value, at);
+      return refs.flags.has(f) ? f : fail(at);
+    };
+    // Icons only need the right shape: a newer app may have more.
+    const thing: Thing = { id: r.id as string, name: requiredText(r.name, ROOM_LIMITS.name, `${at}.name`), icon: id(r.icon, `${at}.icon`), have: flag(r.have) };
+    if (r.used !== undefined) thing.used = flag(r.used);
+    const body = optionalText(r.text, ROOM_LIMITS.text, `${at}.text`);
+    if (body !== undefined) thing.text = body;
+    return thing;
   });
 
   const views = rawViews.map((v, i): View => {
@@ -397,7 +431,16 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
       });
       const action = effects(sp.action, refs, true, `${spotAt}.action`);
       if (!draft && action.length === 0) fail(`${spotAt}.action`);
-      return { id: id(sp.id, spotAt), label: requiredText(sp.label, ROOM_LIMITS.label, `${spotAt}.label`), rect: rect(sp.rect, `${spotAt}.rect`), when, action };
+      const spot: Spot = { id: id(sp.id, spotAt), label: requiredText(sp.label, ROOM_LIMITS.label, `${spotAt}.label`), rect: rect(sp.rect, `${spotAt}.rect`), when, action };
+      if (sp.needs !== undefined) {
+        const needsAt = `${spotAt}.needs`;
+        if (!isRecord(sp.needs)) fail(needsAt);
+        const thing = id(sp.needs.thing, needsAt);
+        if (!refs.things.has(thing)) fail(needsAt);
+        const missing = optionalText(sp.needs.text, ROOM_LIMITS.hint, needsAt);
+        spot.needs = missing === undefined ? { thing } : { thing, text: missing };
+      }
+      return spot;
     });
     uniqueIds(spots, `${at}.spots`);
     const hints = list(r.hints ?? [], ROOM_LIMITS.hints, `${at}.hints`).map((h, k) => requiredText(h, ROOM_LIMITS.hint, `${at}.hints.${k}`));
@@ -418,6 +461,7 @@ function roomData<T extends AnyPuzzleRules>(raw: unknown, registry: Registry<T>,
   const data: EscapeRoomData = { start, flags, scenes, puzzles, locks, views };
   const intro = optionalText(raw.intro, ROOM_LIMITS.story, "intro");
   const victory = optionalText(raw.victory, ROOM_LIMITS.story, "victory");
+  if (things.length > 0) data.things = things;
   if (intro !== undefined) data.intro = intro;
   if (victory !== undefined) data.victory = victory;
   return data;
@@ -451,7 +495,7 @@ export type Progress = { scene: string; shared: Shared };
 
 /** Everything that changes the progress. Moves inside a puzzle are not events, only that it was solved. */
 export type RoomEvent =
-  | { kind: "spot"; spot: string } // tapped in the current scene
+  | { kind: "spot"; spot: string; thing?: string } // tapped in the current scene, with a thing in hand (M56)
   | { kind: "solved"; puzzle: string }
   | { kind: "code"; lock: string; code: string };
 
@@ -484,6 +528,22 @@ export function conditionsHold(when: readonly Condition[], shared: Shared): bool
   return when.every((c) => shared.flags.includes(c.flag) === c.on);
 }
 
+/** What is in the inventory (M56), in the order of the room's list. */
+export function inventory(data: EscapeRoomData, shared: Shared): Thing[] {
+  return (data.things ?? []).filter((x) => shared.flags.includes(x.have) && !(x.used !== undefined && shared.flags.includes(x.used)));
+}
+
+/**
+ * Whether a tap area gets what it needs: the thing in hand – or it is used up. Then the work is done: a door the key
+ * opened stays open, and using something up can never lock anyone out.
+ */
+export function needMet(data: EscapeRoomData, shared: Shared, spot: Spot, thing: string | undefined): boolean {
+  if (!spot.needs) return true;
+  const needed = data.things?.find((x) => x.id === spot.needs!.thing);
+  if (needed?.used !== undefined && shared.flags.includes(needed.used)) return true;
+  return thing === spot.needs.thing && inventory(data, shared).some((x) => x.id === thing);
+}
+
 /** The tap areas of the current scene that can be tapped now. */
 export function activeSpots(data: EscapeRoomData, progress: Progress): Spot[] {
   const scene = data.scenes.find((s) => s.id === progress.scene);
@@ -492,11 +552,16 @@ export function activeSpots(data: EscapeRoomData, progress: Progress): Spot[] {
 
 /**
  * Whether a puzzle or lock can be open now: some active tap area in any scene opens it. Any scene, because in a group
- * another player may stand elsewhere; the room's switches decide.
+ * another player may stand elsewhere; the room's switches decide. A needed thing must have been found; it may be used
+ * up by now, also by the tap that opened the lock.
  */
 function canOpen(data: EscapeRoomData, shared: Shared, kind: "puzzle" | "lock", target: string): boolean {
   const opens = (e: Effect) => (kind === "puzzle" ? e.do === "puzzle" && e.puzzle === target : e.do === "lock" && e.lock === target);
-  return data.scenes.some((scene) => scene.spots.some((spot) => conditionsHold(spot.when, shared) && spot.action.some(opens)));
+  const found = ({ needs }: Spot) => {
+    const thing = needs && data.things?.find((x) => x.id === needs.thing);
+    return !thing || [thing.have, thing.used].some((f) => f !== undefined && shared.flags.includes(f));
+  };
+  return data.scenes.some((scene) => scene.spots.some((spot) => conditionsHold(spot.when, shared) && found(spot) && spot.action.some(opens)));
 }
 
 function runEffects(data: EscapeRoomData, progress: Progress, list: readonly Effect[]): { progress: Progress; open: Opening | null } {
@@ -542,7 +607,7 @@ export function applyEvent(data: EscapeRoomData, progress: Progress, event: Room
   switch (event.kind) {
     case "spot": {
       const spot = activeSpots(data, progress).find((s) => s.id === event.spot);
-      if (!spot) return refused;
+      if (!spot || !needMet(data, progress.shared, spot, event.thing)) return refused;
       return { ...runEffects(data, progress, spot.action), accepted: true };
     }
     case "solved": {

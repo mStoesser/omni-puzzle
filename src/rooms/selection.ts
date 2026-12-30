@@ -13,6 +13,8 @@ export type Selection =
   | { kind: "view"; id: string; item: number | null }
   /** The switches overview; `flag` = the one to highlight. */
   | { kind: "flags"; flag: string | null }
+  /** The things overview (M56); `thing` = the one to highlight. */
+  | { kind: "things"; thing: string | null }
   | { kind: "story" };
 
 export type SelectionKind = Selection["kind"];
@@ -50,6 +52,8 @@ export function validSelection(data: EscapeRoomData, sel: Selection | null): Sel
       return has(data.locks, sel.id) ? sel : null;
     case "flags":
       return sel.flag === null || has(data.flags, sel.flag) ? sel : { kind: "flags", flag: null };
+    case "things":
+      return sel.thing === null || has(data.things ?? [], sel.thing) ? sel : { kind: "things", thing: null };
     case "story":
       return sel;
   }
@@ -74,6 +78,7 @@ export function sameTarget(a: Selection | null, b: Selection | null): boolean {
     case "view":
       return a.id === (b as typeof a).id;
     case "flags":
+    case "things":
     case "story":
       return true;
   }

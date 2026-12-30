@@ -123,8 +123,9 @@ src/
     fullscreen.ts         # Browser-Vollbild und Wake Lock (M41)
     room-images.ts        # Standardbilder für Escape-Räume als SVG (M44)
     room-parts.ts         # Bauteile des Raumbaukastens als SVG (M49)
+    thing-icons.ts        # Symbole der Gegenstände im Inventar (M56)
     room-chunk.ts         # alles für Escape-Räume, per import() nachgeladen (M44)
-    views/room-editor/    # Escape-Raum-Editor (M50): index, topbar, outline, stage, inspector*, effect-chain, check-panel, states (M55) …
+    views/room-editor/    # Escape-Raum-Editor (M50): index, topbar, outline, stage, inspector*, effect-chain, check-panel, states (M55), things (M56) …
     tokens-escape.css     # ergänzende Tokens des Escape-Raum-Editors (M50)
     room-editor.css       # Styles des Escape-Raum-Editors, nach styles.css eingebunden (M50)
     components/press-guard.ts  # Klick nur, wenn der Druck auf dem Knopf begann (Knöpfe, die beim Lösen erscheinen)
@@ -1537,8 +1538,8 @@ seiner Räume eine *scene* (in der Oberfläche „Raum“).
   erste Teil des Platzes bzw. die Standardfarbe, ein unbekannter Gegenstand fehlt. So braucht ein neues Teil keine neue
   Formatversion. Veröffentlichen nimmt nur bekannte Teile (`unknownParts`, sonst `invalid-document`), weil der Server
   immer die neueste Version hat.
-- **Version:** `ROOM_VERSION` war mit M49 2 (seit M55 3), aber ein Raum wird mit der niedrigsten Version gespeichert, die seine Daten fasst
-  (`roomVersion`): 2 nur mit gebautem Bild, 3 mit Zuständen oder Licht. Der Spielstand-Schlüssel enthält die Version; ein pauschaler Wechsel auf 2
+- **Version:** `ROOM_VERSION` war mit M49 2 (seit M55 3, seit M56 4), aber ein Raum wird mit der niedrigsten Version gespeichert, die seine Daten fasst
+  (`roomVersion`): 2 nur mit gebautem Bild, 3 mit Zuständen oder Licht, 4 mit Inventar. Der Spielstand-Schlüssel enthält die Version; ein pauschaler Wechsel auf 2
   hätte alle Spielstände und die Verbindung zu veröffentlichten Räumen (Inhaltsschlüssel) gekappt. Ältere Apps öffnen
   weiter alle Räume ohne gebautes Bild und melden bei den anderen „neuere Version“. `roomSaveKey` rechnet die Version
   aus den Daten, nicht aus dem Feld, und der Editor setzt sie bei jeder Änderung.
@@ -1619,6 +1620,27 @@ für „Woher kennen Spieler den Code?“ nutzt.
 - **Editor:** Auswahlfelder „Zustand am Anfang“ und „Mit Schalter ändern“ (`states.ts`). Gezeigt wird der Anfang; ein
   verschwundener Gegenstand ist blass zu sehen, damit man ihn noch greifen kann, und das Licht ist schwächer. „Abgefragt in“ bei den
   Schaltern nennt auch Gegenstände und Licht (`lookRefs`); ein gelöschter Schalter nimmt seine Änderungen mit.
+
+### Inventar im Escape-Raum (M56)
+
+- **`things`** `{ id, name, icon, have, used?, text? }`: im Inventar, sobald der Schalter `have` an ist, bis `used` angeht
+  (`inventory`). Gespeichert, synchronisiert und geteilt werden nur die Schalter; eine Runde hat deshalb ein gemeinsames
+  Inventar. Höchstens 20, Symbole in `THING_ICONS`. Ohne Gegenstände fehlt das Feld, der Spielstand-Schlüssel alter
+  Räume bleibt gleich.
+- **`needs`** `{ thing, text? }` an einer Fläche: Das Ereignis `spot` trägt den Gegenstand in der Hand (`thing`), `needMet`
+  prüft ihn. Ist er schon verbraucht, wirkt die Fläche ohne ihn: Die aufgeschlossene Tür bleibt offen, und niemand kann
+  sich aussperren. Ein Schloss oder Rätsel hinter so einer Fläche geht erst, wenn der Gegenstand gefunden wurde
+  (`canOpen`).
+- **Prüfung:** Die Suche benutzt an jeder Fläche den richtigen Gegenstand, sobald er gefunden ist. Codes in Texten von
+  Gegenständen gelten als auffindbar.
+- **Spiel:** Das Inventar steht neben dem Bild (im Hochformat darunter), nur in Räumen mit Gegenständen. Antippen nimmt einen
+  Gegenstand in die Hand und zeigt seinen Text, der nächste Tipp auf eine Fläche benutzt ihn. Was man in der Hand hat
+  (`held`), steht nur im Speicher.
+- **Editor:** Abschnitt „Inventar“ in der Struktur und Karte „Braucht Gegenstand“ an der Fläche (`things.ts`). Ein neuer
+  Gegenstand bringt seinen Schalter „… gefunden“ mit; der wird mit umbenannt, solange er noch so heißt. Löscht man den
+  Schalter, verschwindet auch der Gegenstand.
+- **Server:** `publish` und `round` müssen mit dieser Version laufen, bevor Räume mit Inventar veröffentlicht oder gemeinsam
+  gespielt werden. Eine Migration ist nicht nötig.
 
 ### Lösung im Editor ansehen (M52)
 

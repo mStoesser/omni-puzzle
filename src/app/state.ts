@@ -67,6 +67,9 @@ export type RoomState = {
   hintsOpen: boolean;
   sceneText: boolean;
   spotsVisible: boolean;
+  held: string | null; // M56: the thing in hand (its id)
+  heldNote: boolean; // its text is shown; closing it keeps the thing in hand, the note may cover a tap area
+  say: string | null; // M56: what was just found, or why a tap area does not work yet
   /** Test play from the editor (M45): nothing is saved; a victory from the start verifies exactly `data`. */
   test: { fromStart: boolean; data: EscapeRoomData } | null;
   source: RoomSource;

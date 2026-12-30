@@ -11,7 +11,7 @@ import type { AnyPuzzleRules, PuzzleLang } from "../core/types.ts";
 import { checkEscapeRoom } from "./check.ts";
 import { LIGHTS, atStart, unknownParts } from "./compose.ts";
 import { roomImageKeys } from "./edit.ts";
-import { ROOM_LIMITS, loadEscapeRoom } from "./logic.ts";
+import { ROOM_LIMITS, THING_ICONS, loadEscapeRoom } from "./logic.ts";
 import type { EscapeRoomDocument, EscapeRoomMeta, ImageRef } from "./logic.ts";
 import { roomContentKey } from "./save.ts";
 
@@ -79,6 +79,7 @@ export function prepareRoomPublication<T extends AnyPuzzleRules>(input: unknown,
     const moods = [light?.state, ...(light?.changes ?? []).map((c) => c.state)];
     if (moods.some((m) => m !== undefined && !(LIGHTS as readonly string[]).includes(m))) throw new PublishError("invalid-document", "unknown light");
   }
+  if (doc.data.things?.some((x) => !(THING_ICONS as readonly string[]).includes(x.icon))) throw new PublishError("invalid-document", "unknown icon");
   if (doc.meta.verified !== true) throw new PublishError("not-verified");
 
   const solvers = doc.data.puzzles.filter((p) => registry.get(p.doc.type)?.solve).length;

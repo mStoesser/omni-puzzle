@@ -131,6 +131,9 @@ export async function startRoom(
     hintsOpen: false,
     sceneText: save.introSeen,
     spotsVisible: false,
+    held: null,
+    heldNote: false,
+    say: null,
     test: null,
     source,
     infoOpen: false,
@@ -218,7 +221,13 @@ export function updateRoomSave(change: (save: RoomSave) => RoomSave) {
   if (!room) return;
   const save = change(room.save);
   if (save === room.save) return;
-  setRoom((r) => ({ ...r, save }));
+  // M56: say what was just found (by this player, or by another one in a round).
+  const { data } = room.doc;
+  const had = new Set(rooms().inventory(data, room.save.progress.shared).map((x) => x.id));
+  const found = rooms().inventory(data, save.progress.shared).filter((x) => !had.has(x.id));
+  const say = found.length > 0 ? t("roomThingFound", { name: found.map((x) => x.name).join(", ") }) : null;
+  setRoom((r) => ({ ...r, save, say: say ?? r.say }));
+  if (say) setTimeout(() => setRoom((r) => (r.say === say ? { ...r, say: null } : r)), 5000);
   if (room.test) {
     // Test play saves nothing; winning from the start verifies the room (M45).
     const editor = store.get().roomEditor;
@@ -311,7 +320,28 @@ export function tickRoom() {
 let spotsTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const roomActions = {
-  tap: (spot: string) => void roomEvent({ kind: "spot", spot }),
+  tap: (id: string) => {
+    const room = store.get().room;
+    if (!room) return;
+    const { data } = room.doc;
+    const { progress } = room.save;
+    const spot = rooms().activeSpots(data, progress).find((s) => s.id === id);
+    if (!spot) return;
+    setRoom((r) => ({ ...r, say: null }));
+    if (!spot.needs) return void roomEvent({ kind: "spot", spot: id });
+    // M56: the thing in hand only matters where one is needed.
+    const thing = room.held ?? undefined;
+    if (!rooms().needMet(data, progress.shared, spot, thing)) {
+      const holds = rooms().inventory(data, progress.shared).some((x) => x.id === thing);
+      setRoom((r) => ({ ...r, say: holds ? t("roomNeedWrong") : (spot.needs?.text ?? t("roomNeedMissing")) }));
+      if (store.get().feedback) giveFeedback("invalid");
+      return;
+    }
+    if (roomEvent({ kind: "spot", spot: id, ...(thing ? { thing } : {}) })) setRoom((r) => ({ ...r, held: null }));
+  },
+  /** Takes a thing in hand, or puts it back. */
+  hold: (id: string) => setRoom((r) => ({ ...r, held: r.held === id ? null : id, heldNote: true, say: null })),
+  dismissSay: () => setRoom((r) => ({ ...r, say: null, heldNote: false, sceneText: false })),
   closeOpen: () => setRoom((r) => ({ ...r, open: null, lock: { input: "", wrong: false } })),
   setCode: (input: string) => setRoom((r) => ({ ...r, lock: { input, wrong: false } })),
   submitCode: () => {
@@ -354,7 +384,7 @@ export const roomActions = {
     if (!room.save.progress.shared.won && !confirm(t("roomRestartConfirm"))) return;
     // resetAt (M48): this new game wins over the old one on the other devices.
     updateRoomSave(() => ({ ...rooms().newRoomSave(room.doc.data, Date.now()), resetAt: Date.now() }));
-    setRoom((r) => ({ ...r, open: null, puzzle: null, pendingOpen: null, hintsOpen: false, sceneText: r.save.introSeen, lock: { input: "", wrong: false } }));
+    setRoom((r) => ({ ...r, open: null, puzzle: null, pendingOpen: null, hintsOpen: false, held: null, say: null, sceneText: r.save.introSeen, lock: { input: "", wrong: false } }));
     tickRoom();
   },
   hideBrowserBars: () => hideBrowserBars(),
@@ -414,6 +444,9 @@ export function roomModel(state: AppState, room: RoomState): RoomViewModel {
     hintsOpen: room.hintsOpen,
     sceneText: room.sceneText,
     spotsVisible: room.spotsVisible,
+    held: room.held,
+    heldNote: room.heldNote,
+    say: room.say,
     elapsedMs: save.wonAfterMs ?? (save.introSeen ? Math.max(0, Date.now() - save.startedAt) : 0),
     canHideBrowserBars: canHideBrowserBars(),
     images: source.kind === "published" ? publishedImages(source.room.id) : localImages,

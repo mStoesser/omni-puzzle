@@ -12,7 +12,7 @@ import { named, objectName, spotName } from "./names.ts";
 import type { RoomEditorActions, RoomEditorModel } from "./types.ts";
 
 /** Objects in the structure that can be renamed, duplicated and deleted. */
-export type ObjectRef = { kind: "scene"; id: string } | { kind: "spot"; scene: string; spot: string } | { kind: "puzzle" | "lock" | "view" | "flag"; id: string };
+export type ObjectRef = { kind: "scene"; id: string } | { kind: "spot"; scene: string; spot: string } | { kind: "puzzle" | "lock" | "view" | "flag" | "thing"; id: string };
 
 /** Runs an edit that adds something and returns the new id ("" when a limit is reached). */
 function adding(actions: RoomEditorActions, add: (d: EscapeRoomData) => { data: EscapeRoomData; id: string }, group?: string): string {
@@ -44,6 +44,8 @@ export function selectionOf(o: ObjectRef): Selection | null {
       return { kind: "view", id: o.id, item: null };
     case "flag":
       return { kind: "flags", flag: o.id };
+    case "thing":
+      return { kind: "things", thing: o.id };
     default:
       return { kind: o.kind, id: o.id };
   }
@@ -90,6 +92,8 @@ export function duplicate(model: RoomEditorModel, actions: RoomEditorActions, o:
       if (id) actions.select({ kind: "flags", flag: id });
       return;
     }
+    case "thing":
+      return; // a second thing needs its own switch: add a new one instead
   }
 }
 
@@ -113,9 +117,9 @@ export function remove(model: RoomEditorModel, actions: RoomEditorActions, o: Ob
     }
     default: {
       if (ask && !confirmDelete(objectName(data, o.kind, o.id), refCount(model.refs, o.kind, o.id))) return false;
-      const run = { puzzle: edit.removePuzzle, lock: edit.removeLock, view: edit.removeView, flag: edit.removeFlag }[o.kind];
+      const run = { puzzle: edit.removePuzzle, lock: edit.removeLock, view: edit.removeView, flag: edit.removeFlag, thing: edit.removeThing }[o.kind];
       actions.change((d) => run(d, o.id));
-      actions.select(o.kind === "flag" ? { kind: "flags", flag: null } : null);
+      actions.select(o.kind === "flag" ? { kind: "flags", flag: null } : o.kind === "thing" ? { kind: "things", thing: null } : null);
       return true;
     }
   }
@@ -141,6 +145,22 @@ export function addView(actions: RoomEditorActions, select = true, group?: strin
 export function addFlag(actions: RoomEditorActions, select = true, group?: string): string {
   const id = adding(actions, (d) => edit.addFlag(d, t("roomEdNewFlag", { n: d.flags.length + 1 })), group);
   if (id && select) actions.select({ kind: "flags", flag: id });
+  return id;
+}
+
+/** A thing comes with its own switch "found" (M56), so both limits count. */
+export const canAddThing = (data: EscapeRoomData) => (data.things ?? []).length < ROOM_LIMITS.things && data.flags.length < ROOM_LIMITS.flags;
+
+export function addThing(actions: RoomEditorActions, select = true, group?: string): string {
+  const id = adding(
+    actions,
+    (d) => {
+      const name = t("roomEdNewThing", { n: (d.things ?? []).length + 1 });
+      return edit.addThing(d, name, t("roomEdThingFlag", { name }).slice(0, ROOM_LIMITS.name));
+    },
+    group,
+  );
+  if (id && select) actions.select({ kind: "things", thing: id });
   return id;
 }
 

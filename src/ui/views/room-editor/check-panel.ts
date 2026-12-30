@@ -52,6 +52,9 @@ export function showIssue(actions: RoomEditorActions, issue: Issue) {
     case "flag":
       actions.select({ kind: "flags", flag: target.id });
       return;
+    case "thing":
+      actions.select({ kind: "things", thing: target.id });
+      return;
     case "view":
       actions.select({ kind: "view", id: target.id, item: null });
       return;

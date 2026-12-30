@@ -6,16 +6,20 @@ import type { Stateful } from "./compose.ts";
 import type { Effect, EscapeRoomData, ImageRef } from "./logic.ts";
 
 /** What can be pointed to. */
-export type TargetKind = "scene" | "puzzle" | "lock" | "view" | "flag";
+export type TargetKind = "scene" | "puzzle" | "lock" | "view" | "flag" | "thing";
 
 /** Where a reference comes from: a tap area's action or condition, a puzzle's `onSolve`, a lock's `onOpen`. */
 export type RefSource = { kind: "spot"; scene: string; spot: string } | { kind: "puzzle"; id: string } | { kind: "lock"; id: string };
 
-/** Switches only (M55): an item of a built picture (of a scene or view) or the light of a scene changes with it. */
-export type LookSource = { kind: "item"; owner: "scene" | "view"; id: string; item: number } | { kind: "light"; id: string };
+/**
+ * Switches only (M55): an item of a built picture (of a scene or view) or the light of a scene changes
+ * with it, or a thing is found or used up (M56). */
+export type LookSource = { kind: "item"; owner: "scene" | "view"; id: string; item: number } | { kind: "light"; id: string } | { kind: "thing"; id: string };
 
-/** One reference: an effect in the source's list, or (switches only) a condition of a tap area or a look that changes. */
-export type RefUse = { source: LookSource; via: "look" } | { source: RefSource; via: "effect" } | { source: RefSource & { kind: "spot" }; via: "condition"; on: boolean };
+/**
+ * One reference: an effect in the source's list, or (switches only) a condition of a tap area or a look that changes;
+ * things: the tap areas that need them. */
+export type RefUse = { source: RefSource & { kind: "spot" }; via: "need" } | { source: LookSource; via: "look" } | { source: RefSource; via: "effect" } | { source: RefSource & { kind: "spot" }; via: "condition"; on: boolean };
 
 export type RefIndex = ReadonlyMap<string, readonly RefUse[]>;
 
@@ -59,6 +63,7 @@ export function buildRefs(data: EscapeRoomData): RefIndex {
   const addImage = (image: ImageRef | undefined, owner: "scene" | "view", id: string) => {
     if (image && "compose" in image) image.compose.items.forEach((of, item) => addLook(of, { kind: "item", owner, id, item }));
   };
+  for (const thing of data.things ?? []) for (const flag of new Set([thing.have, thing.used])) if (flag !== undefined) add("flag", flag, { source: { kind: "thing", id: thing.id }, via: "look" });
   for (const view of data.views) addImage(view.image, "view", view.id);
   for (const scene of data.scenes) {
     addImage(scene.image, "scene", scene.id);
@@ -66,6 +71,7 @@ export function buildRefs(data: EscapeRoomData): RefIndex {
     for (const spot of scene.spots) {
       const source = { kind: "spot", scene: scene.id, spot: spot.id } as const;
       addEffects(spot.action, source);
+      if (spot.needs) add("thing", spot.needs.thing, { source, via: "need" });
       for (const c of spot.when) add("flag", c.flag, { source, via: "condition", on: c.on });
     }
   }
@@ -89,7 +95,12 @@ export function conditionRefs(index: RefIndex, flag: string): readonly { scene: 
   return refsTo(index, "flag", flag).flatMap((use) => (use.via === "condition" ? [{ scene: use.source.scene, spot: use.source.spot, on: use.on }] : []));
 }
 
-/** What looks different with a switch: items of built pictures and the light of scenes (M55). */
+/** The tap areas that need a thing (M56). */
+export function needRefs(index: RefIndex, thing: string): readonly { scene: string; spot: string }[] {
+  return refsTo(index, "thing", thing).flatMap((use) => (use.via === "need" ? [{ scene: use.source.scene, spot: use.source.spot }] : []));
+}
+
+/** What looks different with a switch: items of built pictures, the light of scenes (M55), things (M56). */
 export function lookRefs(index: RefIndex, flag: string): readonly LookSource[] {
   return refsTo(index, "flag", flag).flatMap((use) => (use.via === "look" ? [use.source] : []));
 }

@@ -4,9 +4,9 @@
 import { t } from "../../../i18n/t.ts";
 import type { MessageKey } from "../../../i18n/t.ts";
 import type { IconName } from "../../icons.ts";
-import type { BUILTIN_IMAGES, Effect, EscapeRoomData } from "../../../rooms/logic.ts";
+import type { BUILTIN_IMAGES, Effect, EscapeRoomData, THING_ICONS } from "../../../rooms/logic.ts";
 import type { ColorId, ItemPart, SurfaceSlot } from "../../../rooms/compose.ts";
-import type { RefSource } from "../../../rooms/refs.ts";
+import type { RefSource, TargetKind } from "../../../rooms/refs.ts";
 
 export const IMAGE_NAMES: Record<(typeof BUILTIN_IMAGES)[number], MessageKey> = {
   study: "roomImageStudy",
@@ -84,6 +84,24 @@ export function lightName(id: string): string {
   return Object.hasOwn(LIGHT_NAMES, id) ? t(LIGHT_NAMES[id]!) : id;
 }
 
+const THING_ICON_NAMES: Record<(typeof THING_ICONS)[number], MessageKey> = {
+  key: "roomThingKey",
+  card: "roomThingCard",
+  note: "roomThingNote",
+  crowbar: "roomThingCrowbar",
+  torch: "roomThingTorch",
+  coin: "roomThingCoin",
+  gem: "roomThingGem",
+  fuse: "roomThingFuse",
+  book: "roomThingBook",
+  bottle: "roomThingBottle",
+};
+
+/** A symbol of a thing (M56); unknown ones keep their id. */
+export function thingIconName(id: string): string {
+  return Object.hasOwn(THING_ICON_NAMES, id) ? t(THING_ICON_NAMES[id as keyof typeof THING_ICON_NAMES]) : id;
+}
+
 export const COLOR_NAMES: Record<ColorId, MessageKey> = {
   slate: "roomColorSlate",
   stone: "roomColorStone",
@@ -135,8 +153,8 @@ export function spotName(data: EscapeRoomData, scene: string, spot: string): str
   return named(data.scenes.find((s) => s.id === scene)?.spots.find((s) => s.id === spot)?.label ?? "");
 }
 
-export function objectName(data: EscapeRoomData, kind: "puzzle" | "lock" | "view" | "flag" | "scene", id: string): string {
-  const list: readonly { id: string; name: string }[] = { puzzle: data.puzzles, lock: data.locks, view: data.views, flag: data.flags, scene: data.scenes }[kind];
+export function objectName(data: EscapeRoomData, kind: TargetKind, id: string): string {
+  const list: readonly { id: string; name: string }[] = { puzzle: data.puzzles, lock: data.locks, view: data.views, flag: data.flags, scene: data.scenes, thing: data.things ?? [] }[kind];
   return named(list.find((x) => x.id === id)?.name ?? "");
 }
 

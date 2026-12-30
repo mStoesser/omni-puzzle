@@ -78,8 +78,8 @@ Einzelne Rätsel können ein Ergebnis zeigen (Code, Text oder Link), wenn man si
 Ein Point-and-Click-Escape-Spiel: Räume sind Hintergrundbilder (16:9), auf denen Klickbereiche liegen. Ein Tipp öffnet
 ein Rätsel, ein Code-Schloss, ein Detailbild oder einen Text, führt in einen anderen Raum oder zum Sieg. Schalter, die
 nur angehen, merken sich den Fortschritt und machen Bereiche abhängig davon sichtbar. Die Rätsel stecken im
-Escape-Raum selbst. Gegenstände im Raum und das Licht ändern sich mit Schaltern (M55). Gruppen können gemeinsam spielen,
-jeder am eigenen Handy (M47).
+Escape-Raum selbst. Gegenstände im Raum und das Licht ändern sich mit Schaltern (M55), Spieler finden Dinge und benutzen sie
+(Inventar, M56). Gruppen können gemeinsam spielen, jeder am eigenen Handy (M47).
 
 ### Warum genau diese drei für das MVP?
 Quiz (textbasiert, ohne Raster), Laser (Strahlberechnung, Drehen) und Rush Hour (Ziehen, Zustandssuche)

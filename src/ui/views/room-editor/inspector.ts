@@ -9,6 +9,7 @@ import { icon } from "../../icons.ts";
 import { chainSentence } from "./effect-chain.ts";
 import { flagsPanel, lockPanel, puzzlePanel, storyPanel, viewPanel } from "./inspector-objects.ts";
 import { areaPanel, picturePanel, scenePanel } from "./inspector-scene.ts";
+import { thingsPanel } from "./things.ts";
 import { EFFECT_LOOK, named, objectName } from "./names.ts";
 import * as ops from "./ops.ts";
 import type { RoomEditorActions, RoomEditorModel } from "./types.ts";
@@ -38,6 +39,8 @@ function content(model: RoomEditorModel, actions: RoomEditorActions) {
     }
     case "flags":
       return flagsPanel(model, actions, sel.flag);
+    case "things":
+      return thingsPanel(model, actions, sel.thing);
     case "story":
       return storyPanel(model, actions);
     default:

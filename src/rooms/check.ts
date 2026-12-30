@@ -3,7 +3,7 @@
 // knows every code; whether a code can really be found is only guessed from the texts ("lock-code-hidden").
 
 import type { Effect, EscapeRoomData, Opening, Progress, Spot } from "./logic.ts";
-import { activeSpots, applyEvent, normalizeCode, startProgress } from "./logic.ts";
+import { activeSpots, applyEvent, needMet, normalizeCode, startProgress } from "./logic.ts";
 
 export type RoomProblemCode =
   | "no-win" // no tap area, puzzle or lock leads to the victory
@@ -45,6 +45,8 @@ export function hiddenCodes(data: EscapeRoomData): string[] {
       ...data.views.map((v) => v.text),
       ...data.puzzles.map((p) => p.doc.meta.result),
       ...data.locks.map((l) => l.prompt),
+      ...(data.things ?? []).map((x) => x.text),
+      ...data.scenes.flatMap((s) => s.spots.map((spot) => spot.needs?.text)),
     ]
       .filter((t) => t !== undefined)
       .join("\n"),
@@ -71,8 +73,10 @@ function movesFrom(data: EscapeRoomData, progress: Progress, seen: Seen): Move[]
     if (open?.kind === "lock") seen.locks.add(open.lock);
   };
   for (const spot of activeSpots(data, progress)) {
+    const thing = spot.needs?.thing; // the player tries it with the right thing, once found
+    if (!needMet(data, progress.shared, spot, thing)) continue;
     seen.spots.add(`${progress.scene}/${spot.id}`);
-    const tap = applyEvent(data, progress, { kind: "spot", spot: spot.id });
+    const tap = applyEvent(data, progress, { kind: "spot", spot: spot.id, thing });
     saw(tap.open);
     moves.push({ spot, progress: tap.progress });
     const open = tap.open;

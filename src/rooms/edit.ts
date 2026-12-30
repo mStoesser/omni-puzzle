@@ -7,7 +7,7 @@ import type { AnyPuzzleRules, PuzzleDocument, PuzzleLang } from "../core/types.t
 import { cleanStateful, itemRect, withoutFlag } from "./compose.ts";
 import type { Stateful } from "./compose.ts";
 import { MIN_SPOT, ROOM_LIMITS } from "./logic.ts";
-import type { Condition, Effect, EscapeRoomData, EscapeRoomDocument, ImageRef, Lock, Rect, Scene, Spot, View } from "./logic.ts";
+import type { Condition, Effect, EscapeRoomData, EscapeRoomDocument, ImageRef, Lock, Need, Rect, Scene, Spot, Thing, View } from "./logic.ts";
 
 // --- Ids and new items ---
 
@@ -130,7 +130,7 @@ function imageWithoutFlag(image: ImageRef, flag: string): ImageRef {
   return { compose: { ...image.compose, items: image.compose.items.map((i) => withoutFlag(i, flag)) } };
 }
 
-/** Also removes the conditions, effects and changes of looks that use the switch. */
+/** Also removes the conditions, effects and changes of looks that use the switch, and the things found with it. */
 export function removeFlag(data: EscapeRoomData, id: string): EscapeRoomData {
   const without = mapEffects(data, (e) => !(e.do === "flag" && e.flag === id));
   const keep = (c: Condition) => c.flag !== id;
@@ -140,7 +140,58 @@ export function removeFlag(data: EscapeRoomData, id: string): EscapeRoomData {
     scenes: without.scenes.map((s) => ({ ...s, spots: s.spots.map((spot) => (spot.when.every(keep) ? spot : { ...spot, when: spot.when.filter(keep) })), image: imageWithoutFlag(s.image, id) })),
     views: without.views.map((v) => (v.image ? { ...v, image: imageWithoutFlag(v.image, id) } : v)),
   };
-  return data.scenes.reduce((d, s) => (s.light?.changes?.some((c) => c.flag === id) ? setLight(d, s.id, withoutFlag(s.light, id)) : d), next);
+  const things = (data.things ?? []).filter((x) => x.have === id).reduce((d, x) => removeThing(d, x.id), next);
+  if (things.things) {
+    things.things = things.things.map((x) => {
+      if (x.used !== id) return x;
+      const { used: _used, ...rest } = x;
+      return rest;
+    });
+  }
+  return data.scenes.reduce((d, s) => (s.light?.changes?.some((c) => c.flag === id) ? setLight(d, s.id, withoutFlag(s.light, id)) : d), things);
+}
+
+// --- Things (M56) ---
+
+/** A new thing with its own switch "found"; both or neither. */
+export function addThing(data: EscapeRoomData, name: string, flagName: string): { data: EscapeRoomData; id: string } {
+  const things = data.things ?? [];
+  if (things.length >= ROOM_LIMITS.things) return { data, id: "" };
+  const flag = addFlag(data, flagName);
+  if (!flag.id) return { data, id: "" };
+  const id = freeId("thing", things.map((x) => x.id));
+  return { data: { ...flag.data, things: [...things, { id, name, icon: "key", have: flag.id }] }, id };
+}
+
+export function updateThing(data: EscapeRoomData, id: string, change: Partial<Omit<Thing, "id">>): EscapeRoomData {
+  return {
+    ...data,
+    things: replaceById(data.things ?? [], id, (x) => {
+      const next: Thing = { ...x, ...change };
+      if (next.used === undefined) delete next.used;
+      if (!next.text) delete next.text;
+      return next;
+    }),
+  };
+}
+
+/** Tap areas that needed it work without it; its switches stay (other things may ask for them). */
+export function removeThing(data: EscapeRoomData, id: string): EscapeRoomData {
+  const { things = [], ...rest } = data;
+  const left = things.filter((x) => x.id !== id);
+  const scenes = data.scenes.map((s) =>
+    s.spots.some((spot) => spot.needs?.thing === id) ? { ...s, spots: s.spots.map((spot) => (spot.needs?.thing === id ? withNeed(spot, null) : spot)) } : s,
+  );
+  return { ...rest, scenes, ...(left.length > 0 ? { things: left } : {}) };
+}
+
+function withNeed({ needs: _old, ...spot }: Spot, needs: Need | null): Spot {
+  return needs ? { ...spot, needs: needs.text ? needs : { thing: needs.thing } } : spot;
+}
+
+/** Which thing a tap area needs, or null. */
+export function setNeed(data: EscapeRoomData, sceneId: string, spotId: string, needs: Need | null): EscapeRoomData {
+  return { ...data, scenes: replaceById(data.scenes, sceneId, (s) => ({ ...s, spots: replaceById(s.spots, spotId, (spot) => withNeed(spot, needs)) })) };
 }
 
 // --- Locks ---
@@ -244,6 +295,7 @@ export type DraftProblemCode =
   | "spot-action" // id = scene/spot: the tap area does nothing yet
   | "hint-empty" // id = scene
   | "flag-name"
+  | "thing-name"
   | "lock-name"
   | "lock-code"
   | "view-name"
@@ -269,6 +321,7 @@ export function draftProblems<T extends AnyPuzzleRules>(data: EscapeRoomData, re
     }
   }
   for (const f of data.flags) if (f.name.trim() === "") add("flag-name", f.id);
+  for (const x of data.things ?? []) if (x.name.trim() === "") add("thing-name", x.id);
   for (const l of data.locks) {
     if (l.name.trim() === "") add("lock-name", l.id);
     if (l.code.replace(/\s+/g, "") === "") add("lock-code", l.id);
@@ -329,7 +382,7 @@ export function duplicateSpot(data: EscapeRoomData, sceneId: string, spotId: str
   const spot = data.scenes.find((s) => s.id === sceneId)?.spots.find((s) => s.id === spotId);
   if (!spot) return { data, id: "" };
   const added = addSpot(data, sceneId, { ...spot.rect, x: spot.rect.x + 2, y: spot.rect.y + 2 }, label);
-  return added.id ? { data: updateSpot(added.data, sceneId, added.id, { when: spot.when, action: spot.action }), id: added.id } : added;
+  return added.id ? { data: updateSpot(added.data, sceneId, added.id, { when: spot.when, action: spot.action, ...(spot.needs ? { needs: spot.needs } : {}) }), id: added.id } : added;
 }
 
 /**

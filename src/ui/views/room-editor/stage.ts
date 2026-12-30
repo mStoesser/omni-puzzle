@@ -50,8 +50,8 @@ export function composeScene(d: EscapeRoomData, sceneId: string, f: (c: Composit
 function referring(model: RoomEditorModel): Set<string> {
   const sel = model.sel;
   if (!sel) return new Set();
-  const kind: TargetKind | null = sel.kind === "lock" ? "lock" : sel.kind === "view" ? "view" : sel.kind === "puzzle" ? "puzzle" : sel.kind === "flags" && sel.flag ? "flag" : null;
-  const id = sel.kind === "flags" ? sel.flag : "id" in sel ? sel.id : null;
+  const kind: TargetKind | null = sel.kind === "lock" ? "lock" : sel.kind === "view" ? "view" : sel.kind === "puzzle" ? "puzzle" : sel.kind === "flags" && sel.flag ? "flag" : sel.kind === "things" && sel.thing ? "thing" : null;
+  const id = sel.kind === "flags" ? sel.flag : sel.kind === "things" ? sel.thing : "id" in sel ? sel.id : null;
   return kind && id ? referringSpots(model.refs, kind, id) : new Set();
 }
 

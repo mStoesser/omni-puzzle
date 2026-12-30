@@ -4613,6 +4613,76 @@ a.resume-card:hover {
   color: var(--kk-muted);
 }
 
+/* The picture and, in rooms with things (M56), the inventory beside it. */
+.room-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.room-things {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--kk-space-2);
+  width: 64px;
+  margin: 0;
+  padding: 0 var(--kk-space-2) var(--kk-space-2) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.room-things-empty {
+  color: var(--kk-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.room-thing {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 52px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--kk-line);
+  border-radius: var(--kk-radius-md);
+  background: var(--kk-surface);
+  color: var(--kk-text);
+}
+
+.room-thing[aria-pressed="true"] {
+  border-color: var(--kk-brand);
+  background: var(--kk-brand);
+  color: var(--kk-on-brand);
+}
+
+.room-thing-text {
+  display: block;
+  white-space: pre-line;
+}
+
+@media (orientation: portrait) {
+  .room-main {
+    flex-direction: column;
+  }
+
+  .room-things {
+    flex-direction: row;
+    width: auto;
+    min-height: 60px;
+    padding: 0 var(--kk-space-2) var(--kk-space-2);
+    overflow: auto hidden;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .room-things {
+    display: none; /* the room asks to be turned */
+  }
+}
+
 .room-stage-wrap {
   position: relative;
   display: flex;
@@ -4715,6 +4785,17 @@ a.resume-card:hover {
 .room-note p {
   flex: 1;
   margin: var(--kk-space-2) 0 0;
+}
+
+/* Small, so that it covers little of the picture: the next tap goes there. */
+.room-note.thing {
+  width: fit-content;
+  padding: var(--kk-space-1) var(--kk-space-1) var(--kk-space-1) var(--kk-space-3);
+}
+
+.room-note.thing p {
+  margin: 0;
+  align-self: center;
 }
 
 /* Phones held upright: the room needs landscape; puzzles inside the room work upright too. */

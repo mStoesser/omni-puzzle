@@ -20,6 +20,7 @@ import * as ops from "./ops.ts";
 import { picture } from "./picture.ts";
 import { announce, composeScene, spotOnItem } from "./stage.ts";
 import { stateFields } from "./states.ts";
+import { needCard } from "./things.ts";
 import type { PictureTab, RoomEditorActions, RoomEditorModel } from "./types.ts";
 
 // --- Tap area ---
@@ -59,7 +60,7 @@ export function areaPanel(model: RoomEditorModel, actions: RoomEditorActions, sc
       opening: true,
       put: (d, list) => edit.updateSpot(d, scene.id, spot.id, { action: list }),
       note: t("roomEdChainNote"),
-    })}</div>
+    })}${needCard(model, actions, scene, spot)}</div>
     <div class="ree-tab-visible">${visibility(model, actions, scene, spot)}</div>
     <div class="ree-tab-name">${positionFields(spot.rect, (rect) => set({ rect }, `spot:${key}:rect`), named(spot.label))}</div>
     </div>

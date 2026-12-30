@@ -168,6 +168,10 @@
   --tone-tint: var(--kk-fx-view-tint);
 }
 
+.fx-thing {
+  --tone: var(--kk-brand);
+}
+
 .fx-switch {
   --tone: var(--kk-fx-switch);
   --tone-tint: var(--kk-fx-switch-tint);
@@ -1592,6 +1596,34 @@
 .ree-flag-refs dd {
   margin: 0;
   font-size: 13px;
+}
+
+/* Things (M56) */
+.ree-flag > .ree-field > select {
+  min-height: 44px;
+}
+
+.ree-thing-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.ree-thing-icon {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--kk-line);
+  border-radius: 9px;
+  background: var(--kk-bg);
+  color: var(--kk-text);
+}
+
+.ree-thing-icon[aria-pressed="true"] {
+  border-color: var(--kk-brand);
+  box-shadow: 0 0 0 1px var(--kk-brand);
 }
 
 /* Picture panel */

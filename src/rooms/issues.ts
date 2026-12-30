@@ -17,6 +17,7 @@ export type IssueTarget =
   | { kind: "lock"; id: string }
   | { kind: "view"; id: string }
   | { kind: "flag"; id: string }
+  | { kind: "thing"; id: string }
   | null;
 
 /** Hints only the editor gives: a scene without a text when entering it, or without hints. */
@@ -40,7 +41,7 @@ export type CheckStage = 1 | 2 | 3 | 4;
 
 const SPOT_ID = /^([^/]+)\/(.+)$/;
 
-function targetOf(kind: "scene" | "spot" | "puzzle" | "lock" | "view" | "flag" | null, id: string | undefined): IssueTarget {
+function targetOf(kind: "scene" | "spot" | "puzzle" | "lock" | "view" | "flag" | "thing" | null, id: string | undefined): IssueTarget {
   if (kind === null || id === undefined) return null;
   if (kind === "spot") {
     const m = SPOT_ID.exec(id);
@@ -49,12 +50,13 @@ function targetOf(kind: "scene" | "spot" | "puzzle" | "lock" | "view" | "flag" |
   return { kind, id };
 }
 
-const DRAFT_KIND: Record<DraftProblemCode, "scene" | "spot" | "puzzle" | "lock" | "view" | "flag"> = {
+const DRAFT_KIND: Record<DraftProblemCode, "scene" | "spot" | "puzzle" | "lock" | "view" | "flag" | "thing"> = {
   "scene-name": "scene",
   "spot-label": "spot",
   "spot-action": "spot",
   "hint-empty": "scene",
   "flag-name": "flag",
+  "thing-name": "thing",
   "lock-name": "lock",
   "lock-code": "lock",
   "view-name": "view",
@@ -63,7 +65,7 @@ const DRAFT_KIND: Record<DraftProblemCode, "scene" | "spot" | "puzzle" | "lock" 
   "puzzle-invalid": "puzzle",
 };
 
-const CHECK_KIND: Record<RoomProblemCode, "scene" | "spot" | "puzzle" | "lock" | "view" | "flag" | null> = {
+const CHECK_KIND: Record<RoomProblemCode, "scene" | "spot" | "puzzle" | "lock" | "view" | "flag" | "thing" | null> = {
   "no-win": null,
   unwinnable: null,
   aborted: null,

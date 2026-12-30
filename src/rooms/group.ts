@@ -68,7 +68,10 @@ const id = (value: unknown): value is string => typeof value === "string" && ID.
 
 function parseEvent(raw: unknown): RoomEvent | null {
   if (!isRecord(raw)) return null;
-  if (raw.kind === "spot" && id(raw.spot)) return { kind: "spot", spot: raw.spot };
+  if (raw.kind === "spot" && id(raw.spot)) {
+    if (raw.thing === undefined) return { kind: "spot", spot: raw.spot };
+    return id(raw.thing) ? { kind: "spot", spot: raw.spot, thing: raw.thing } : null;
+  }
   if (raw.kind === "solved" && id(raw.puzzle)) return { kind: "solved", puzzle: raw.puzzle };
   if (raw.kind === "code" && id(raw.lock) && typeof raw.code === "string" && raw.code.length <= 40) {
     return { kind: "code", lock: raw.lock, code: raw.code };

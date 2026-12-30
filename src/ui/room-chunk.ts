@@ -3,7 +3,7 @@
 
 export { roomView } from "./views/room.ts";
 export { coverPicture, drawnPicture, ROOM_VIEWBOX } from "./room-images.ts";
-export { applyEvent, loadEscapeRoom, roomVersion } from "../rooms/logic.ts";
+export { activeSpots, applyEvent, inventory, loadEscapeRoom, needMet, roomVersion } from "../rooms/logic.ts";
 export { escapeRoomExample, escapeRoomExamples } from "../rooms/examples.ts";
 export { newRoomSave, parseRoomSave, roomContentKey, roomSaveKey, roomStarted } from "../rooms/save.ts";
 export { roomEditorView } from "./views/room-editor/index.ts";

@@ -20,7 +20,7 @@ type Options = {
 };
 
 /** A select; unknown values (from a newer app) are kept as an option of their own. */
-function select(label: string, value: string, options: readonly { value: string; text: string }[], pick: (value: string) => void) {
+export function select(label: string, value: string, options: readonly { value: string; text: string }[], pick: (value: string) => void) {
   const all = options.some((o) => o.value === value) ? options : [...options, { value, text: value }];
   return html`<select aria-label=${label} @change=${(e: Event) => pick((e.target as HTMLSelectElement).value)}>
     ${all.map((o) => html`<option value=${o.value} .selected=${o.value === value}>${o.text}</option>`)}

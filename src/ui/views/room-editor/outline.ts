@@ -42,18 +42,19 @@ export function closeOutline(actions: RoomEditorActions) {
   requestAnimationFrame(() => back?.isConnected && back.offsetParent !== null && back.focus());
 }
 
-const RAIL: readonly { section: string; label: "roomEdScenes" | "roomEdPuzzles" | "roomEdLocks" | "roomEdViews" | "roomEdFlags"; kinds: readonly string[] }[] = [
+const RAIL: readonly { section: string; label: "roomEdScenes" | "roomEdPuzzles" | "roomEdLocks" | "roomEdViews" | "roomEdFlags" | "roomEdThings"; kinds: readonly string[] }[] = [
   { section: "ree-sec-scenes", label: "roomEdScenes", kinds: ["scene", "spot"] },
   { section: "ree-sec-puzzles", label: "roomEdPuzzles", kinds: ["puzzle"] },
   { section: "ree-sec-locks", label: "roomEdLocks", kinds: ["lock"] },
   { section: "ree-sec-views", label: "roomEdViews", kinds: ["view"] },
   { section: "ree-sec-flags", label: "roomEdFlags", kinds: ["flag"] },
+  { section: "ree-sec-things", label: "roomEdThings", kinds: ["thing"] },
 ];
 
 /** Tablet: the structure as a rail of sections (count, a dot for problems); a tap opens the flyout there. */
 export function rail(model: RoomEditorModel, actions: RoomEditorActions) {
   const { data } = model.doc;
-  const counts: Record<string, number> = { "ree-sec-scenes": data.scenes.length, "ree-sec-puzzles": data.puzzles.length, "ree-sec-locks": data.locks.length, "ree-sec-views": data.views.length, "ree-sec-flags": data.flags.length };
+  const counts: Record<string, number> = { "ree-sec-scenes": data.scenes.length, "ree-sec-puzzles": data.puzzles.length, "ree-sec-locks": data.locks.length, "ree-sec-views": data.views.length, "ree-sec-flags": data.flags.length, "ree-sec-things": (data.things ?? []).length };
   const warned = (kinds: readonly string[]) => [...model.levels.keys()].some((k) => kinds.includes(k.slice(0, k.indexOf(":"))));
   return html`<nav class="ree-rail" aria-label=${t("roomEdStructure")}>
     ${RAIL.map((r) => {
@@ -100,8 +101,8 @@ function referredBySelection(model: RoomEditorModel): { spots: Set<string>; obje
   const objects = new Set<string>();
   const sel = model.sel;
   if (!sel) return { spots, objects };
-  const kind: TargetKind | null = sel.kind === "lock" ? "lock" : sel.kind === "view" ? "view" : sel.kind === "puzzle" ? "puzzle" : sel.kind === "flags" && sel.flag ? "flag" : null;
-  const id = sel.kind === "flags" ? sel.flag : "id" in sel ? sel.id : null;
+  const kind: TargetKind | null = sel.kind === "lock" ? "lock" : sel.kind === "view" ? "view" : sel.kind === "puzzle" ? "puzzle" : sel.kind === "flags" && sel.flag ? "flag" : sel.kind === "things" && sel.thing ? "thing" : null;
+  const id = sel.kind === "flags" ? sel.flag : sel.kind === "things" ? sel.thing : "id" in sel ? sel.id : null;
   if (kind && id) {
     for (const key of referringSpots(model.refs, kind, id)) spots.add(key);
     for (const source of effectRefs(model.refs, kind, id)) if (source.kind !== "spot") objects.add(`${source.kind}:${source.id}`);
@@ -116,7 +117,7 @@ function marker(level: "error" | "hint" | undefined) {
 function contextItems(model: RoomEditorModel, actions: RoomEditorActions, o: ObjectRef): MenuEntry[] {
   const { data } = model.doc;
   const items: MenuEntry[] = [{ text: t("roomEdRename"), icon: "pencil", onClick: () => ops.rename(model, actions, o) }];
-  if (o.kind !== "flag") items.push({ text: t("roomEdDuplicate"), icon: "copy", onClick: () => ops.duplicate(model, actions, o) });
+  if (o.kind !== "flag" && o.kind !== "thing") items.push({ text: t("roomEdDuplicate"), icon: "copy", onClick: () => ops.duplicate(model, actions, o) });
   if (o.kind === "scene") {
     const index = data.scenes.findIndex((s) => s.id === o.id);
     if (data.start !== o.id) items.push({ text: t("roomEdMakeStart"), icon: "flag", onClick: () => actions.change((d) => ({ ...d, start: o.id })) });
@@ -322,6 +323,23 @@ export function outline(model: RoomEditorModel, actions: RoomEditorActions) {
         onClick: () => actions.select({ kind: "flags", flag: f.id }),
       });
     });
+  const things = data.things ?? [];
+  const thingRows = things
+    .filter((x) => matches(query, x.name))
+    .map((x) => {
+      const never = effectRefs(model.refs, "flag", x.have).length === 0;
+      return row(model, actions, {
+        o: { kind: "thing", id: x.id },
+        label: named(x.name),
+        meta: never ? t("roomEdNeverFound") : "",
+        warn: never,
+        level: never ? undefined : model.levels.get(`thing:${x.id}`),
+        selected: sel?.kind === "things" && (sel.thing === null || sel.thing === x.id),
+        refers: false,
+        dot: "thing",
+        onClick: () => actions.select({ kind: "things", thing: x.id }),
+      });
+    });
   // On phones and tablets the structure is a modal panel when open (the rest of the editor is inert meanwhile).
   return html`<nav
     class="ree-outline"
@@ -347,6 +365,7 @@ export function outline(model: RoomEditorModel, actions: RoomEditorActions) {
     ${section(t("roomEdLocks"), data.locks.length, { label: t("roomEdAddLockLabel"), disabled: data.locks.length >= ROOM_LIMITS.locks, onClick: () => ops.addLock(actions) }, locks, "ree-sec-locks")}
     ${section(t("roomEdViews"), data.views.length, { label: t("roomEdAddViewLabel"), disabled: data.views.length >= ROOM_LIMITS.views, onClick: () => ops.addView(actions) }, views, "ree-sec-views")}
     ${section(t("roomEdFlags"), data.flags.length, { label: t("roomEdAddFlagLabel"), disabled: data.flags.length >= ROOM_LIMITS.flags, onClick: () => ops.addFlag(actions) }, flags, "ree-sec-flags")}
+    ${section(t("roomEdThings"), things.length, { label: t("roomEdAddThingLabel"), disabled: !ops.canAddThing(data), onClick: () => ops.addThing(actions) }, thingRows, "ree-sec-things")}
     <button type="button" class="ree-story ${sel?.kind === "story" ? "selected" : ""}" aria-current=${sel?.kind === "story" ? "true" : nothing} @click=${() => actions.select({ kind: "story" })}>
       ${icon("bookmark", 16)}<span>${t("roomEdStoryAndSettings")}</span>
     </button>

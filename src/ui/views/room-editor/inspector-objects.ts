@@ -32,9 +32,10 @@ function goTo(actions: RoomEditorActions, source: RefSource) {
   else actions.select({ kind: source.kind, id: source.id });
 }
 
-/** Selects an item of a picture, or the scene whose light changes (M55). */
+/** Selects an item of a picture, the scene whose light changes (M55), or a thing (M56). */
 function goToLook(actions: RoomEditorActions, source: LookSource) {
   if (source.kind === "light") return actions.showScene(source.id);
+  if (source.kind === "thing") return actions.select({ kind: "things", thing: source.id });
   actions.setPictureTab("items");
   if (source.owner === "view") return actions.select({ kind: "view", id: source.id, item: source.item });
   actions.select({ kind: "picture", scene: source.id, item: source.item });
@@ -43,6 +44,7 @@ function goToLook(actions: RoomEditorActions, source: LookSource) {
 
 function lookText(data: EscapeRoomData, source: LookSource): string {
   if (source.kind === "light") return `${t("roomEdLight")} · ${objectName(data, "scene", source.id)}`;
+  if (source.kind === "thing") return `${t("roomEdKindThing")} · ${objectName(data, "thing", source.id)}`;
   const owner = (source.owner === "scene" ? data.scenes : data.views).find((x) => x.id === source.id);
   const part = owner?.image && "compose" in owner.image ? owner.image.compose.items[source.item]?.part : undefined;
   return `${part ? itemName(part) : ""} · ${named(owner?.name ?? "")}`;
@@ -212,30 +214,34 @@ export function puzzlePanel(model: RoomEditorModel, actions: RoomEditorActions, 
 
 // --- Switches ---
 
+/** A place that turns something on, as a small link. */
+export function sourceChip(model: RoomEditorModel, actions: RoomEditorActions, s: RefSource) {
+  const text = sourceText(model.doc.data, s);
+  return html`<button type="button" class="ree-ref-chip" @click=${() => goTo(actions, s)}>${text.kind} · ${text.place}</button>`;
+}
+
+/** "Wo soll er angehen?": tap areas, locks and puzzles that can still take a switch effect. */
+export function whereMenu(model: RoomEditorModel, actions: RoomEditorActions, e: Event, flag: string) {
+  const { data } = model.doc;
+  const effect = makeEffect("flag", flag);
+  const items: MenuEntry[] = [];
+  const fits = (list: readonly Effect[], opening: boolean) => edit.addableEffects(list, opening).includes("flag") && !list.some((x) => x.do === "flag" && x.flag === flag);
+  const spots = data.scenes.flatMap((sc) => sc.spots.filter((sp) => fits(sp.action, true)).map((sp) => ({ sc, sp })));
+  if (spots.length > 0) items.push({ heading: t("roomEdKindSpots") });
+  for (const { sc, sp } of spots)
+    items.push({ text: `${named(sc.name)} › ${named(sp.label)}`, icon: "grid", onClick: () => actions.change((d) => edit.appendEffect(d, { kind: "spot", scene: sc.id, spot: sp.id }, effect)) });
+  const locks = data.locks.filter((l) => fits(l.onOpen, false));
+  if (locks.length > 0) items.push({ heading: t("roomEdLocks") });
+  for (const l of locks) items.push({ text: named(l.name), icon: "lock", onClick: () => actions.change((d) => edit.appendEffect(d, { kind: "lock", id: l.id }, effect)) });
+  const puzzles = data.puzzles.filter((p) => fits(p.onSolve, false));
+  if (puzzles.length > 0) items.push({ heading: t("roomEdPuzzles") });
+  for (const p of puzzles) items.push({ text: named(p.name), icon: "puzzle", onClick: () => actions.change((d) => edit.appendEffect(d, { kind: "puzzle", id: p.id }, effect)) });
+  if (items.length === 0) items.push({ text: t("roomEdNowhereToAdd"), onClick: () => {}, disabled: true });
+  openMenu(e.currentTarget as HTMLElement, t("roomEdWhereOn"), items);
+}
+
 export function flagsPanel(model: RoomEditorModel, actions: RoomEditorActions, highlight: string | null) {
   const { data } = model.doc;
-  const sourceChip = (s: RefSource) => {
-    const text = sourceText(model.doc.data, s);
-    return html`<button type="button" class="ree-ref-chip" @click=${() => goTo(actions, s)}>${text.kind} · ${text.place}</button>`;
-  };
-  /** "Wo soll er angehen?": tap areas, locks and puzzles that can still take a switch effect. */
-  const whereMenu = (e: Event, flag: string) => {
-    const effect = makeEffect("flag", flag);
-    const items: MenuEntry[] = [];
-    const fits = (list: readonly Effect[], opening: boolean) => edit.addableEffects(list, opening).includes("flag") && !list.some((x) => x.do === "flag" && x.flag === flag);
-    const spots = data.scenes.flatMap((sc) => sc.spots.filter((sp) => fits(sp.action, true)).map((sp) => ({ sc, sp })));
-    if (spots.length > 0) items.push({ heading: t("roomEdKindSpots") });
-    for (const { sc, sp } of spots)
-      items.push({ text: `${named(sc.name)} › ${named(sp.label)}`, icon: "grid", onClick: () => actions.change((d) => edit.appendEffect(d, { kind: "spot", scene: sc.id, spot: sp.id }, effect)) });
-    const locks = data.locks.filter((l) => fits(l.onOpen, false));
-    if (locks.length > 0) items.push({ heading: t("roomEdLocks") });
-    for (const l of locks) items.push({ text: named(l.name), icon: "lock", onClick: () => actions.change((d) => edit.appendEffect(d, { kind: "lock", id: l.id }, effect)) });
-    const puzzles = data.puzzles.filter((p) => fits(p.onSolve, false));
-    if (puzzles.length > 0) items.push({ heading: t("roomEdPuzzles") });
-    for (const p of puzzles) items.push({ text: named(p.name), icon: "puzzle", onClick: () => actions.change((d) => edit.appendEffect(d, { kind: "puzzle", id: p.id }, effect)) });
-    if (items.length === 0) items.push({ text: t("roomEdNowhereToAdd"), onClick: () => {}, disabled: true });
-    openMenu(e.currentTarget as HTMLElement, t("roomEdWhereOn"), items);
-  };
   const cards: TemplateResult[] = data.flags.map((f, i) => {
     const sources = effectRefs(model.refs, "flag", f.id);
     const asked = conditionRefs(model.refs, f.id);
@@ -252,7 +258,7 @@ export function flagsPanel(model: RoomEditorModel, actions: RoomEditorActions, h
       </div>
       <dl class="ree-flag-refs">
         <dt>${t("roomEdTurnedOnBy")}</dt>
-        <dd>${never ? html`<span class="ree-warn-text">${t("roomEdNothingStaysOff")}</span>` : sources.map(sourceChip)}</dd>
+        <dd>${never ? html`<span class="ree-warn-text">${t("roomEdNothingStaysOff")}</span>` : sources.map((s) => sourceChip(model, actions, s))}</dd>
         <dt>${t("roomEdAskedIn")}</dt>
         <dd>
           ${asked.length + looks.length === 0
@@ -265,7 +271,7 @@ export function flagsPanel(model: RoomEditorModel, actions: RoomEditorActions, h
           ${looks.map((s) => html`<button type="button" class="ree-ref-chip" @click=${() => goToLook(actions, s)}>${lookText(data, s)}</button>`)}
         </dd>
       </dl>
-      ${never ? html`<button type="button" class="ree-small-button warn" aria-haspopup="menu" @click=${(e: Event) => whereMenu(e, f.id)}>${t("roomEdWhereOn")}</button>` : nothing}
+      ${never ? html`<button type="button" class="ree-small-button warn" aria-haspopup="menu" @click=${(e: Event) => whereMenu(model, actions, e, f.id)}>${t("roomEdWhereOn")}</button>` : nothing}
     </section>`;
   });
   return html`

@@ -4,8 +4,8 @@ import type { AnyPlaySession } from "../../core/session.ts";
 import { parseResult } from "../../core/result.ts";
 import { formatDuration, IDLE_TIMER } from "../../core/timer.ts";
 import type { ImageSource } from "../../core/types.ts";
-import { activeSpots } from "../../rooms/logic.ts";
-import type { EscapeRoomData, ImageRef, Opening, Scene } from "../../rooms/logic.ts";
+import { activeSpots, inventory } from "../../rooms/logic.ts";
+import type { EscapeRoomData, ImageRef, Opening, Scene, Thing } from "../../rooms/logic.ts";
 import type { RoomSave } from "../../rooms/save.ts";
 import { t, tn } from "../../i18n/t.ts";
 import { iconButton, sheet } from "../components/ui.ts";
@@ -15,6 +15,7 @@ import { timeAgo } from "../time.ts";
 import { guarded, markPress } from "../components/press-guard.ts";
 import { icon } from "../icons.ts";
 import { drawnPicture, lightLayer, ROOM_VIEWBOX } from "../room-images.ts";
+import { thingIcon } from "../thing-icons.ts";
 import { playStage } from "./play-stage.ts";
 import { resultView } from "./play.ts";
 import type { PlayViewModel } from "./play.ts";
@@ -33,6 +34,9 @@ export type RoomViewModel = {
   hintsOpen: boolean;
   sceneText: boolean; // the text of the scene just entered is shown
   spotsVisible: boolean; // "show areas" lights them up for a moment
+  held: string | null; // M56: the thing in hand
+  heldNote: boolean;
+  say: string | null; // M56: a message about things, instead of the scene text
   elapsedMs: number;
   canHideBrowserBars: boolean;
   images: ImageSource; // own pictures (image keys)
@@ -70,6 +74,8 @@ export type RoomInfo = {
 
 export type RoomViewActions = {
   tap(spot: string): void;
+  hold(thing: string): void; // M56
+  dismissSay(): void;
   closeOpen(): void;
   setCode(value: string): void;
   submitCode(): void;
@@ -107,8 +113,11 @@ export function roomView(model: RoomViewModel, actions: RoomViewActions) {
   const { data, save } = model;
   const scene = data.scenes.find((s) => s.id === save.progress.scene) ?? data.scenes[0]!;
   const won = save.progress.shared.won;
+  const things = inventory(data, save.progress.shared);
+  const held = things.find((x) => x.id === model.held) ?? null;
   return html`<div class="room">
     ${roomBar(model, scene, actions)}
+    <div class="room-main">
     <div class="room-stage-wrap">
       <div class="room-stage ${model.spotsVisible ? "show-spots" : ""}">
         ${picture(scene.image, model.images, scene.name, save.progress.shared.flags)}${lightLayer(scene, save.progress.shared.flags)}
@@ -123,7 +132,9 @@ export function roomView(model: RoomViewModel, actions: RoomViewActions) {
           ></button>`,
         )}
       </div>
-      ${model.sceneText && scene.text && !won && save.introSeen
+      ${(model.say !== null || (held && model.heldNote)) && !won
+        ? thingNote(model.say, held, actions)
+        : model.sceneText && scene.text && !won && save.introSeen
         ? html`<div class="room-note" role="status">
             <p>${scene.text}</p>
             <button type="button" class="icon-button" aria-label=${t("close")} @click=${actions.dismissSceneText}>${icon("close", 18)}</button>
@@ -135,6 +146,8 @@ export function roomView(model: RoomViewModel, actions: RoomViewActions) {
         <p>${t("roomRotate")}</p>
       </div>
     </div>
+    ${(data.things ?? []).length > 0 ? inventoryBar(things, held, actions) : nothing}
+    </div>
     ${!save.introSeen ? introSheet(model, actions) : nothing}
     ${model.open?.kind === "lock" ? lockSheet(model, model.open.lock, actions) : nothing}
     ${model.open?.kind === "view" ? viewSheet(model, model.open.view, actions) : nothing}
@@ -142,6 +155,26 @@ export function roomView(model: RoomViewModel, actions: RoomViewActions) {
     ${won && !model.open && !model.infoOpen && !model.report ? wonSheet(model, actions) : nothing}
     ${model.info && model.infoOpen ? infoSheet(model, model.info, actions) : nothing}
     ${model.report ? reportDialog({ ...model.report, subject: "room" }, actions.report) : nothing}
+  </div>`;
+}
+
+/** M56: the inventory beside the picture; a tap takes a thing in hand, the next one uses it on a tap area. */
+function inventoryBar(things: readonly Thing[], held: Thing | null, actions: RoomViewActions) {
+  return html`<ul class="room-things" aria-label=${t("roomInventory")}>
+    ${things.length === 0 ? html`<li class="room-things-empty">${t("roomInventoryEmpty")}</li>` : nothing}
+    ${things.map(
+      (x) => html`<li>
+        <button type="button" class="room-thing" aria-pressed=${x.id === held?.id ? "true" : "false"} aria-label=${x.name} title=${x.name} @click=${() => actions.hold(x.id)}>${thingIcon(x.icon, 28)}</button>
+      </li>`,
+    )}
+  </ul>`;
+}
+
+/** M56: what was found or is missing, else the thing in hand and what is written on it. */
+function thingNote(say: string | null, held: Thing | null, actions: RoomViewActions) {
+  return html`<div class="room-note thing" role="status">
+    <p>${say ?? html`<strong>${held?.name}</strong> <span class="hint">${t("roomThingUse")}</span>${held?.text ? html`<span class="room-thing-text">${held.text}</span>` : nothing}`}</p>
+    <button type="button" class="icon-button" aria-label=${t("close")} @click=${actions.dismissSay}>${icon("close", 18)}</button>
   </div>`;
 }
 
