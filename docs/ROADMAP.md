@@ -1471,7 +1471,9 @@ Gitter mit zwei Zeichen füllen, nie drei gleiche nebeneinander. Genau eine Lös
 
 ### M68 – Minensuche ohne Raten (`mines`)
 Minen allein durch Logik finden; jedes Feld lässt sich erschließen.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (5–12 Felder je Seite. Der Solver weist nach, dass man nie raten muss; der Editor umrahmt Stellen, an denen es doch
+  nötig wäre. Wer eine Mine trifft, nimmt den Zug zurück oder fängt neu an.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M69 – Ein-Strich-Rätsel (`onestroke`)

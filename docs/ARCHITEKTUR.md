@@ -153,6 +153,7 @@ src/
     tents/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     sliding/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     binairo/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    mines/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -730,6 +731,24 @@ type BinairoMove = { cell: number; sign: "0" | "1" | "." };
 - **Editor:** `complete` nimmt aus einer zufälligen Lösung alles weg, was nicht nötig ist; höchstens so schwer wie
   gewünscht. 12×12 dauert gemessen bis zu einer halben Sekunde.
 - **Theme-Rollen:** `board` Gitter, `line` Linien, `wall` Rahmen und Vorgaben, `figure` Monde, `accent` Sonnen.
+
+### Minensuche (`mines`, seit M68)
+
+```ts
+type MinesData = { rows: string[]; start: number };          // "*" = Mine, "." = frei; start: von Anfang an offenes Feld
+type MinesState = { cells: string };                         // "." verdeckt, "o" offen, "f" Flagge, "x" getroffene Mine
+type MinesMove = { cell: number; act: "open" | "flag" };     // open auf einer offenen Zahl deckt ihre Nachbarn auf
+```
+
+- 5–12 Felder je Seite, höchstens die Hälfte Minen. Die Minen stehen im Dokument; geheim sind sie nur für den, der
+  nicht hineinschaut.
+- **Ohne Raten:** `validate` verlangt, dass sich vom Startfeld aus jedes freie Feld erschließen lässt. `findSafe` sieht
+  dabei nur, was auch Spieler sehen: 1. eine Zahl allein, 2. zwei Zahlen im Vergleich, 3. alle Möglichkeiten, die Minen
+  zu verteilen, samt ihrer Gesamtzahl. Danach richtet sich die **Stufe**. Schritt 3 ist exakt: Gegen vollständiges
+  Durchprobieren auf 5×5 getestet, findet er immer ein sicheres Feld, wenn es eines gibt.
+- Eine getroffene Mine beendet den Versuch (`x`); weiter geht es mit Rückgängig oder Neustart, Hinweise gibt es dann nicht.
+- **Bedienung:** Umschalter „Aufdecken/Flagge“, dazu langes Drücken und Rechtsklick für Flaggen.
+- **Theme-Rollen:** `board` offene Felder, `line` Linien, `wall` Minen, `figure` Zahlen, `piece` verdeckte Felder.
 
 ### Nonogramm (`nonogram`, seit M22)
 
