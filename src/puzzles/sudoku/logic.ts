@@ -1,16 +1,17 @@
 // Sudoku: every row, column and box holds every digit once. Boards of 4, 6 or 9; givens cannot be changed.
 // The data holds only the givens, and validate accepts only boards with exactly one solution (see solver.ts).
 
+import { applyDigit } from "../../core/digit-grid.ts";
+import type { DigitMove, DigitState } from "../../core/digit-grid.ts";
 import { analyze } from "./solver.ts";
 
 /** One string per row: "1"–"9" = given, "." = empty. The size of the board is the number of rows. */
 export type SudokuData = { rows: string[] };
 
-/** `cells`: like the rows, joined, with what the player entered; `notes`: small digits per cell as bits (1 << digit). */
-export type SudokuState = { cells: string; notes: readonly number[] };
+/** `cells`: like the rows, joined, with what the player entered; see core/digit-grid.ts. */
+export type SudokuState = DigitState;
 
-/** Enter a digit (0 = clear the cell), or with `note` switch a small digit on or off. */
-export type SudokuMove = { cell: number; digit: number; note?: true };
+export type SudokuMove = DigitMove;
 
 /** Width and height of a box per board size. */
 export const BOXES: Readonly<Record<number, { w: number; h: number }>> = { 4: { w: 2, h: 2 }, 6: { w: 3, h: 2 }, 9: { w: 3, h: 3 } };
@@ -96,31 +97,9 @@ export function isGiven(data: SudokuData, cell: number): boolean {
   return data.rows[Math.floor(cell / n)]?.[cell % n] !== ".";
 }
 
-const setAt = (cells: string, cell: number, digit: number) => cells.slice(0, cell) + (digit === 0 ? "." : digit) + cells.slice(cell + 1);
-
 export function applyMove(data: SudokuData, state: SudokuState, move: SudokuMove): SudokuState | null {
-  // Moves also come from links and the server, so nothing about them is certain.
-  const { cell, digit, note } = (move ?? {}) as Partial<SudokuMove>;
   const n = data.rows.length;
-  if (!Number.isInteger(cell) || cell! < 0 || cell! >= n * n || !Number.isInteger(digit) || digit! < 0 || digit! > n) return null;
-  if (isGiven(data, cell!)) return null;
-  const { cells, notes } = state;
-  const old = cells[cell!]!;
-  if (note) {
-    if (old !== "." || digit === 0) return null;
-    return { cells, notes: notes.map((bits, c) => (c === cell ? bits ^ (1 << digit!) : bits)) };
-  }
-  if (digit === 0) {
-    if (old !== ".") return { cells: setAt(cells, cell!, 0), notes };
-    return notes[cell!] === 0 ? null : { cells, notes: notes.map((bits, c) => (c === cell ? 0 : bits)) };
-  }
-  if (old === String(digit)) return null;
-  // The digit is no longer possible in the same row, column and box: their notes follow.
-  const peers = new Set(geometry(n).peers[cell!]);
-  return {
-    cells: setAt(cells, cell!, digit!),
-    notes: notes.map((bits, c) => (c === cell ? 0 : peers.has(c) ? bits & ~(1 << digit!) : bits)),
-  };
+  return applyDigit(state, move, { max: n, fixed: (cell) => isGiven(data, cell), peers: (cell) => geometry(n).peers[cell]! });
 }
 
 export function isSolved(data: SudokuData, state: SudokuState): boolean {

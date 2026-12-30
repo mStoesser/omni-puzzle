@@ -158,6 +158,7 @@ src/
     hanoi/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     bridges/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     loop/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    kenken/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -823,6 +824,25 @@ type LoopMove = { edge: number; to: "." | "-" | "x" };
 - **Bedienung:** Es zählt immer die nächste Kante unter dem Finger, dadurch sind die Tippflächen groß; Ziehen zeichnet
   entlang der Kanten.
 - **Theme-Rollen:** `board` Hintergrund, `line` Raster und Kreuze, `figure` Zahlen, `piece` Weg.
+
+### Rechen-Sudoku (`kenken`, seit M73)
+
+```ts
+type KenKenData = {
+  cages: string[];                                           // je Feld der Buchstabe seines Käfigs: a, b, c … in Lesereihenfolge
+  clues: string[];                                           // je Käfig "12+", "2-", "24*", "3/"; ein einzelnes Feld nur "4"
+  solution?: string[];                                       // nur im Editor: Ziffern, aus denen die Ergebnisse stammen
+};
+```
+
+- 3–7 Zahlen, Käfige aus bis zu fünf zusammenhängenden Feldern; „-“ und „/“ nur mit zwei Feldern.
+- **Editor:** Hinter dem Rätsel steht immer eine Lösung, aus der die Ergebnisse ausgerechnet werden; lösbar ist es damit
+  von selbst, nur die Eindeutigkeit ist zu prüfen. Beim Remixen kommt sie aus dem Solver. `validate` lässt sie weg.
+- **Gemeinsam mit Sudoku und Kakuro:** `core/digit-grid.ts` (Eingaben und Notizen), `ui/components/digit-board.ts` (Brett,
+  Ziffernblock, Tastatur, Farben) und mit Kakuro `core/digit-solver.ts` (mögliche Ziffern je Feld, Zeilen und Spalten ohne
+  Wiederholung, Gruppen mit Ergebnis; sucht bis zu zwei Lösungen).
+- **Stufe** nach Größe und danach, wie oft man eine Ziffer in Gedanken ausprobieren muss.
+- **Theme-Rollen:** `board` Gitter, `line` Linien, `piece` Käfige und Ergebnisse, `figure` eigene Ziffern.
 
 ### Nonogramm (`nonogram`, seit M22)
 

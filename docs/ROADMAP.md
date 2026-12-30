@@ -1504,7 +1504,9 @@ Aus Zahlen eine einzige geschlossene Linie ableiten. Genau eine Lösung.
 
 ### M73 – Rechen-Sudoku (`kenken`)
 Zahlengitter mit Rechenkäfigen. Genau eine Lösung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (3–7 Zahlen, Käfige bis fünf Felder. Im Editor zieht man die Käfige, die Ergebnisse rechnet er selbst aus; „Eindeutig
+  machen“ hilft bei mehreren Lösungen. Ziffernblock und Notizen teilt sich der Typ jetzt mit dem Sudoku.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M74 – Kakuro (`kakuro`)
