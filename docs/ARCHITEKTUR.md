@@ -155,6 +155,7 @@ src/
     binairo/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     mines/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     onestroke/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    hanoi/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -768,6 +769,22 @@ type OneStrokeMove = { to: number };                         // der vorletzte Pu
 - **Stufe** nach der Zahl der Linien, Einbahnstraßen zählen dreifach. Bestenliste nach Zeit, weil jede Lösung gleich
   viele Züge hat.
 - **Theme-Rollen:** `board` Hintergrund, `line` Linien, `figure` Punkte, `piece` Stift.
+
+### Türme von Hanoi (`hanoi`, seit M70)
+
+```ts
+type Position = string;                                      // je Scheibe ihr Stab, von der kleinsten an, z. B. "0002"
+type HanoiData = { pegs: number; start: Position; goal: Position };
+type HanoiState = { discs: Position };
+type HanoiMove = { from: number; to: number };               // oberste Scheibe von Stab zu Stab
+```
+
+- 3–4 Stäbe, 2–7 Scheiben; Start und Ziel sind frei. Die Schreibweise kennt keine unerlaubten Stapel, und jede Stellung
+  ist von jeder anderen aus erreichbar: Ungültig ist nur Start = Ziel.
+- **Solver:** Breitensuche über höchstens 4⁷ = 16 384 Stellungen, also immer die kürzeste Lösung. Bestenliste nach Zügen.
+- **Bedienung:** wie beim Wasser-Sortieren, erst anheben, dann ablegen; Ziehen geht auch. Das Ziel steht als kleines Bild
+  daneben. Eine Scheibe, die nicht passt, bleibt angehoben.
+- **Theme-Rollen:** `board` Hintergrund, `wall` Stäbe, `piece` Scheiben.
 
 ### Nonogramm (`nonogram`, seit M22)
 

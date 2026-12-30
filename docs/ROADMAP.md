@@ -1485,7 +1485,8 @@ Eine Figur nachzeichnen, ohne abzusetzen.
 
 ### M70 – Türme von Hanoi (`hanoi`)
 Scheiben umstapeln, mit frei wählbarer Start- und Zielstellung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (2–7 Scheiben, 3 oder 4 Stäbe. Der Solver findet immer den kürzesten Weg.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M71 – Brücken (`bridges`)

@@ -38,7 +38,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Eis-Rutschen | Spielfigur rutscht, bis sie anstößt | **umgesetzt** (M17) |
 | Schiebepuzzle (15er) | Kacheln in die richtige Reihenfolge bringen | später |
 | Farbgläser (Water-Sort) | Farben in Gläsern sortieren | **umgesetzt** (M61) |
-| Türme von Hanoi | Scheiben umstapeln | später |
+| Türme von Hanoi | Scheiben umstapeln, mit frei wählbarem Start und Ziel | **umgesetzt** (M70) |
 
 ### Licht / Strahlen
 | Typ | Beschreibung | Status |
