@@ -161,6 +161,7 @@ src/
     kenken/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     kakuro/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     gates/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    differences/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -886,6 +887,30 @@ type GatesMove = { switch: number };                         // umlegen
   frei verlegter Leitungen, das geht auch am Handy und mit der Tastatur.
 - **Theme-Rollen:** `board` Hintergrund, `line` Leitungen, `wall` Gatter, `figure` Beschriftung, `piece` Schalter,
   `accent` Strom und Licht, `target` Lampen.
+
+### Fehlersuchbild (`differences`, seit M76)
+
+```ts
+type DifferencesData =
+  | { format: "landscape" | "square" | "portrait"; scene: Thing[] }                             // gezeichnet
+  | { format: …; left?: ImageRef; right?: ImageRef; spots: { x: number; y: number; r: number }[] }; // Fotos
+type Thing = { shape: Shape; x: number; y: number; size: number; color: number; change?: "gone" | "new" | "color" | "size" | "turn" };
+type DifferencesState = { found: number[]; miss?: [number, number] };
+type DifferencesMove = { x: number; y: number };             // antippen
+```
+
+- Koordinaten in Bildeinheiten: quer 1000 × 750, Quadrat 1000 × 1000, hoch 750 × 1000. Fotos werden auf das Format
+  zugeschnitten. Höchstens 12 Unterschiede.
+- **Gezeichnete Szene:** `change` sagt, was rechts anders ist; daraus ergeben sich die Stellen. Die Zeichnungen stehen in
+  `scene.ts`, `edit.ts` (`randomScene`) lost Szenen aus, in denen sich nichts berührt.
+- **Fotos** laufen wie beim Quiz über `imageKeys` und brauchen beide einen Alternativtext. In Teilen-Links fehlen sie, dann
+  steht dort der Alternativtext.
+- **Zug:** Jeder Tipp zählt, auch ein falscher; Bestenliste nach Zügen, damit wildes Tippen nichts bringt. Ein Tipp gilt
+  mindestens 65 Einheiten um die Mitte einer Stelle (rund 22 px am Handy). Schon Gefundenes noch einmal antippen zählt nicht.
+- **Solver:** die noch fehlenden Stellen der Reihe nach. **Stufe** nach der Zahl der Unterschiede (bis 5, bis 8, mehr).
+- **Tastatur:** Pfeiltasten bewegen ein Fadenkreuz (mit Umschalt schneller), Eingabe tippt an.
+- **Theme-Rollen:** `board` Himmel, `line` Rahmen, `wall` Boden, `accent` Fadenkreuz, `done` Gefundenes; die Farben der
+  Dinge sind fest, weil sie Teil des Rätsels sind.
 
 ### Nonogramm (`nonogram`, seit M22)
 

@@ -67,7 +67,8 @@ Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bä
 | Kreuzworträtsel, Buchstabensalat | | später |
 
 ### Bild
-Schiebepuzzle mit Zahlen oder eigenem Foto: **umgesetzt** (M66). Fehlersuche, Wimmelbild, langsam aufgedecktes Bild: **später** (Bilder brauchen das Backend aus Phase 2).
+Schiebepuzzle mit Zahlen oder eigenem Foto: **umgesetzt** (M66). Fehlersuchbild mit eigenen Fotos oder
+gezeichneter Szene: **umgesetzt** (M76). Wimmelbild, langsam aufgedecktes Bild: **später** (Bilder brauchen das Backend aus Phase 2).
 
 ### Meta: Rätsel-Ketten / Escape-Modus (Phase 3, M24)
 Mehrere Rätsel werden zu einer Kette verknüpft. Die Lösung eines Rätsels (z. B. ein Code) schaltet das nächste frei.

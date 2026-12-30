@@ -1525,7 +1525,9 @@ Schalter so stellen, dass die Lampen leuchten.
 
 ### M76 – Fehlersuchbild (`differences`)
 Unterschiede in zwei eigenen Fotos finden.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Neben eigenen Fotos gibt es gezeichnete Szenen, die sich auslosen lassen: So hat der Typ Beispiele, und das Rätsel
+  geht auch per Link, denn Fotos passen nicht in Links.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M77 – Kreuzworträtsel (`crossword`)

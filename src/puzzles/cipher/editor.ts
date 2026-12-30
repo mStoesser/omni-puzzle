@@ -57,7 +57,7 @@ export function renderEditor(ctx: EditorContext<CipherData>) {
       ${used === ""
         ? null
         : html`<section>
-            <h2 class="editor-tools-label">${t("cfResult")}</h2>
+            <h2 class="form-title">${t("cfResult")}</h2>
             <p class="cf-result">${data.kind === "signs"
               ? [...cipherText(data)].map((c) => (ALPHABET.includes(c) ? html`<svg viewBox="0 0 20 20" role="img" aria-label=${t("cfSign", { number: ALPHABET.indexOf(c) + 1 })}>${sign(c)}</svg>` : c))
               : cipherText(data)}</p>

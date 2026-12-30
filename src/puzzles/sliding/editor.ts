@@ -35,7 +35,7 @@ export function renderEditor(ctx: EditorContext<SlidingData>) {
         <button type="button" class="secondary" @click=${() => ctx.update(shuffle(data, Math.random, 12))}>${t("slShuffleLittle")}</button>
       </div>
       <section>
-        <h2 class="editor-tools-label">${t("slPhoto")}</h2>
+        <h2 class="form-title">${t("slPhoto")}</h2>
         <p class="hint">${t("slPhotoHint")}</p>
         ${imageField(data.image, ctx.images, (image) => ctx.update(setImage(data, image)))}
       </section>
