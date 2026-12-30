@@ -157,6 +157,7 @@ src/
     onestroke/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     hanoi/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     bridges/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    loop/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -802,6 +803,26 @@ type BridgesMove = { link: number };                         // eine Brücke meh
 - **Stufe** (`stepsOf`): 1 = Zählen an einzelnen Inseln genügt, sonst nach der Zahl der Stellen, an denen man eine Brücke
   in Gedanken ausprobieren muss. „Zufällige Inseln“ nimmt das schwerste von 20 Brettern.
 - **Theme-Rollen:** `board` Wasser, `line` mögliche Wege, `figure` Inseln, `piece` Brücken, `done` fertige Inseln.
+
+### Rundweg (`loop`, seit M72)
+
+```ts
+type LoopData = { rows: string[]; area?: string[] };         // "0"–"3" oder "."; area nur im Editor
+type LoopState = { edges: string };                          // je Kante "." offen, "-" Linie, "x" sicher leer
+type LoopMove = { edge: number; to: "." | "-" | "x" };
+```
+
+- 4–10 Kästchen je Seite. `shapeOf` nummeriert die Kanten (erst waagerechte, dann senkrechte) und kennt die Kanten jedes
+  Kästchens und jeder Ecke. Gelöst ist, wenn alle Zahlen stimmen und die Linien einen einzigen Ring bilden; Kreuze sind
+  nur Notizen.
+- **`area`** ist die im Editor ausgemalte Form. Ihr Rand ist die Lösung; `numbersFor` rechnet die Zahlen dazu aus und
+  nimmt überflüssige weg. `validate` lässt sie weg, sie verlässt das Gerät also nie.
+- **Genau eine Lösung:** Der Solver folgert aus Zahlen, aus Ecken (zwei Linien oder keine) und daraus, dass sich der Weg
+  nicht zu früh schließen darf, und probiert erst dann. Gegen alle 9 349 Ringe auf 4×4 getestet.
+- **Stufe** nach der Zahl der Kanten, die man in Gedanken ausprobieren muss (`stepsOf`).
+- **Bedienung:** Es zählt immer die nächste Kante unter dem Finger, dadurch sind die Tippflächen groß; Ziehen zeichnet
+  entlang der Kanten.
+- **Theme-Rollen:** `board` Hintergrund, `line` Raster und Kreuze, `figure` Zahlen, `piece` Weg.
 
 ### Nonogramm (`nonogram`, seit M22)
 

@@ -15,6 +15,7 @@ import { PALETTE as mines } from "./mines/render.ts";
 import { PALETTE as onestroke } from "./onestroke/render.ts";
 import { PALETTE as hanoi } from "./hanoi/render.ts";
 import { PALETTE as bridges } from "./bridges/render.ts";
+import { PALETTE as loop } from "./loop/render.ts";
 import { PALETTE as flow } from "./flow/render.ts";
 import { PALETTE as ice } from "./ice/render.ts";
 import { PALETTE as klotski } from "./klotski/render.ts";
@@ -47,7 +48,7 @@ test("every puzzle type has its rules registered for the server", () => {
 test("each renderer's palette takes exactly the theme roles its rules report", () => {
   // The contrast check (also on the server) only tests pairs of these roles.
   const palettes: Record<string, Palette[]> = {
-    wordsearch: [wordSearch], tents: [tents], sliding: [sliding], binairo: [binairo], mines: [mines], onestroke: [onestroke], hanoi: [hanoi], bridges: [bridges], flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
+    wordsearch: [wordSearch], tents: [tents], sliding: [sliding], binairo: [binairo], mines: [mines], onestroke: [onestroke], hanoi: [hanoi], bridges: [bridges], loop: [loop], flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
     cipher: [cipher], pipes: [pipes], rushhour: [rushhour], sokoban: [sokoban], sudoku: [sudoku], watersort: [watersort],
   };
   for (const type of rulesRegistry.all()) {

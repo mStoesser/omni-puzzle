@@ -56,7 +56,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Logikgatter | Schaltung bauen, damit der Ausgang leuchtet | später |
 
 ### Logik-Gitter
-Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Kakuro, KenKen, Einstein-Rätsel: **später**.
+Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Rundweg: **umgesetzt** (M72). Kakuro, KenKen, Einstein-Rätsel: **später**.
 
 ### Wort, Wissen, Text
 | Typ | Beschreibung | Status |

@@ -1497,7 +1497,9 @@ Inseln mit der richtigen Zahl an Brücken verbinden. Genau eine Lösung.
 
 ### M72 – Rundweg (`loop`)
 Aus Zahlen eine einzige geschlossene Linie ableiten. Genau eine Lösung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (4–10 Kästchen je Seite, genau eine Lösung. Im Editor malt man eine Form aus und lässt die Zahlen dazu ausrechnen,
+  oder setzt sie selbst; bei mehreren Lösungen sind die Unterschiede markiert.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M73 – Rechen-Sudoku (`kenken`)
