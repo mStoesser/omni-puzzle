@@ -1511,7 +1511,9 @@ Zahlengitter mit Rechenkäfigen. Genau eine Lösung.
 
 ### M74 – Kakuro (`kakuro`)
 Kreuzworträtsel mit Summen. Genau eine Lösung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Bis 9×9 samt Rand. Man malt nur das Muster, Ziffern und Summen findet der Editor; „Eindeutig machen“ sorgt für genau
+  eine Lösung.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M75 – Logikgatter (`gates`)

@@ -19,7 +19,7 @@ export type DigitPuzzle = {
 export const bitsUpTo = (max: number) => (1 << (max + 1)) - 2;
 const isSingle = (bits: number) => (bits & (bits - 1)) === 0;
 export const digitOf = (bit: number) => 31 - Math.clz32(bit);
-const countBits = (bits: number) => {
+export const countBits = (bits: number) => {
   let n = 0;
   for (; bits !== 0; bits &= bits - 1) n++;
   return n;
@@ -182,6 +182,12 @@ export function solveDigits(puzzle: DigitPuzzle, maxNodes = 600): DigitAnalysis 
   };
   search([...puzzle.start]);
   return { status: solutions.length > 1 ? "ambiguous" : nodes > maxNodes ? "too-hard" : solutions.length === 1 ? "unique" : "unsolvable", solutions };
+}
+
+/** The digits still possible per cell once the single rules are used up; null if they contradict each other. */
+export function possibleDigits(puzzle: DigitPuzzle): number[] | null {
+  const possible = [...puzzle.start];
+  return propagate(prepare(puzzle), possible) ? possible : null;
 }
 
 /** How many digits one has to try and see fail; 0 = the single rules are enough, Infinity = even that does not help. */

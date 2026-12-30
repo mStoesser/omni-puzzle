@@ -159,6 +159,7 @@ src/
     bridges/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     loop/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     kenken/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    kakuro/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -843,6 +844,26 @@ type KenKenData = {
   Wiederholung, Gruppen mit Ergebnis; sucht bis zu zwei Lösungen).
 - **Stufe** nach Größe und danach, wie oft man eine Ziffer in Gedanken ausprobieren muss.
 - **Theme-Rollen:** `board` Gitter, `line` Linien, `piece` Käfige und Ergebnisse, `figure` eigene Ziffern.
+
+### Kakuro (`kakuro`, seit M74)
+
+```ts
+type KakuroData = {
+  rows: string[];                                            // "#" schwarz, "." weiß, "1"–"9" weiß mit gezeigter Ziffer
+  across: number[]; down: number[];                          // Summen der Reihen ab zwei Feldern, in Lesereihenfolge
+  solution?: string[];                                       // nur im Editor: Ziffern, aus denen die Summen stammen
+};
+```
+
+- 4–9 Felder je Seite, die erste Zeile und Spalte sind schwarz (dort stehen Summen). `runsOf` leitet die Reihen aus dem
+  Muster ab.
+- **Editor:** Man malt nur das Muster; die Ziffern dahinter sucht der Editor und rechnet die Summen aus. `complete`
+  („Eindeutig machen“) ändert immer eine Ziffer, die nach allen Folgerungen noch offen ist, und behält die Änderung, wenn
+  danach weniger offen ist. Gelingt es so nicht, zeigt es einzelne Ziffern.
+- **Solver und Brett** wie beim Rechen-Sudoku (`core/digit-solver.ts`, `ui/components/digit-board.ts`); lange Reihen
+  rechnet er über die Menge der benutzten Ziffern statt über alle Reihenfolgen.
+- **Stufe** nach der Zahl der offenen Felder, eine mehr, wenn man irgendwo eine Ziffer ausprobieren muss.
+- **Theme-Rollen:** `board` weiße Felder, `line` Linien, `wall` schwarze Felder, `piece` Vorgaben, `figure` eigene Ziffern.
 
 ### Nonogramm (`nonogram`, seit M22)
 
