@@ -1444,7 +1444,9 @@ Text kann im Escape-Raum ein Schloss öffnen.
 
 ### M64 – Wortsuche (`wordsearch`)
 Eigene Wörter eingeben, das Gitter entsteht automatisch. Übrige Buchstaben können ein Lösungswort ergeben.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Drei Stufen von Richtungen, optional ein Lösungswort aus den übrigen Buchstaben, auch als Schlosscode im
+  Escape-Raum. Ziehen oder Anfang und Ende antippen. Je vier Beispiele auf Deutsch und Englisch.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M65 – Zelte & Bäume (`tents`)

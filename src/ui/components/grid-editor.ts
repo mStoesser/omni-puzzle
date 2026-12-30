@@ -137,7 +137,7 @@ function toolKey(index: number): string | null {
   return index < TOOL_KEYS ? String((index + 1) % 10) : null;
 }
 
-function stepper(label: string, value: number, size: { min: number; max: number }, set: (value: number) => void) {
+export function stepper(label: string, value: number, size: { min: number; max: number }, set: (value: number) => void) {
   return html`
     <div class="stepper" role="group" aria-label=${label}>
       <span>${label}</span>

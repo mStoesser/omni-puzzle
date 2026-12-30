@@ -7,6 +7,7 @@ import { THEME_PRESETS } from "../core/theme-presets.ts";
 import { paletteRoles } from "../ui/palette.ts";
 import type { Palette } from "../ui/palette.ts";
 import { PALETTE as cipher } from "./cipher/render.ts";
+import { PALETTE as wordSearch } from "./wordsearch/render.ts";
 import { PALETTE as flow } from "./flow/render.ts";
 import { PALETTE as ice } from "./ice/render.ts";
 import { PALETTE as klotski } from "./klotski/render.ts";
@@ -39,7 +40,7 @@ test("every puzzle type has its rules registered for the server", () => {
 test("each renderer's palette takes exactly the theme roles its rules report", () => {
   // The contrast check (also on the server) only tests pairs of these roles.
   const palettes: Record<string, Palette[]> = {
-    flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
+    wordsearch: [wordSearch], flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
     cipher: [cipher], pipes: [pipes], rushhour: [rushhour], sokoban: [sokoban], sudoku: [sudoku], watersort: [watersort],
   };
   for (const type of rulesRegistry.all()) {

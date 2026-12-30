@@ -149,6 +149,7 @@ src/
     watersort/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     sudoku/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     cipher/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    wordsearch/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -640,6 +641,28 @@ type CipherMove = { cipher: string; plain: string } | { shift: number };
   auch dort.
 - **Theme-Rollen** der Typen ab M63 stehen nicht in der Tabelle unter „Rätsel-Themes“, sondern hier: `board` Papier,
   `line` Linien, `piece` Geheimschrift, `figure` eigene Buchstaben.
+
+### Wortsuche (`wordsearch`, seit M64)
+
+```ts
+type WordSearchData = {
+  rows: string[];                                               // A–Z; "." = leer (nur mit Lösungswort)
+  words: { text: string; x: number; y: number; dir: number }[]; // Text wie geschrieben, Platz im Gitter, Richtung 0–7
+  secret?: string;                                              // Lösungswort aus den übrigen Buchstaben
+  draft?: { list: string; level: 1 | 2 | 3 };                   // nur Editor: Liste wie getippt, erlaubte Richtungen
+};
+type WordSearchState = { found: ([from, to] | null)[] };
+type WordSearchMove = { from: number; to: number };             // Strich vom ersten zum letzten Feld, auch umgekehrt
+```
+
+- 5–14 Felder je Seite, 2–20 Wörter mit mindestens 3 Buchstaben. Kein Wort darf in einem anderen stecken, sonst stünde
+  es zweimal da. Ein Strich zählt überall, wo das Wort steht.
+- **Verstecken** (`hide`): lange Wörter zuerst, an zufälligen Stellen, gern mit gemeinsamen Buchstaben. Ohne Lösungswort
+  füllen Buchstaben der Wörter den Rest; mit Lösungswort stehen dessen Buchstaben der Reihe nach in freien Feldern und
+  der Rest bleibt leer. `findProblems` prüft das nach. Jede Änderung im Editor verteilt neu.
+- **Stufe** (`measure`): nur rechts und unten leicht, auch schräg mittel, auch rückwärts schwer.
+- **Bedienung:** Ziehen rastet in den acht Richtungen ein (`snap`); oder ersten und letzten Buchstaben antippen.
+- **Theme-Rollen:** `board` Gitter, `figure` Buchstaben, `accent` Markierung.
 
 ### Nonogramm (`nonogram`, seit M22)
 

@@ -62,7 +62,8 @@ Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Kakuro, Ken
 |---|---|---|
 | Quiz | Single/Multiple Choice, Freitext, Zahl mit Toleranz | **MVP** |
 | Geheimschrift | Verschlüsselten Text entziffern: verschobenes Alphabet, vertauschte Buchstaben, Geheimzeichen | **umgesetzt** (M63) |
-| Kreuzworträtsel, Wortsuche, Buchstabensalat | | später |
+| Wortsuche | Versteckte Wörter im Buchstabengitter finden, übrige Buchstaben als Lösungswort | **umgesetzt** (M64) |
+| Kreuzworträtsel, Buchstabensalat | | später |
 
 ### Bild
 Fehlersuche, Wimmelbild, langsam aufgedecktes Bild: **später** (Bilder brauchen das Backend aus Phase 2).
