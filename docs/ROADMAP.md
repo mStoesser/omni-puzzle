@@ -1350,10 +1350,11 @@ Reiner Umbau ohne Änderung am Verhalten: ein Modul je Bereich unter `src/app/`,
 - [ ] Dein Test: App einmal durchklicken (Desktop und Handy).
 
 ### M52 – Solver im Editor zeigen: Schwierigkeit und Lösung
-- [ ] Schwierigkeitsstufe im Prüf-Panel (aus der minimalen Zugzahl, wie auf den Karten), auch in der Live-Prüfung.
-- [ ] „Lösung ansehen“ im Prüf-Panel: das Spielfeld spielt die Zugfolge des Solvers ab (Abspielen/Pause, einzelne
+- [x] Schwierigkeitsstufe im Prüf-Panel (aus der minimalen Zugzahl, wie auf den Karten), auch in der Live-Prüfung.
+- [x] „Lösung ansehen“ im Prüf-Panel: das Spielfeld spielt die Zugfolge des Solvers ab (Abspielen/Pause, einzelne
   Schritte vor und zurück, von vorn). Zählt nicht als selbst gelöst.
-- [ ] Logik rein und getestet; Texte in `de.ts` und `en.ts`; im Browser geprüft.
+- [x] Logik rein und getestet; Texte in `de.ts` und `en.ts`; im Browser geprüft.
+  (`core/solution.ts`, Dialog mit dem Spielfeld des Typs; mit allen sieben Typen mit Solver geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M53 – Hinweis im Spiel

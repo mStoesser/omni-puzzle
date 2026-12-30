@@ -86,6 +86,7 @@ src/
     store.ts              # Mini-Store
     router.ts             # Hash-Router
     session.ts            # Spiel-Session (rein): Historie, Zugfolge (path), Undo/Redo, Neustart, Zugzähler, gelöst
+    solution.ts           # Lösung des Solvers Schritt für Schritt, für den Editor (rein, M52)
     timer.ts              # Spielzeit eines Versuchs (rein, Zeitstempel von außen), Anzeige m:ss (M25)
     editor-session.ts     # Editor-Session (rein): Titel, Undo/Redo, readiness (probespielen/teilen)
     document.ts           # Hülle prüfen, loadDocument: Hülle → Typ → migrate → validate
@@ -1568,6 +1569,14 @@ für „Woher kennen Spieler den Code?“ nutzt.
 - **Größe:** Raum-Chunk 87,5 → 140 kB (gzip 26,7 → 40,8 kB), Texte je Sprache +10 kB, Haupt-Bundle +2,5 kB. Das CSS des
   Editors liegt mit im Start-CSS (77,6 → 108 kB, gzip 13,9 → 18,9 kB); nachladen ginge nur, wenn der Service Worker auch
   CSS-Teile vorab speichert.
+
+### Lösung im Editor ansehen (M52)
+
+- Im Prüf-Panel steht die Stufe aus der kleinsten Zugzahl (`levelFromMoves`, dieselbe wie auf den Karten). „Lösung ansehen“
+  spielt die Zugfolge ab, die die Prüfung ohnehin berechnet hat; ein zweites Rechnen gibt es nicht.
+- `core/solution.ts` (rein): eine Spiel-Session, in der alle Züge schon gemacht sind; „vor“ und „zurück“ laufen durch ihre
+  Historie. Sie ist nie der eigene Versuch, zählt also nicht als selbst gelöst. Das Spielfeld ist das `renderPlay` des
+  Typs, ohne dass Züge ankommen. Ansicht: `ui/components/solution-dialog.ts`, Aktionen: `app/solution.ts`.
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

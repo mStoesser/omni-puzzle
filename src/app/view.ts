@@ -178,6 +178,7 @@ function view(state: AppState) {
           ...(editor.theme ? { theme: editor.theme } : {}),
           ...(editor.themeNotice ? { themeNotice: editor.themeNotice } : {}),
           savedThemes: state.savedThemes,
+          solution: state.solution,
           testPlay: state.play?.origin === "test" ? playView(state.play, playStats(state), playActions, { embedded: true }) : null,
           ...editorCheck(editor),
         },

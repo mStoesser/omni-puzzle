@@ -7,6 +7,7 @@ import type { CardPreview } from "../core/preview.ts";
 import type { PuzzleTheme } from "../core/puzzle-theme.ts";
 import type { Resume } from "../core/resume.ts";
 import type { Mode, Route } from "../core/router.ts";
+import type { Solution } from "../core/solution.ts";
 import type { SavedTheme } from "../core/saved-themes.ts";
 import type { ProgressRecord } from "../core/storage.ts";
 import type { AnyPuzzleType, PuzzleLang } from "../core/types.ts";
@@ -155,6 +156,7 @@ export type AppState = {
   dailyPreview: { id: string; preview: CardPreview | null } | null; // theme and preview for its card (M32)
   dailyDays: readonly string[]; // days whose puzzle was solved on this device (streak when signed out)
   savedThemes: readonly SavedTheme[]; // own theme templates on this device (M30)
+  solution: Solution | null; // M52: the solver's solution shown in the editor
   shortcuts: boolean; // overview of the keyboard shortcuts is open (M33)
   showTimer: boolean; // running time while playing (M34), per device
   feedback: boolean; // sounds and vibration while playing (M39), per device

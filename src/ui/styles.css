@@ -2504,6 +2504,28 @@ a.icon-button {
   font-size: 0.875rem;
 }
 
+.check-solution {
+  justify-self: start;
+  margin-top: var(--kk-space-2);
+}
+
+/* M52: the solver's solution, played in a sheet; the board leaves room for the controls on a phone. */
+.solution-board {
+  width: min(100%, 55dvh);
+  justify-self: center;
+}
+
+.solution-step {
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.solution-controls {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
 .editor-hint {
   margin: var(--kk-space-2) 0 0;
   font-size: 0.8125rem;

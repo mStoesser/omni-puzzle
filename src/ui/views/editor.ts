@@ -1,5 +1,7 @@
 import { html, nothing } from "lit-html";
 import { canRedoEdit, canUndoEdit, currentData, readiness } from "../../core/editor-session.ts";
+import { levelFromMoves } from "../../core/difficulty.ts";
+import type { Solution } from "../../core/solution.ts";
 import type { EditorSession } from "../../core/editor-session.ts";
 import { PUZZLE_LANGS } from "../../core/types.ts";
 import { PUBLISH } from "../../core/publish.ts";
@@ -16,6 +18,8 @@ import type { AnyPuzzleType, EditorContext, PuzzleLang, SolveResult } from "../.
 import { LANG_NAMES, t, tn } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { publishDialog } from "../components/publish-dialog.ts";
+import { solutionDialog } from "../components/solution-dialog.ts";
+import type { SolutionActions } from "../components/solution-dialog.ts";
 import type { PublishDialogActions, PublishDialogModel } from "../components/publish-dialog.ts";
 import { shareDialog } from "../components/share-dialog.ts";
 import { shortcutsButton } from "../components/shortcuts-dialog.ts";
@@ -43,6 +47,7 @@ export type EditorViewModel = {
   theme?: PuzzleTheme; // colors of the board (M29); undefined = default colors
   savedThemes: readonly SavedTheme[]; // own templates on this device (M30)
   themeNotice?: MessageKey; // why saving a template failed
+  solution: Solution | null; // M52: the solver's solution, open in its dialog
   /** Test play inside the editor frame (segment "Probespielen"); null = building. */
   testPlay: TemplateResult | null;
 };
@@ -65,6 +70,8 @@ export type EditorViewActions = {
   share: ShareDialogActions;
   openPublish(): void;
   publish: PublishDialogActions;
+  openSolution(): void;
+  solution: SolutionActions;
   openShortcuts(): void;
 };
 
@@ -80,6 +87,9 @@ export function editorView(model: EditorViewModel, actions: EditorViewActions) {
     ${checkLine(model, hasSolver)}
     ${model.solve?.status === "solved"
       ? html`<p class="check-fact desktop-only"><span>${t("editorShortest")}</span><strong>${tn("homeLevelMoves", model.solve.moves.length)}</strong></p>`
+      : nothing}
+    ${model.solve?.status === "solved" && model.solve.moves.length > 0 && !model.testPlay
+      ? html`<button type="button" class="secondary check-solution" @click=${actions.openSolution}>${icon("play", 16)}${t("solutionShow")}</button>`
       : nothing}
     ${!canTest || model.verified || model.testPlay ? nothing : html`<p class="editor-hint">${t("statusNotVerified")}</p>`}
     ${shortcutsButton(actions.openShortcuts)}
@@ -172,6 +182,7 @@ export function editorView(model: EditorViewModel, actions: EditorViewActions) {
           openPublish: actions.openPublish,
         })
       : nothing}
+    ${model.solution ? solutionDialog(model.solution, { theme: model.theme, images: model.images }, actions.solution) : nothing}
     ${model.publish ? publishDialog(model.publish, actions.publish) : nothing}
   `;
 }
@@ -333,6 +344,7 @@ function themeIcons(roles: readonly IconRole[], theme: PuzzleTheme, actions: Edi
 
 /** Live check as one status line: green when solvable, red with the reason when not. */
 function checkLine(model: EditorViewModel, hasSolver: boolean) {
+  const { type } = model;
   const [tone, text]: [string, string] =
     model.problems.length > 0
       ? ["problem", `${t("problemsHeading")} ${model.problems[0]}`]
@@ -340,7 +352,7 @@ function checkLine(model: EditorViewModel, hasSolver: boolean) {
         ? model.verified
           ? ["ok", t("statusVerified")]
           : ["", t("statusPlayable")]
-        : solveLine(model.solve);
+        : solveLine(type, model.solve);
   return html`<div class="check-line ${tone}" role="status">
     ${icon(tone === "ok" ? "check" : tone === "problem" ? "alert" : "info", 18)}
     <span>${text}</span>
@@ -353,11 +365,13 @@ function checkLine(model: EditorViewModel, hasSolver: boolean) {
     : nothing}`;
 }
 
-function solveLine(solve: SolveResult<unknown> | null): [string, string] {
+function solveLine(type: AnyPuzzleType, solve: SolveResult<unknown> | null): [string, string] {
   if (!solve) return ["", t("statusChecking")];
   switch (solve.status) {
-    case "solved":
-      return ["ok", tn("checkSolvable", solve.moves.length)];
+    case "solved": {
+      const level = levelFromMoves(type, solve.moves.length); // M52: as on the cards of the gallery
+      return ["ok", [tn("checkSolvable", solve.moves.length), ...(level ? [t(`level${level}`)] : [])].join(" · ")];
+    }
     case "unsolvable":
       return ["problem", t("statusUnsolvable")];
     case "aborted":

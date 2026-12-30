@@ -92,6 +92,7 @@ export const store = createStore<AppState>({
   dailyPreview: null,
   dailyDays: dailies.parseLocalDays(browserStore.get(DAILY_DAYS_KEY)),
   savedThemes: [],
+  solution: null,
   shortcuts: false,
   showTimer: readShowTimer(),
   feedback: readFeedback(),

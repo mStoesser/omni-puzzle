@@ -15,6 +15,7 @@ import { localImages } from "./images.ts";
 import { openPublish, publishActions } from "./publish.ts";
 import { editorChanged } from "./saving.ts";
 import { openShare, shareActions } from "./share.ts";
+import { openSolution, solutionActions } from "./solution.ts";
 import { finishThemeChange } from "./themes.ts";
 
 export const editorActions = {
@@ -79,5 +80,7 @@ export const editorActions = {
   share: shareActions,
   openPublish,
   publish: publishActions,
+  openSolution,
+  solution: solutionActions,
   openShortcuts: () => patch({ shortcuts: true }),
 };

@@ -43,7 +43,7 @@ function enterRoute(route: Route, mode: Mode | null) {
   flushSave();
   flushResume();
   flushRoomSave();
-  patch({ route, mode, pending: false, error: null, notice: null, play: null, room: null, roundJoin: null, share: null, publish: null, buildSheet: false, typeSheet: null, shortcuts: false });
+  patch({ route, mode, pending: false, error: null, notice: null, play: null, room: null, roundJoin: null, share: null, publish: null, buildSheet: false, typeSheet: null, shortcuts: false, solution: null });
   if (route.name !== "account") resetAccountForm();
   switch (route.name) {
     case "home":
