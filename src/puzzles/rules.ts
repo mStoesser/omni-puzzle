@@ -14,6 +14,7 @@ import { kenkenRules } from "./kenken/rules.ts";
 import { kakuroRules } from "./kakuro/rules.ts";
 import { gatesRules } from "./gates/rules.ts";
 import { differencesRules } from "./differences/rules.ts";
+import { crosswordRules } from "./crossword/rules.ts";
 import { flowRules } from "./flow/rules.ts";
 import { iceRules } from "./ice/rules.ts";
 import { klotskiRules } from "./klotski/rules.ts";
@@ -29,4 +30,4 @@ import { watersortRules } from "./watersort/rules.ts";
 
 // The rules of every puzzle type, without UI: used by the publish function on the server.
 // Each type registered in index.ts must be listed here too (checked by rules.test.ts).
-export const rulesRegistry = createRegistry<AnyPuzzleRules>([rushHourRules, laserRules, iceRules, sokobanRules, klotskiRules, lightsOutRules, pipesRules, flowRules, watersortRules, sudokuRules, cipherRules, wordSearchRules, tentsRules, slidingRules, binairoRules, minesRules, onestrokeRules, hanoiRules, bridgesRules, loopRules, kenkenRules, kakuroRules, gatesRules, differencesRules, nonogramRules, quizRules]);
+export const rulesRegistry = createRegistry<AnyPuzzleRules>([rushHourRules, laserRules, iceRules, sokobanRules, klotskiRules, lightsOutRules, pipesRules, flowRules, watersortRules, sudokuRules, cipherRules, wordSearchRules, tentsRules, slidingRules, binairoRules, minesRules, onestrokeRules, hanoiRules, bridgesRules, loopRules, kenkenRules, kakuroRules, gatesRules, differencesRules, crosswordRules, nonogramRules, quizRules]);

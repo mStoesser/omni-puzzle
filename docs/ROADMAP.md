@@ -1532,7 +1532,9 @@ Unterschiede in zwei eigenen Fotos finden.
 
 ### M77 – Kreuzworträtsel (`crossword`)
 Eigene Wörter und Fragen; das Gitter entsteht automatisch und lässt sich anpassen.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Bis 25 Wörter, Gitter bis 15 × 15; einzelne Wörter lassen sich an andere passende Stellen setzen, ein Lösungswort ist
+  möglich.)
 - [ ] Dein Test: Desktop und Handy.
 
 ## Irgendwann

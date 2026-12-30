@@ -162,6 +162,7 @@ src/
     kakuro/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     gates/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     differences/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    crossword/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -911,6 +912,32 @@ type DifferencesMove = { x: number; y: number };             // antippen
 - **Tastatur:** Pfeiltasten bewegen ein Fadenkreuz (mit Umschalt schneller), Eingabe tippt an.
 - **Theme-Rollen:** `board` Himmel, `line` Rahmen, `wall` Boden, `accent` Fadenkreuz, `done` Gefundenes; die Farben der
   Dinge sind fest, weil sie Teil des Rätsels sind.
+
+### Kreuzworträtsel (`crossword`, seit M77)
+
+```ts
+type Word = { answer: string; clue: string; x: number; y: number; down?: true }; // answer wie getippt, im Gitter nur A–Z
+type CrosswordData = {
+  words: Word[];
+  solution?: { text: string; cells: number[] };              // Lösungswort und seine Felder
+  draft?: { items: { answer: string; clue: string }[]; size: number; solution: string }; // nur im Editor
+};
+type CrosswordState = { cells: string };                     // je Feld ein Buchstabe oder "."
+type CrosswordMove = { cell: number; letter: string };       // "" = leeren
+```
+
+- Das Gitter steht nicht in den Daten, es ergibt sich aus den Wörtern (`gridOf`, `sizeOf`). `parseDraft` prüft, dass
+  Kreuzungen stimmen und nirgends zufällig etwas anderes zu lesen ist; `validate` auch, dass alles zusammenhängt.
+- 2–25 Wörter mit 2–15 Buchstaben, Gitter bis 15 × 15. Umlaute werden ausgeschrieben (`core/letters.ts`).
+- **Anordnen (`edit.ts`):** 60 Versuche (bis 240, solange ein Wort übrig bleibt), jeweils lange Wörter zuerst, immer an der Stelle mit vielen Kreuzungen und wenig
+  Wachstum; das beste Gitter gewinnt. Beim Weiterschreiben behalten Wörter ihren Platz, solange das geht. `movePlace` setzt
+  ein einzelnes Wort an die nächste passende Stelle.
+- **Solver:** erst falsche Buchstaben, dann fehlende Wort für Wort. Bestenliste nach Zeit. **Stufe** nach Zahl der Felder
+  (bis 30, bis 65, mehr); wie schwer die Fragen sind, kann niemand ausrechnen.
+- **Bedienung:** gewähltes Feld und Richtung gehören nicht zum Zustand; `renderPlay` zeichnet sich dafür mit `ref` und
+  `render` selbst neu. Lösungswort und Antworten gehen über `texts` als Codes in Escape-Räume ein.
+- **Theme-Rollen:** `board` Felder, `line` Linien, `wall` Hintergrund, `figure` Buchstaben, `accent` Auswahl, `target`
+  Lösungswort.
 
 ### Nonogramm (`nonogram`, seit M22)
 

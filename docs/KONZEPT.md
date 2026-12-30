@@ -36,7 +36,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Klotski | Wie Rush Hour, aber Blöcke bewegen sich in alle Richtungen und haben verschiedene Formen | **umgesetzt** (M19) |
 | Sokoban | Kisten auf Zielfelder schieben | **umgesetzt** (M18) |
 | Eis-Rutschen | Spielfigur rutscht, bis sie anstößt | **umgesetzt** (M17) |
-| Schiebepuzzle (15er) | Kacheln in die richtige Reihenfolge bringen | später |
+| Schiebepuzzle (15er) | Kacheln in die richtige Reihenfolge bringen | **umgesetzt** (M66) |
 | Farbgläser (Water-Sort) | Farben in Gläsern sortieren | **umgesetzt** (M61) |
 | Türme von Hanoi | Scheiben umstapeln, mit frei wählbarem Start und Ziel | **umgesetzt** (M70) |
 
@@ -64,7 +64,8 @@ Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bä
 | Quiz | Single/Multiple Choice, Freitext, Zahl mit Toleranz | **MVP** |
 | Geheimschrift | Verschlüsselten Text entziffern: verschobenes Alphabet, vertauschte Buchstaben, Geheimzeichen | **umgesetzt** (M63) |
 | Wortsuche | Versteckte Wörter im Buchstabengitter finden, übrige Buchstaben als Lösungswort | **umgesetzt** (M64) |
-| Kreuzworträtsel, Buchstabensalat | | später |
+| Kreuzworträtsel | Eigene Wörter und Fragen, das Gitter entsteht von selbst, Lösungswort möglich | **umgesetzt** (M77) |
+| Buchstabensalat | | später |
 
 ### Bild
 Schiebepuzzle mit Zahlen oder eigenem Foto: **umgesetzt** (M66). Fehlersuchbild mit eigenen Fotos oder
