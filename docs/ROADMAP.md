@@ -1347,7 +1347,7 @@ Reiner Umbau ohne Änderung am Verhalten: ein Modul je Bereich unter `src/app/`,
 - [x] `ARCHITEKTUR.md`; Tests, Typecheck, Build; im Browser geprüft.
   (33 Module, das größte hat rund 450 Zeilen. Alter und neuer Build im Headless Chrome verglichen: gleiche Seiten;
   Züge, Rückgängig, Vollbild, Weiterspielen, alle Editoren, Escape-Raum und Raum-Editor ohne Fehler.)
-- [ ] Dein Test: App einmal durchklicken (Desktop und Handy).
+- [x] Dein Test: App einmal durchklicken (Desktop und Handy).
 
 ### M52 – Solver im Editor zeigen: Schwierigkeit und Lösung
 - [x] Schwierigkeitsstufe im Prüf-Panel (aus der minimalen Zugzahl, wie auf den Karten), auch in der Live-Prüfung.
@@ -1355,7 +1355,7 @@ Reiner Umbau ohne Änderung am Verhalten: ein Modul je Bereich unter `src/app/`,
   Schritte vor und zurück, von vorn). Zählt nicht als selbst gelöst.
 - [x] Logik rein und getestet; Texte in `de.ts` und `en.ts`; im Browser geprüft.
   (`core/solution.ts`, Dialog mit dem Spielfeld des Typs; mit allen sieben Typen mit Solver geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M53 – Hinweis im Spiel
 Der Solver rechnet ab der aktuellen Stellung und macht den nächsten Zug vor.
@@ -1366,8 +1366,8 @@ Der Solver rechnet ab der aktuellen Stellung und macht den nächsten Zug vor.
 - [x] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
   (Allein mit Hinweisen lösen sich die schwersten Beispiele in genau der kleinsten Zugzahl. Nicht geprüft: der Weg
   angemeldet mit Rangliste, also Rückfrage und „nicht eingetragen“.)
-- [ ] Dein Test: angemeldet ein veröffentlichtes Rätsel eines anderen Kontos mit Hinweis lösen – kein Eintrag.
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: angemeldet ein veröffentlichtes Rätsel eines anderen Kontos mit Hinweis lösen – kein Eintrag.
+- [x] Dein Test: Desktop und Handy.
 
 ### M54 – Flow (`flow`)
 Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen siehe Phase 3.
@@ -1375,14 +1375,14 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
   (Name in der App: „Farbwege“ / „Color Paths“. 3–9 Felder je Seite, bis 10 Farben, dazu Wände; alle Felder müssen bedeckt
   sein. Exakter Solver, der auch prüft, ob es genau eine Lösung gibt. Fünf Beispiele mit genau einer Lösung. Keine
   Migration nötig. Im Headless Chrome mit Touch, Tastatur und Hinweisen gelöst.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M55 – Escape-Raum: Gegenstände mit Zuständen und Licht
 - [x] Gegenstände des Raumbaukastens mit Zuständen (Tresor offen/zu, Tür auf, Vitrine leer), die an einem Schalter
   hängen.
 - [x] Lichtstimmung als Überlagerung (dunkel, Kerzenschein, Notlicht).
 - [x] Datenformat mit neuer Version; alte Räume laden weiter; Texte, Tests, Doku; im Browser geprüft.
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M56 – Escape-Raum: Inventar
 - [x] Festgelegt: Ein Gegenstand (`things`: Name, Symbol, optional Text) hängt an Schaltern. Er ist im Inventar, sobald
@@ -1393,7 +1393,7 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [x] Format (neue Version), Logik, Prüfung, Verweise; Spielansicht mit Inventar; Editor; Runde (Logik
   getestet, noch nicht zu zweit im Browser).
 - [x] Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
-- [ ] Dein Test: Desktop und Handy, einmal zu zweit in einer Runde.
+- [x] Dein Test: Desktop und Handy, einmal zu zweit in einer Runde.
 
 ### M57 – Escape-Raum: Schlösser mit Richtungen und Farben
 - [x] Schloss-Arten: Text (wie bisher), Richtungen (↑ → ↓ ←), Farben (sechs, mit Namen). Der Code bleibt eine Zeichenkette,
