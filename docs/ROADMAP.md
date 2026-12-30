@@ -1465,7 +1465,8 @@ Kacheln in die richtige Reihenfolge schieben, mit Zahlen oder einem eigenen Foto
 
 ### M67 – Binairo (`binairo`)
 Gitter mit zwei Zeichen füllen, nie drei gleiche nebeneinander. Genau eine Lösung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Sonne und Mond auf 4×4 bis 12×12. Editor wie beim Sudoku mit „Vorgaben ergänzen“ und „Zufälliges Binairo“.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M68 – Minensuche ohne Raten (`mines`)

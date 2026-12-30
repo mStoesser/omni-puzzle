@@ -152,6 +152,7 @@ src/
     wordsearch/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     tents/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     sliding/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    binairo/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -712,6 +713,23 @@ type SlidingMove = { cell: number };  // diese Kachel und alle dazwischen rutsch
 - **Foto:** Es wird mittig zugeschnitten; jede Kachel zeigt ihren Ausschnitt. Fehlt es (Teilen-Link, Kartenvorschau),
   stehen Zahlen darauf. Bildauswahl und Anzeige teilt sich der Typ mit dem Quiz (`ui/components/image-field.ts`).
 - **Theme-Rollen:** `board` Brett, `line` Rahmen, `piece` Kacheln.
+
+### Binairo (`binairo`, seit M67)
+
+```ts
+type BinairoData = { rows: string[] };                       // 4, 6, 8, 10 oder 12 Zeilen; "0" = Sonne, "1" = Mond, "." = leer
+type BinairoState = { cells: string };
+type BinairoMove = { cell: number; sign: "0" | "1" | "." };
+```
+
+- Nie drei gleiche nebeneinander, in jeder Zeile und Spalte gleich viele von beiden, keine zwei Zeilen und keine zwei
+  Spalten gleich. `validate` verlangt **genau eine Lösung**.
+- **Solver** (`search`): erst was man auf einen Blick sieht (neben einem Paar, zwischen zwei gleichen, ein Zeichen ist
+  aufgebraucht), dann der Vergleich aller Möglichkeiten, eine Reihe zu füllen, zuletzt Raten. Danach richtet sich die
+  **Stufe**: leicht, mittel, schwer. Gegen vollständiges Durchprobieren auf 4×4 und 6×6 getestet.
+- **Editor:** `complete` nimmt aus einer zufälligen Lösung alles weg, was nicht nötig ist; höchstens so schwer wie
+  gewünscht. 12×12 dauert gemessen bis zu einer halben Sekunde.
+- **Theme-Rollen:** `board` Gitter, `line` Linien, `wall` Rahmen und Vorgaben, `figure` Monde, `accent` Sonnen.
 
 ### Nonogramm (`nonogram`, seit M22)
 
