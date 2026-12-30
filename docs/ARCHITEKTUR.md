@@ -148,6 +148,7 @@ src/
     flow/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     watersort/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     sudoku/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    cipher/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -614,6 +615,32 @@ type SudokuMove = { cell: number; digit: number; note?: true };  // 0 leert das 
   für die Eindeutigkeit nötig sind. Bleiben nur wenige Felder offen, umrahmt er die, in denen sich zwei Lösungen
   unterscheiden.
 
+### Geheimschrift (`cipher`, seit M63)
+
+```ts
+type CipherData = {
+  text: string;                          // wie geschrieben, höchstens 400 Zeichen
+  kind: "shift" | "letters" | "signs";   // verschobenes Alphabet, vertauschte Buchstaben, Geheimzeichen
+  key: string;                           // Geheimbuchstabe zu jedem Klarbuchstaben A–Z
+  given: string;                         // von Anfang an verratene Klarbuchstaben
+};
+type CipherState = { guess: string };    // Klarbuchstabe zu jedem Geheimbuchstaben A–Z, "." = offen
+type CipherMove = { cipher: string; plain: string } | { shift: number };
+```
+
+- Gespielt wird nur mit A–Z: `plainLetters` (`core/letters.ts`) schreibt Umlaute aus (Ä = AE) und lässt andere Akzente
+  weg; Satzzeichen und Ziffern bleiben lesbar.
+- **Der Schlüssel steht in den Daten**, sonst gingen weder Prüfung noch Hinweise noch Remix. Geheim ist der Text also
+  nicht vor jemandem, der die Daten liest.
+- **Stufe** (`measure`): leicht = verschobenes Alphabet oder höchstens 8 offene Buchstaben; mittel = mindestens fünf
+  Zeichen Text je offenem Buchstaben (dann hilft die Häufigkeit) oder höchstens 12 offene; sonst schwer.
+- **Bedienung:** Zeichen wählen, dann Buchstabe; danach springt die Wahl zum nächsten offenen Zeichen. Die Buchstaben
+  A–Z liegen als eigene Tasten unter dem Text (`ui/components/letter-pad.ts`), damit keine Handytastatur ihn verdeckt.
+- **Escape-Raum:** Neu ist `PuzzleRules.texts`: Texte, die man durch das Lösen erfährt. `hiddenCodes` sucht Schlosscodes
+  auch dort.
+- **Theme-Rollen** der Typen ab M63 stehen nicht in der Tabelle unter „Rätsel-Themes“, sondern hier: `board` Papier,
+  `line` Linien, `piece` Geheimschrift, `figure` eigene Buchstaben.
+
 ### Nonogramm (`nonogram`, seit M22)
 
 ```ts
@@ -1070,6 +1097,8 @@ Solver und Daten bleiben unberührt.
   | `accent` | zweites Teil, Sonderfeld | Autos senkrecht | 2×2 (2×1 gemischt) | – | Sand | – | – | – | – | – | – | – |
   | `target` | Ziel | Zielauto, Ausgang | Zielblock, Ausgang | Zielfeld | Ziel | Ziel | – | – | – | – | – | – |
   | `done` | erledigt | – | – | Kiste auf Ziel | erreichtes Ziel | getroffenes Ziel | Licht an | Wasser | Lösungsbild | – | – | – |
+
+  Die Rollen der Typen ab M63 stehen in ihrem eigenen Abschnitt.
 
   Abgeleitete Farben (Kanten, Glanzlichter, Gesicht der Figur, Mittellinien) rechnet die Palette aus den Rollen
   (`mix`, `detailOn`). Das **Quiz** hat kein Spielfeld und ist nicht themebar; `loadDocument` verwirft dort `meta.theme`.

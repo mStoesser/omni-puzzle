@@ -43,3 +43,10 @@ test("directions are looked for as arrows, colors are not looked for", () => {
   assert.deepEqual(hiddenCodes({ ...directions, intro: "Erst ↑ → dann ↓: ↑ → ↓" }), []);
   assert.deepEqual(hiddenCodes(withLock({ kind: "colors", code: "RGB" })), []);
 });
+
+test("a code in a text that a puzzle reveals counts as found (M63)", () => {
+  const data = withLock({ code: "Sesam" });
+  assert.deepEqual(hiddenCodes(data), ["safe"]);
+  const cipher = { format: 1 as const, type: "cipher", typeVersion: 1, meta: { title: "x", createdAt: "" }, data: { text: "Das Wort heißt SESAM.", kind: "shift", key: "", given: "" } };
+  assert.deepEqual(hiddenCodes({ ...data, puzzles: [...data.puzzles, { ...data.puzzles[0]!, doc: cipher }] }), []);
+});

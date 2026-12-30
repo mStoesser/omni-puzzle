@@ -2,6 +2,7 @@
 // search over the states (scene, switches, solved puzzles, open locks), with a reduced search for large rooms. It assumes the player solves every puzzle and
 // knows every code; whether a code can really be found is only guessed from the texts ("lock-code-hidden").
 
+import { rulesRegistry } from "../puzzles/rules.ts";
 import type { Effect, EscapeRoomData, Lock, Opening, Progress, Spot } from "./logic.ts";
 import { DIRECTION_ARROWS, activeSpots, applyEvent, needMet, normalizeCode, startProgress } from "./logic.ts";
 
@@ -34,7 +35,8 @@ export type RoomCheck = {
 };
 
 /**
- * The locks whose code (normalized) appears in no text, result, hint or prompt of the room: players may not learn it
+ * The locks whose code (normalized) appears in no text, result, hint or prompt of the room, nor in a text that solving one of its puzzles
+ * reveals (M63: PuzzleRules.texts): players may not learn it
  * (unless it is in a picture). Also used by the editor's hint "Woher kennen Spieler den Code?" (M50).
  * Directions count as found when their arrows are written somewhere; colors (M57) are not checked, their names differ per
  * language and they are usually shown.
@@ -46,6 +48,7 @@ export function hiddenCodes(data: EscapeRoomData): string[] {
       ...data.scenes.flatMap((s) => [s.text, ...s.hints]),
       ...data.views.map((v) => v.text),
       ...data.puzzles.map((p) => p.doc.meta.result),
+      ...data.puzzles.flatMap((p) => rulesRegistry.get(p.doc.type)?.texts?.(p.doc.data) ?? []),
       ...data.locks.map((l) => l.prompt),
       ...(data.things ?? []).map((x) => x.text),
       ...data.scenes.flatMap((s) => s.spots.map((spot) => spot.needs?.text)),

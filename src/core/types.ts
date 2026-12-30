@@ -127,6 +127,11 @@ export type PuzzleRules<D, S, M> = {
    * applyMove, so the moves must be plain JSON.
    */
   ranking?: "moves" | "time";
+  /**
+   * M63: texts a player reads by solving the puzzle (e.g. a deciphered message). In an escape room a lock's code may be
+   * in them, see hiddenCodes in rooms/check.ts.
+   */
+  texts?(data: D): string[];
   /** Keys of the images the data references (see core/images.ts). Without it, the type has no images. */
   imageKeys?(data: D): string[];
   /**

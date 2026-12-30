@@ -1437,7 +1437,9 @@ Beispiele, Texte (Deutsch und Englisch), Tests, Doku. Ein Meilenstein, ein Commi
 ### M63 – Geheimschrift (`cipher`)
 Einen verschlüsselten Text entziffern: verschobenes Alphabet oder vertauschte Buchstaben, auch als Geheimzeichen. Der
 Text kann im Escape-Raum ein Schloss öffnen.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Verschobenes Alphabet, vertauschte Buchstaben und Geheimzeichen; einzelne Buchstaben lassen sich verraten. Ein
+  Schlosscode im entzifferten Text gilt im Escape-Raum als auffindbar. Je vier Beispiele auf Deutsch und Englisch.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M64 – Wortsuche (`wordsearch`)
