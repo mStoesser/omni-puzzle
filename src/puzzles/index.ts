@@ -24,6 +24,8 @@ import { kenken } from "./kenken/index.ts";
 import { kenkenExamples } from "./kenken/examples.ts";
 import { kakuro } from "./kakuro/index.ts";
 import { kakuroExamples } from "./kakuro/examples.ts";
+import { gates } from "./gates/index.ts";
+import { gatesExamples } from "./gates/examples.ts";
 import { flow } from "./flow/index.ts";
 import { flowExamples } from "./flow/examples.ts";
 import { ice } from "./ice/index.ts";
@@ -50,7 +52,7 @@ import { watersort } from "./watersort/index.ts";
 import { watersortExamples } from "./watersort/examples.ts";
 
 // Every puzzle type is registered here and nowhere else.
-export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sokoban, klotski, lightsOut, pipes, flow, watersort, sudoku, cipher, wordSearch, tents, sliding, binairo, mines, onestroke, hanoi, bridges, loop, kenken, kakuro, nonogram, quiz]);
+export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sokoban, klotski, lightsOut, pipes, flow, watersort, sudoku, cipher, wordSearch, tents, sliding, binairo, mines, onestroke, hanoi, bridges, loop, kenken, kakuro, gates, nonogram, quiz]);
 
 /**
  * A built-in puzzle. `title`: its title in every language (puzzles without text); `lang`: the one language
@@ -59,7 +61,7 @@ export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sok
 export type Example = { id: string; doc: PuzzleDocument; title?: ExampleTitle; lang?: PuzzleLang };
 
 /** Built-in puzzles, playable via #/play/<id>. Titles in German; see examplesIn() for the app's language. */
-export const examples: readonly Example[] = [...rushHourExamples, ...laserExamples, ...iceExamples, ...sokobanExamples, ...klotskiExamples, ...lightsOutExamples, ...pipesExamples, ...flowExamples, ...watersortExamples, ...sudokuExamples, ...cipherExamples, ...wordSearchExamples, ...tentsExamples, ...slidingExamples, ...binairoExamples, ...minesExamples, ...onestrokeExamples, ...hanoiExamples, ...bridgesExamples, ...loopExamples, ...kenkenExamples, ...kakuroExamples, ...nonogramExamples, ...quizExamples];
+export const examples: readonly Example[] = [...rushHourExamples, ...laserExamples, ...iceExamples, ...sokobanExamples, ...klotskiExamples, ...lightsOutExamples, ...pipesExamples, ...flowExamples, ...watersortExamples, ...sudokuExamples, ...cipherExamples, ...wordSearchExamples, ...tentsExamples, ...slidingExamples, ...binairoExamples, ...minesExamples, ...onestrokeExamples, ...hanoiExamples, ...bridgesExamples, ...loopExamples, ...kenkenExamples, ...kakuroExamples, ...gatesExamples, ...nonogramExamples, ...quizExamples];
 
 const localized = new Map<PuzzleLang, readonly Example[]>();
 

@@ -53,7 +53,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Rohre / Leitungen | Rohrstücke drehen, bis alles verbunden ist | **umgesetzt** (M21) |
 | Farbwege (Flow) | Gleiche Farben verbinden, ohne Kreuzungen | **umgesetzt** (M54) |
 | Ein Strich | Figur nachzeichnen, ohne abzusetzen; auch mit Einbahnstraßen | **umgesetzt** (M69) |
-| Logikgatter | Schaltung bauen, damit der Ausgang leuchtet | später |
+| Logikgatter | Schalter so stellen, dass die Lampen leuchten | **umgesetzt** (M75) |
 
 ### Logik-Gitter
 Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Rundweg: **umgesetzt** (M72). Rechen-Sudoku (KenKen): **umgesetzt** (M73). Kakuro: **umgesetzt** (M74). Einstein-Rätsel: **später**.

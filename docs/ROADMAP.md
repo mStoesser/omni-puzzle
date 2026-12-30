@@ -1518,7 +1518,9 @@ Kreuzworträtsel mit Summen. Genau eine Lösung.
 
 ### M75 – Logikgatter (`gates`)
 Schalter so stellen, dass die Lampen leuchten.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (2–8 Schalter, bis 14 Gatter und 4 Lampen; das Bild der Schaltung ordnet sich von selbst. Auf Wunsch zeigen die
+  Leitungen keinen Strom, dann muss man wirklich nachdenken.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M76 – Fehlersuchbild (`differences`)

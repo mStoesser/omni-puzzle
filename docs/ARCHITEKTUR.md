@@ -160,6 +160,7 @@ src/
     loop/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     kenken/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     kakuro/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    gates/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -864,6 +865,27 @@ type KakuroData = {
   rechnet er über die Menge der benutzten Ziffern statt über alle Reihenfolgen.
 - **Stufe** nach der Zahl der offenen Felder, eine mehr, wenn man irgendwo eine Ziffer ausprobieren muss.
 - **Theme-Rollen:** `board` weiße Felder, `line` Linien, `wall` schwarze Felder, `piece` Vorgaben, `figure` eigene Ziffern.
+
+### Logikgatter (`gates`, seit M75)
+
+```ts
+type Gate = { type: "and" | "or" | "xor" | "nand" | "nor" | "not"; from: number[] }; // from: Schalter oder früheres Gatter
+type GatesData = { switches: number; gates: Gate[]; lamps: { from: number; on: boolean }[]; dark?: true };
+type GatesState = { on: string };                            // je Schalter "0" oder "1"
+type GatesMove = { switch: number };                         // umlegen
+```
+
+- 2–8 Schalter, 1–14 Gatter, 1–4 Lampen, höchstens 6 Gatter hintereinander. Quellen sind durchnummeriert: erst die
+  Schalter, dann die Gatter. Ein Gatter kennt nur frühere, dadurch gibt es keine Kreise.
+- **Lampen** sollen leuchten oder (durchgestrichen) dunkel bleiben. Mit `dark` zeigen die Leitungen keinen Strom.
+- **Solver:** probiert alle höchstens 256 Stellungen und nimmt die mit den wenigsten Umschaltungen; Bestenliste nach
+  Zügen. **Stufe** nach Zahl der Gatter, Seltenheit der Lösungen und `dark`.
+- **Bild:** `layout.ts` ordnet die Schaltung in Zeilen (jedes Gatter unter seinen Eingängen) und sortiert sie, damit sich
+  wenige Leitungen kreuzen. Leitungen, die eine Zeile überspringen, bekommen dort einen eigenen Platz.
+- **Bedienung:** Schalter im Bild oder als große Knöpfe darunter. Der Editor ist ein Formular mit Auswahllisten statt
+  frei verlegter Leitungen, das geht auch am Handy und mit der Tastatur.
+- **Theme-Rollen:** `board` Hintergrund, `line` Leitungen, `wall` Gatter, `figure` Beschriftung, `piece` Schalter,
+  `accent` Strom und Licht, `target` Lampen.
 
 ### Nonogramm (`nonogram`, seit M22)
 
