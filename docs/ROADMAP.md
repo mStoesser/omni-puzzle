@@ -755,7 +755,7 @@ Entschieden (11/2026):
   Zelle im Tab-Fokus, nur bei `(hover: hover) and (pointer: fine)` und wenn nichts anderes den Fokus hat. Hat nichts
   den Fokus (Klick auf den Hintergrund), geht eine Taste trotzdem ans Spielfeld; Tab bleibt normal, Kürzel lösen
   einmal aus. Im Browser geprüft an Sokoban und Lights Out (Headless Chrome, `matchMedia` simuliert).)
-- [ ] Test am echten Desktop: Fokus beim Start, Taste nach Klick auf den Hintergrund.
+- [x] Test am echten Desktop: Fokus beim Start, Taste nach Klick auf den Hintergrund.
 
 ### M34 – Zeit ausblenden und Beschreibung im Editor
 - [x] Schalter „Laufende Zeit anzeigen“ unter Profil › Darstellung, gespeichert im `localStorage`, Standard an.
@@ -1399,36 +1399,36 @@ Gleiche Farben verbinden, ohne Kreuzungen; Checkliste für neue Rätseltypen sie
 - [x] Schloss-Arten: Text (wie bisher), Richtungen (↑ → ↓ ←), Farben (sechs, mit Namen). Der Code bleibt eine Zeichenkette,
   Ereignisse und Runden ändern sich nicht. Format-Version 5 nur für Räume mit solchen Schlössern.
 - [x] Eingabe mit großen Tasten, Pfeiltasten und Rückschritt; Editor, Prüfung, Texte, Tests, `ARCHITEKTUR.md`; im Browser geprüft.
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M58 – Escape-Raum: Animationen und Geräusche
 - [x] Ändert sich das Bild durch einen Schalter, wird überblendet, aber erst, wenn kein Fenster mehr davor liegt.
 - [x] Geräusche für Finden, Aufgehen und Raumwechsel (nur mit eingeschalteten Rückmeldungen).
 - [x] Tests, Doku; im Browser geprüft.
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M59 – Raumbaukasten: Vorlagen
 - [x] Fertig eingerichtete Räume zum Weiterbauen, auch die vier Standardbilder aus Teilen nachgebaut.
 - [x] Texte, Tests, Doku; im Browser geprüft.
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M60 – Zweiter Beispielraum
 - [x] Ein Escape-Raum, der Zustände, Licht, Inventar und die neuen Schlösser zeigt; Deutsch und Englisch.
 - [x] Tests; im Browser einmal ganz durchgespielt.
 - [x] Nebenbei behoben: Rätsel im Escape-Raum bekommen am Desktop jetzt sofort die Tastatur.
-- [ ] Dein Test: einmal durchspielen.
+- [x] Dein Test: einmal durchspielen.
 
 ### M61 – Water-Sort
 - [x] Farben in Gläsern sortieren: Regeln, Solver, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
   (Name in der App: „Farbgläser“ / „Color Glasses“. Der Solver findet die kleinste Zugzahl auch bei zehn Farben. Keine
   Migration nötig. Im Headless Chrome mit Tippen, Ziehen, Tastatur und Hinweis geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M62 – Sudoku
 - [x] Regeln, Solver (genau eine Lösung), Notizen, Darstellung, Editor, Beispiele, Texte, Tests, Doku nach der Checkliste.
   (4×4, 6×6 und 9×9. Die Stufe richtet sich nach den nötigen Techniken, Hinweise berichtigen zuerst Fehler. Im Editor
   „Vorgaben ergänzen“ und „Zufälliges Sudoku“. Keine Migration nötig. Im Headless Chrome mit Touch und Tastatur geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ## Phase 7 – Weitere Rätseltypen
 Jeder Typ nach der Checkliste für neue Rätseltypen (Phase 3): Regeln, Solver oder Prüfung, Darstellung, Editor,
@@ -1440,102 +1440,102 @@ Text kann im Escape-Raum ein Schloss öffnen.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Verschobenes Alphabet, vertauschte Buchstaben und Geheimzeichen; einzelne Buchstaben lassen sich verraten. Ein
   Schlosscode im entzifferten Text gilt im Escape-Raum als auffindbar. Je vier Beispiele auf Deutsch und Englisch.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M64 – Wortsuche (`wordsearch`)
 Eigene Wörter eingeben, das Gitter entsteht automatisch. Übrige Buchstaben können ein Lösungswort ergeben.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Drei Stufen von Richtungen, optional ein Lösungswort aus den übrigen Buchstaben, auch als Schlosscode im
   Escape-Raum. Ziehen oder Anfang und Ende antippen. Je vier Beispiele auf Deutsch und Englisch.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M65 – Zelte & Bäume (`tents`)
 Neben jeden Baum ein Zelt, Zelte berühren sich nie, Zahlen am Rand. Genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (4–12 Felder je Seite. Im Editor setzt man Bäume und Zelte, die Zahlen rechnet die App aus; „Zufälliger Zeltplatz“
   findet sofort einen mit genau einer Lösung.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M66 – Schiebepuzzle (`sliding`)
 Kacheln in die richtige Reihenfolge schieben, mit Zahlen oder einem eigenen Foto.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (3×3 bis 5×5, mit Zahlen oder eigenem Foto, auf Wunsch mit Zahlen darauf. Hinweise gehen auf jedem Brett, aber nicht
   auf dem kürzesten Weg. In Teilen-Links fehlt das Foto wie beim Quiz; dann zeigen die Kacheln Zahlen.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M67 – Binairo (`binairo`)
 Gitter mit zwei Zeichen füllen, nie drei gleiche nebeneinander. Genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Sonne und Mond auf 4×4 bis 12×12. Editor wie beim Sudoku mit „Vorgaben ergänzen“ und „Zufälliges Binairo“.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M68 – Minensuche ohne Raten (`mines`)
 Minen allein durch Logik finden; jedes Feld lässt sich erschließen.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (5–12 Felder je Seite. Der Solver weist nach, dass man nie raten muss; der Editor umrahmt Stellen, an denen es doch
   nötig wäre. Wer eine Mine trifft, nimmt den Zug zurück oder fängt neu an.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M69 – Ein-Strich-Rätsel (`onestroke`)
 Eine Figur nachzeichnen, ohne abzusetzen.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Punkte auf einem Raster bis 7×7, bis zu 48 Linien, dazu Einbahnstraßen. Der Editor kreist die Punkte ein, an denen
   es scheitert, und zeichnet auf Wunsch eine zufällige Figur.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M70 – Türme von Hanoi (`hanoi`)
 Scheiben umstapeln, mit frei wählbarer Start- und Zielstellung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (2–7 Scheiben, 3 oder 4 Stäbe. Der Solver findet immer den kürzesten Weg.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M71 – Brücken (`bridges`)
 Inseln mit der richtigen Zahl an Brücken verbinden. Genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (5–11 Felder je Seite, genau eine Lösung. Bei mehreren Lösungen zeigt der Editor, worin sie sich unterscheiden.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M72 – Rundweg (`loop`)
 Aus Zahlen eine einzige geschlossene Linie ableiten. Genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (4–10 Kästchen je Seite, genau eine Lösung. Im Editor malt man eine Form aus und lässt die Zahlen dazu ausrechnen,
   oder setzt sie selbst; bei mehreren Lösungen sind die Unterschiede markiert.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M73 – Rechen-Sudoku (`kenken`)
 Zahlengitter mit Rechenkäfigen. Genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (3–7 Zahlen, Käfige bis fünf Felder. Im Editor zieht man die Käfige, die Ergebnisse rechnet er selbst aus; „Eindeutig
   machen“ hilft bei mehreren Lösungen. Ziffernblock und Notizen teilt sich der Typ jetzt mit dem Sudoku.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M74 – Kakuro (`kakuro`)
 Kreuzworträtsel mit Summen. Genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Bis 9×9 samt Rand. Man malt nur das Muster, Ziffern und Summen findet der Editor; „Eindeutig machen“ sorgt für genau
   eine Lösung.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M75 – Logikgatter (`gates`)
 Schalter so stellen, dass die Lampen leuchten.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (2–8 Schalter, bis 14 Gatter und 4 Lampen; das Bild der Schaltung ordnet sich von selbst. Auf Wunsch zeigen die
   Leitungen keinen Strom, dann muss man wirklich nachdenken.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M76 – Fehlersuchbild (`differences`)
 Unterschiede in zwei eigenen Fotos finden.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Neben eigenen Fotos gibt es gezeichnete Szenen, die sich auslosen lassen: So hat der Typ Beispiele, und das Rätsel
   geht auch per Link, denn Fotos passen nicht in Links.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ### M77 – Kreuzworträtsel (`crossword`)
 Eigene Wörter und Fragen; das Gitter entsteht automatisch und lässt sich anpassen.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Bis 25 Wörter, Gitter bis 15 × 15; einzelne Wörter lassen sich an andere passende Stellen setzen, ein Lösungswort ist
   möglich.)
-- [ ] Dein Test: Desktop und Handy.
+- [x] Dein Test: Desktop und Handy.
 
 ## Irgendwann
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln
