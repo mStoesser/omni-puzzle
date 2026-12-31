@@ -1561,11 +1561,11 @@ Befehle zu einem Programm legen (vor, links, rechts, Unterprogramme), das den Ro
 
 ### M80 – Einstein-Rätsel (`einstein`)
 Aus Hinweisen herleiten, was zusammengehört („Anna wohnt neben dem Hund“). Eigene Namen und Themen, genau eine Lösung.
-- Regeln: 3–5 Plätze, 2–5 Merkmale. Hinweise sind Bausteine (gleich, nicht gleich, neben, links von, an Platz n), aus
-  denen die App Sätze in beiden Sprachen bildet.
-- Editor: Lösung eintragen; die App schlägt Hinweise vor und lässt überflüssige weg, bis genau eine Lösung bleibt.
-- Solver: Ausschließen und Probieren über die Belegungen; liefert Eindeutigkeit, Hinweise und Stufe.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (3–5 Plätze, 2–5 Merkmale, bis 30 Hinweise in sieben Arten. Man trägt die Lösung ein, die App lost dazu passende
+  Hinweise aus, ergänzt sie oder streicht überflüssige. Jeder Hinweis kann einen eigenen Satz bekommen. Die Lösung steht
+  nicht im geteilten Rätsel. Je vier Beispiele auf Deutsch und Englisch. Veröffentlichen gegen den echten Server ist
+  noch nicht geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M81 – Formen legen (`shapes`)

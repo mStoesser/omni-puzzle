@@ -165,6 +165,7 @@ src/
     crossword/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     sorting/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     robot/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    einstein/  { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, sentence.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -1000,6 +1001,42 @@ type RobotMove = { part: number; at: number; command: "F" | "L" | "R" | "1" | "2
   des Programmteils an den Anfang. Tasten: Pfeil hoch, links, rechts, `1`, `2`, Rücktaste, Eingabe.
 - **Theme-Rollen:** `board` Boden, `line` Linien, `wall` Mauern, `figure` Roboter, `accent` Spur, `target` Ziele, `done`
   besuchte Ziele.
+
+### Einstein-Rätsel (`einstein`, seit M80)
+
+```ts
+type Item = [category: number, value: number];
+type Clue = { a: Item; text?: string } & (                   // text = eigener Satz des Erstellers
+  | { kind: "same" | "apart" | "next" | "left" | "before"; b: Item }
+  | { kind: "at" | "not-at"; place: number });
+type EinsteinData = {
+  place: string; places: number;                             // z. B. "Haus"; 3–5
+  categories: { name: string; values: string[] }[];          // 2–5 Merkmale, je Platz ein Wert
+  clues: Clue[];                                             // höchstens 30
+  arranged?: true;                                           // nur in Entwürfen, siehe unten
+};
+type EinsteinState = { marks: string };                      // je Merkmal, Platz und Wert "." offen, "x" ausgeschlossen, "o" gewählt
+type EinsteinMove = { category: number; place: number; value: number; mark: "." | "x" | "o" };
+```
+
+- **Die Lösung wird nicht geteilt.** Im Editor (`arranged`) stehen die Werte in der Reihenfolge ihrer Plätze. `validate`
+  sortiert sie nach dem Alphabet, passt die Hinweise an und lässt `arranged` weg; `arrange` stellt die Reihenfolge beim
+  Remixen über den Solver wieder her. Sortiert wird nach Zeichencodes, damit Browser und Server dasselbe Ergebnis haben.
+- **Hinweise:** zusammen, nicht zusammen, direkt neben, direkt links von, irgendwo links von, an Platz n, nicht an Platz n.
+  Ohne eigenen Satz schreibt `sentence.ts` einen in der Sprache der App. Ob ein eigener Satz dasselbe sagt, kann niemand
+  prüfen.
+- **Solver (`solutions`):** je Wert eine Bitmaske möglicher Plätze; Hinweise und „jeder Platz einmal“ grenzen sie ein, dann
+  wird geraten. Sucht höchstens zwei Lösungen, mit Grenze (3 000 Versuche). Gültig ist nur genau eine Lösung. Hinweise im
+  Spiel folgen der Reihenfolge, in der sich die Plätze herleiten lassen.
+- **Auslosen (`edit.ts`):** wahre Hinweise in zufälliger Reihenfolge, so viele wie nötig (Halbierung), danach fliegt jeder
+  entbehrliche wieder hinaus. Höchstens rund 10 ms.
+- **Stufe:** Tabelle mit mehr als 12 Feldern und Stellen, an denen man etwas annehmen muss, zählen je eine Stufe.
+  Bestenliste nach Zeit.
+- **Bedienung:** Feld antippen, darunter Werte wählen oder ausschließen; übrige Möglichkeiten stehen klein im Feld.
+  Gelesene Hinweise lassen sich abhaken (nicht Teil des Zustands). Falsche Hinweise zeigt das Spiel erst, wenn alles
+  ausgefüllt ist.
+- `texts` liefert die Zeilen der Lösung, einzeln und am Stück, als Codes für Escape-Räume.
+- **Theme-Rollen:** `board` Hintergrund, `line` Linien, `figure` Schrift, `accent` Auswahl; Fehler bleiben rot.
 
 ### Nonogramm (`nonogram`, seit M22)
 

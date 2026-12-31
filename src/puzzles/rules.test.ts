@@ -23,6 +23,7 @@ import { PALETTE as differences } from "./differences/render.ts";
 import { PALETTE as crossword } from "./crossword/render.ts";
 import { PALETTE as sorting } from "./sorting/render.ts";
 import { PALETTE as robot } from "./robot/render.ts";
+import { PALETTE as einstein } from "./einstein/render.ts";
 import { PALETTE as flow } from "./flow/render.ts";
 import { PALETTE as ice } from "./ice/render.ts";
 import { PALETTE as klotski } from "./klotski/render.ts";
@@ -55,7 +56,7 @@ test("every puzzle type has its rules registered for the server", () => {
 test("each renderer's palette takes exactly the theme roles its rules report", () => {
   // The contrast check (also on the server) only tests pairs of these roles.
   const palettes: Record<string, Palette[]> = {
-    wordsearch: [wordSearch], tents: [tents], sliding: [sliding], binairo: [binairo], mines: [mines], onestroke: [onestroke], hanoi: [hanoi], bridges: [bridges], loop: [loop], kenken: [kenken], kakuro: [kakuro], gates: [gates], differences: [differences], crossword: [crossword], sorting: [sorting], robot: [robot], flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
+    wordsearch: [wordSearch], tents: [tents], sliding: [sliding], binairo: [binairo], mines: [mines], onestroke: [onestroke], hanoi: [hanoi], bridges: [bridges], loop: [loop], kenken: [kenken], kakuro: [kakuro], gates: [gates], differences: [differences], crossword: [crossword], sorting: [sorting], robot: [robot], einstein: [einstein], flow: [flow], ice: [ice], klotski: [klotski], laser: [laser], lightsout: [lightsout], nonogram: [nonogram, nonogramEdit],
     cipher: [cipher], pipes: [pipes], rushhour: [rushhour], sokoban: [sokoban], sudoku: [sudoku], watersort: [watersort],
   };
   for (const type of rulesRegistry.all()) {
