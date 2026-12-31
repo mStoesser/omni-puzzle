@@ -39,6 +39,9 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Schiebepuzzle (15er) | Kacheln in die richtige Reihenfolge bringen | **umgesetzt** (M66) |
 | Farbgläser (Water-Sort) | Farben in Gläsern sortieren | **umgesetzt** (M61) |
 | Türme von Hanoi | Scheiben umstapeln, mit frei wählbarem Start und Ziel | **umgesetzt** (M70) |
+| Roboter programmieren | Befehle zu einem Programm legen, das den Roboter ans Ziel bringt | eingeplant (M79) |
+| Formen legen | Teile drehen und eine Figur lückenlos füllen | eingeplant (M81) |
+| Zahnräder | Räder einsetzen, bis sich die Ziele richtig herum drehen | eingeplant (M83) |
 
 ### Licht / Strahlen
 | Typ | Beschreibung | Status |
@@ -56,7 +59,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Logikgatter | Schalter so stellen, dass die Lampen leuchten | **umgesetzt** (M75) |
 
 ### Logik-Gitter
-Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Rundweg: **umgesetzt** (M72). Rechen-Sudoku (KenKen): **umgesetzt** (M73). Kakuro: **umgesetzt** (M74). Einstein-Rätsel: **später**.
+Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Rundweg: **umgesetzt** (M72). Rechen-Sudoku (KenKen): **umgesetzt** (M73). Kakuro: **umgesetzt** (M74). Einstein-Rätsel: eingeplant (M80). Code knacken (Mastermind): eingeplant (M82).
 
 ### Wort, Wissen, Text
 | Typ | Beschreibung | Status |
@@ -65,6 +68,7 @@ Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bä
 | Geheimschrift | Verschlüsselten Text entziffern: verschobenes Alphabet, vertauschte Buchstaben, Geheimzeichen | **umgesetzt** (M63) |
 | Wortsuche | Versteckte Wörter im Buchstabengitter finden, übrige Buchstaben als Lösungswort | **umgesetzt** (M64) |
 | Kreuzworträtsel | Eigene Wörter und Fragen, das Gitter entsteht von selbst, Lösungswort möglich | **umgesetzt** (M77) |
+| Zuordnen & Sortieren | Eigene Begriffe: Paare, Reihenfolge, Gruppen, verborgene Gruppen | **umgesetzt** (M78) |
 | Buchstabensalat | | später |
 
 ### Bild

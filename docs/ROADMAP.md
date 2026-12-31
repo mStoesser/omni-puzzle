@@ -1537,6 +1537,62 @@ Eigene Wörter und Fragen; das Gitter entsteht automatisch und lässt sich anpas
   möglich.)
 - [x] Dein Test: Desktop und Handy.
 
+## Phase 8 – Noch mehr Rätseltypen
+Entschieden (12/2026): bewusst Spielarten, die es noch nicht gibt, statt weiterer Zahlengitter. Wie in Phase 7 gilt die
+Checkliste für neue Rätseltypen (Phase 3). Ein Meilenstein, ein Commit; keiner braucht neue Pakete oder eine Migration.
+
+### M78 – Zuordnen & Sortieren (`sorting`)
+Eigene Begriffe in vier Spielarten: Paare finden, in die richtige Reihenfolge bringen, in benannte Gruppen sortieren,
+verborgene Gruppen entdecken. Jeder Versuch zählt als Zug; auf Wunsch sind nur wenige Fehler erlaubt.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Bis 12 Paare oder Begriffe in einer Reihe, bis 8 Gruppen mit zusammen 40 Begriffen. Kein Rückgängig, weil jeder
+  Versuch sofort eine Antwort bekommt. Je vier Beispiele auf Deutsch und Englisch, Links um 300–450 Zeichen.
+  Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
+- [ ] Dein Test: Desktop und Handy.
+
+### M79 – Roboter programmieren (`robot`)
+Befehle zu einem Programm legen (vor, links, rechts, wiederholen, Unterprogramm), das den Roboter alle Ziele besuchen lässt.
+- Regeln: Raster mit Wänden, Zielen und Start samt Blickrichtung; begrenzte Zahl von Befehlsplätzen je Programmteil.
+  Der Ablauf ist auf eine feste Schrittzahl begrenzt, damit kein Programm endlos läuft.
+- Editor: Rasterpalette wie bei Eis-Rutschen und Sokoban, dazu erlaubte Befehle und Zahl der Plätze.
+- Solver: Suche über kurze Programme, mit Grenze; wo sie nicht reicht, zählt das Probespiel des Erstellers.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M80 – Einstein-Rätsel (`einstein`)
+Aus Hinweisen herleiten, was zusammengehört („Anna wohnt neben dem Hund“). Eigene Namen und Themen, genau eine Lösung.
+- Regeln: 3–5 Plätze, 2–5 Merkmale. Hinweise sind Bausteine (gleich, nicht gleich, neben, links von, an Platz n), aus
+  denen die App Sätze in beiden Sprachen bildet.
+- Editor: Lösung eintragen; die App schlägt Hinweise vor und lässt überflüssige weg, bis genau eine Lösung bleibt.
+- Solver: Ausschließen und Probieren über die Belegungen; liefert Eindeutigkeit, Hinweise und Stufe.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M81 – Formen legen (`shapes`)
+Teile aus Quadraten drehen, spiegeln und in eine Figur legen, bis sie lückenlos gefüllt ist.
+- Regeln: jede Lösung ohne Lücke und Überlappung zählt; Spiegeln lässt sich abschalten.
+- Editor: Figur malen, in Teile zerlegen (von Hand wie die Käfige beim Rechen-Sudoku oder ausgelost).
+- Solver: exakte Überdeckung mit Knotengrenze, auch von einem angefangenen Brett aus.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M82 – Code knacken (`mastermind`)
+Einen Code aus vorgegebenen Versuchen und ihren Bewertungen herleiten. Der Code kann im Escape-Raum ein Schloss öffnen.
+- Regeln: 3–5 Stellen aus Ziffern, Buchstaben oder Farben; „richtige Stelle“ und „richtig, aber falsche Stelle“.
+- Editor: Code und Versuche eingeben, die Bewertung rechnet die App; „Eindeutig machen“ ergänzt Versuche.
+- Solver: alle Codes durchgehen; genau einer darf zu allen Versuchen passen.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
+### M83 – Zahnräder (`gears`)
+Zahnräder auf freie Achsen setzen, bis der Antrieb alle Zielräder in die verlangte Richtung dreht.
+- Regeln: Räder verschiedener Größe greifen ineinander, wenn ihr Abstand passt, und drehen sich dann gegenläufig. Ein
+  Kreis aus ungerade vielen Rädern klemmt; Räder dürfen sich nicht überlappen.
+- Editor: Achsen, feste Räder, Antrieb und Ziele auf ein Raster setzen, dazu der Vorrat an Rädern.
+- Solver: Suche über die Belegungen der Achsen. Animation mit `prefers-reduced-motion`, sonst Pfeile für die Richtung.
+- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [ ] Dein Test: Desktop und Handy.
+
 ## Irgendwann
 - [ ] App-Store-Versionen per Capacitor. Vorher prüfen: neue Pakete (Regel 1), Entwicklerkonten und Kosten, Store-Regeln
   für nutzergenerierte Inhalte.

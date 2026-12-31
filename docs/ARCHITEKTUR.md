@@ -163,6 +163,7 @@ src/
     gates/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     differences/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     crossword/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sorting/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -939,6 +940,34 @@ type CrosswordMove = { cell: number; letter: string };       // "" = leeren
   `render` selbst neu. Lösungswort und Antworten gehen über `texts` als Codes in Escape-Räume ein.
 - **Theme-Rollen:** `board` Felder, `line` Linien, `wall` Hintergrund, `figure` Buchstaben, `accent` Auswahl, `target`
   Lösungswort.
+
+### Zuordnen & Sortieren (`sorting`, seit M78)
+
+```ts
+type SortingData = { task: string; mistakes?: number } & (   // mistakes = erlaubte Fehler, ohne Angabe beliebig viele
+  | { mode: "pairs"; pairs: [string, string][] }
+  | { mode: "order"; items: string[] }                       // in der richtigen Reihenfolge
+  | { mode: "groups" | "hidden"; groups: { name: string; items: string[] }[] });
+type SortingState = { done: number[]; mistakes: number; wrong?: number[] }; // wrong = letzter Versuch, wenn er falsch war
+type SortingMove = { pick: number[] };                       // ein Versuch, siehe unten
+```
+
+- **Versuch:** `pairs` [links, rechts], `order` [Begriff, der als Nächstes kommt], `groups` [Begriff, Gruppe], `hidden`
+  alle Begriffe einer Gruppe. Begriffe sind über alle Gruppen durchgezählt. Jeder Versuch ist ein Zug, auch ein falscher;
+  Bestenliste nach Zügen. Kein Rückgängig, sonst wäre Raten umsonst. Was zuletzt übrig bleibt, löst sich von selbst,
+  außer bei `groups`.
+- **Verborgene Gruppen** sind alle gleich groß; ihr Name erscheint erst, wenn sie gefunden sind.
+- Mehr Fehler als erlaubt: Es geht nur noch mit Neustart weiter, der Solver meldet „unlösbar“.
+- 2–12 Paare, 3–12 Begriffe in einer Reihe, 2–8 Gruppen mit je höchstens 12 und zusammen 40 Begriffen. Gleiche Begriffe
+  (ohne Groß/Klein) sind nicht erlaubt, weil die Lösung sonst nicht eindeutig wäre.
+- **Mischen (`shownOrder`):** aus den Begriffen selbst, also für alle gleich und nie schon richtig. Die Lösung steht wie
+  bei Kreuzworträtseln lesbar in den Daten.
+- **Solver:** das Fehlende der Reihe nach, für Hinweise. **Stufe** nach der Zahl der Begriffe; `hidden` ist nie leicht.
+- **Bedienung:** Alles sind Knöpfe, auch für Tastatur und Screenreader. Die Auswahl gehört nicht zum Zustand,
+  `renderPlay` zeichnet sich dafür wie das Kreuzworträtsel selbst neu. Im Editor nimmt ein Wechsel der Spielart die Begriffe mit.
+- `texts` enthält bei `order` auch alle Begriffe am Stück, damit sortierte Ziffern als Schlosscode im Escape-Raum gelten.
+- **Theme-Rollen:** `board` Hintergrund, `line` Rahmen, `figure` Schrift, `accent` Auswahl, `done` Gefundenes; Fehler
+  bleiben rot (`CONFLICT_COLOR`).
 
 ### Nonogramm (`nonogram`, seit M22)
 
