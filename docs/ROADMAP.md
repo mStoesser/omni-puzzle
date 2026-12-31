@@ -1551,12 +1551,12 @@ verborgene Gruppen entdecken. Jeder Versuch zählt als Zug; auf Wunsch sind nur 
 - [ ] Dein Test: Desktop und Handy.
 
 ### M79 – Roboter programmieren (`robot`)
-Befehle zu einem Programm legen (vor, links, rechts, wiederholen, Unterprogramm), das den Roboter alle Ziele besuchen lässt.
-- Regeln: Raster mit Wänden, Zielen und Start samt Blickrichtung; begrenzte Zahl von Befehlsplätzen je Programmteil.
-  Der Ablauf ist auf eine feste Schrittzahl begrenzt, damit kein Programm endlos läuft.
-- Editor: Rasterpalette wie bei Eis-Rutschen und Sokoban, dazu erlaubte Befehle und Zahl der Plätze.
-- Solver: Suche über kurze Programme, mit Grenze; wo sie nicht reicht, zählt das Probespiel des Erstellers.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+Befehle zu einem Programm legen (vor, links, rechts, Unterprogramme), das den Roboter alle Ziele besuchen lässt.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Bis 10×10 Felder und 10 Ziele, Hauptprogramm bis 12 Plätze, zwei Unterprogramme bis 8. Einen eigenen Befehl
+  „wiederholen“ gibt es nicht: Ein Unterprogramm kann sich selbst aufrufen. Züge sind Befehle und Starts, kurze
+  Programme liegen also vorn. Der Solver findet das kürzeste Programm oder gibt bei großen Rätseln auf; dann zählt das
+  Probespiel. Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M80 – Einstein-Rätsel (`einstein`)

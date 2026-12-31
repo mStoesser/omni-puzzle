@@ -164,6 +164,7 @@ src/
     differences/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     crossword/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     sorting/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    robot/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -968,6 +969,37 @@ type SortingMove = { pick: number[] };                       // ein Versuch, sie
 - `texts` enthält bei `order` auch alle Begriffe am Stück, damit sortierte Ziffern als Schlosscode im Escape-Raum gelten.
 - **Theme-Rollen:** `board` Hintergrund, `line` Rahmen, `figure` Schrift, `accent` Auswahl, `done` Gefundenes; Fehler
   bleiben rot (`CONFLICT_COLOR`).
+
+### Roboter programmieren (`robot`, seit M79)
+
+```ts
+type RobotData = {
+  width: number; height: number;                             // 3–10
+  cells: string;                                             // Zeile für Zeile: "." frei, "#" Mauer, "G" Ziel
+  start?: { x: number; y: number; dir: "N" | "E" | "S" | "W" }; // fehlt nur in Entwürfen
+  slots: [number, number, number];                           // Plätze: Hauptprogramm 1–12, P1 und P2 0–8 (0 = gibt es nicht)
+};
+type RobotState = { program: [string, string, string]; ran: boolean }; // Befehle F, L, R, 1, 2
+type RobotMove = { part: number; at: number; command: "F" | "L" | "R" | "1" | "2" | "" } | { run: true }; // einfügen, "" = entfernen
+```
+
+- **Ablauf (`runProgram`):** `1` und `2` rufen P1 und P2 auf, danach geht es hinter dem Aufruf weiter; ruft sich ein
+  Unterprogramm selbst auf, wiederholt es sich. Mauer und Rand brechen ab. Der Roboter hält beim letzten Ziel an. Nach 400
+  Schritten gilt das Programm als endlos.
+- **Gelöst** erst nach dem Start. Jede Änderung setzt `ran` zurück. Bestenliste nach Zügen (Befehle und Starts, ohne
+  zurückgenommene), das Ziel ist also das kürzeste Programm.
+- **Fahrt:** `renderPlay` spielt sie erst ab und meldet den Zug `run` am Ende, sonst stünde „Gelöst“ schon vorher da.
+  Laufende Fahrt und Schreibmarke gehören nicht zum Zustand; Rückgängig, Neustart und Hinweis brechen die Fahrt ab. Lange
+  Fahrten laufen schneller, damit keine viel länger als zehn Sekunden dauert.
+- **Solver:** ohne Unterprogramme Breitensuche über Feld, Richtung und besuchte Ziele. Sonst lässt er ein noch leeres
+  Programm laufen und probiert an jeder leeren Stelle alle Befehle, mit immer mehr Befehlen insgesamt; der erste Fund ist
+  der kürzeste (gegen vollständiges Durchprobieren getestet). Große Rätsel gibt er auf („aborted“). Ein Hinweis
+  ergänzt das angefangene Programm oder schreibt es um, notfalls ohne Unterprogramme.
+- **Stufen:** bis 7 Züge leicht, bis 10 mittel.
+- **Bedienung:** Befehle kommen an die Schreibmarke; ein Tipp auf einen Befehl setzt sie dahinter, ein Tipp auf den Namen
+  des Programmteils an den Anfang. Tasten: Pfeil hoch, links, rechts, `1`, `2`, Rücktaste, Eingabe.
+- **Theme-Rollen:** `board` Boden, `line` Linien, `wall` Mauern, `figure` Roboter, `accent` Spur, `target` Ziele, `done`
+  besuchte Ziele.
 
 ### Nonogramm (`nonogram`, seit M22)
 

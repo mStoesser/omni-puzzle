@@ -39,7 +39,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Schiebepuzzle (15er) | Kacheln in die richtige Reihenfolge bringen | **umgesetzt** (M66) |
 | Farbgläser (Water-Sort) | Farben in Gläsern sortieren | **umgesetzt** (M61) |
 | Türme von Hanoi | Scheiben umstapeln, mit frei wählbarem Start und Ziel | **umgesetzt** (M70) |
-| Roboter programmieren | Befehle zu einem Programm legen, das den Roboter ans Ziel bringt | eingeplant (M79) |
+| Roboter programmieren | Befehle zu einem Programm legen, das den Roboter ans Ziel bringt | **umgesetzt** (M79) |
 | Formen legen | Teile drehen und eine Figur lückenlos füllen | eingeplant (M81) |
 | Zahnräder | Räder einsetzen, bis sich die Ziele richtig herum drehen | eingeplant (M83) |
 
