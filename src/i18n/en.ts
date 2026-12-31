@@ -808,6 +808,7 @@ export const en: Messages = {
   gtRemoveLamp: "Remove lamp {n}",
   gtAddLamp: "Add lamp",
   gtDark: "Wires do not show the current (harder)",
+  gtDarkHint: "Dark circuit: gates and wires do not show whether current flows. You only see it right at the switches and at the lamps.",
   gtRandom: "Random circuit",
   gtEditorBoard: "Circuit in the editor",
   gtEditorHint: "Build the circuit from gates: each one takes current from switches or from gates further up in the list. The picture arranges itself.",

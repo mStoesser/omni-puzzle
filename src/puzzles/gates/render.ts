@@ -19,6 +19,8 @@ const W = 130;
 const H = 150;
 const GATE = 30;
 const PAD = 14;
+/** How much of a wire below a switch lights up in a dark circuit. */
+const STUB = 24;
 
 export const GATE_NAMES: Record<GateType, MessageKey> = { and: "gtAnd", or: "gtOr", xor: "gtXor", nand: "gtNand", nor: "gtNor", not: "gtNot" };
 const GATE_HELP: Record<GateType, MessageKey> = { and: "gtAndHelp", or: "gtOrHelp", xor: "gtXorHelp", nand: "gtNandHelp", nor: "gtNorHelp", not: "gtNotHelp" };
@@ -68,11 +70,12 @@ const STYLE = html`<style>
   .gt-switches.few { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
   .board .gt-switches button { min-width: 0; min-height: 48px; padding: 0; border: 1px solid var(--kk-line); background: var(--kk-surface-2); color: var(--kk-text); font-weight: 700; }
   .board .gt-switches button[aria-pressed="true"] { border-color: var(--kk-brand); background: var(--kk-brand); color: var(--kk-on-brand, #15171b); }
+  .gt-dark { margin: 0; width: min(100%, 420px); font-size: 0.9375rem; }
   .gt-help { width: min(100%, 420px); text-align: left; font-size: 0.9375rem; }
   .gt-help summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
   .gt-help ul { margin: 0; padding-left: 1.2em; }
   .gt-tap { cursor: pointer; fill: transparent; }
-  [inert] .gt-switches, [inert] .gt-help { display: none; }
+  [inert] .gt-switches, [inert] .gt-dark, [inert] .gt-help { display: none; }
   @media (orientation: landscape) and (max-height: 500px) {
     .gt-play > svg { flex: 1 1 0; min-width: 0; width: 100%; max-height: calc(100dvh - 90px); }
     .gt-side { flex: 0 0 260px; }
@@ -104,17 +107,18 @@ export function boardLayers(data: GatesData, on: string, theme: PuzzleTheme | un
   const gatesFrom = data.switches;
   const lampsFrom = data.switches + data.gates.length;
   const [, , width, height] = viewBox(l);
-  const lit = (node: number) => (data.dark && node >= gatesFrom ? false : current[node]!);
+  const lit = (node: number) => !data.dark && current[node]!;
   const wires = l.wires.map((wire) => {
     // Two wires into one gate arrive side by side, the left one on the left.
     const others = l.wires.filter((w) => w.to === wire.to && w !== wire);
     const before = (w: typeof wire) => w.points.at(-2)!.x;
     const shift = others.length === 0 ? 0 : before(wire) < before(others[0]!) || (before(wire) === before(others[0]!) && wire.from < others[0]!.from) ? -22 : 22;
-    return { d: wirePath(wire.points, shift), on: lit(wire.from) };
+    return { d: wirePath(wire.points, shift), on: lit(wire.from), stub: data.dark && wire.from < gatesFrom && current[wire.from] };
   });
   return svg`<g class="gt" style=${paletteStyle(PALETTE, theme)}>${BOARD_STYLE}
     <rect class="gt-back" x=${-PAD} width=${width} height=${height} rx="16"></rect>
     ${[...wires].sort((a, b) => Number(a.on) - Number(b.on)).map((w) => svg`<path class="gt-wire" d=${w.d}></path><path class="gt-wire core ${w.on ? "on" : ""}" d=${w.d}></path>`)}
+    ${wires.filter((w) => w.stub).map((w) => svg`<path class="gt-wire core on" d=${w.d} stroke-dasharray="${STUB} 9999"></path>`)}
     ${data.gates.map((gate, i) => {
       const [x, y] = px(l.places[gatesFrom + i]!);
       return svg`<rect class="gt-gate ${lit(gatesFrom + i) ? "on" : ""}" x=${x - 54} y=${y - GATE} width="108" height=${2 * GATE} rx="12"></rect><text class="gt-name" x=${x} y=${y + 2}>${t(GATE_NAMES[gate.type])}</text>${names ? svg`<text class="gt-letter" x=${x + 60} y=${y - 14}>${nameOf(data, gatesFrom + i)}</text>` : null}`;
@@ -156,6 +160,7 @@ export function renderPlay(ctx: Ctx) {
         ${[...state.on].map((c, i) => html`<button type="button" aria-pressed=${c === "1" ? "true" : "false"} aria-label=${t("gtSwitch", { n: i + 1 })} @click=${() => ctx.dispatch({ switch: i })}>${i + 1}</button>`)}
       </div>
       <p class="visually-hidden" aria-live="polite">${lamps.join("; ")}. ${t("gtRight", { done: right.filter(Boolean).length, total: right.length })}</p>
+      ${data.dark ? html`<p class="gt-dark">${t("gtDarkHint")}</p>` : null}
       <details class="gt-help">
         <summary>${t("gtHelp")}</summary>
         <ul>

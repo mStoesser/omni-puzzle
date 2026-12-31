@@ -804,6 +804,7 @@ export const de = {
   gtRemoveLamp: "Lampe {n} entfernen",
   gtAddLamp: "Lampe hinzufügen",
   gtDark: "Leitungen zeigen keinen Strom (schwerer)",
+  gtDarkHint: "Dunkle Schaltung: Gatter und Leitungen zeigen nicht, ob Strom fließt. Das siehst du nur direkt an den Schaltern und an den Lampen.",
   gtRandom: "Zufällige Schaltung",
   gtEditorBoard: "Schaltung im Editor",
   gtEditorHint: "Bau die Schaltung aus Gattern: Jedes nimmt Strom von Schaltern oder von Gattern, die weiter oben in der Liste stehen. Das Bild ordnet sich von selbst.",

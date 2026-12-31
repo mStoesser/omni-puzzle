@@ -879,7 +879,8 @@ type GatesMove = { switch: number };                         // umlegen
 
 - 2–8 Schalter, 1–14 Gatter, 1–4 Lampen, höchstens 6 Gatter hintereinander. Quellen sind durchnummeriert: erst die
   Schalter, dann die Gatter. Ein Gatter kennt nur frühere, dadurch gibt es keine Kreise.
-- **Lampen** sollen leuchten oder (durchgestrichen) dunkel bleiben. Mit `dark` zeigen die Leitungen keinen Strom.
+- **Lampen** sollen leuchten oder (durchgestrichen) dunkel bleiben. Mit `dark` zeigen Gatter und
+  Leitungen keinen Strom, nur das erste Stück Leitung unter einem eingeschalteten Schalter leuchtet.
 - **Solver:** probiert alle höchstens 256 Stellungen und nimmt die mit den wenigsten Umschaltungen; Bestenliste nach
   Zügen. **Stufe** nach Zahl der Gatter, Seltenheit der Lösungen und `dark`.
 - **Bild:** `layout.ts` ordnet die Schaltung in Zeilen (jedes Gatter unter seinen Eingängen) und sortiert sie, damit sich
