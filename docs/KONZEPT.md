@@ -41,7 +41,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Türme von Hanoi | Scheiben umstapeln, mit frei wählbarem Start und Ziel | **umgesetzt** (M70) |
 | Roboter programmieren | Befehle zu einem Programm legen, das den Roboter ans Ziel bringt | **umgesetzt** (M79) |
 | Formen legen | Teile drehen und eine Figur lückenlos füllen | **umgesetzt** (M81) |
-| Zahnräder | Räder einsetzen, bis sich die Ziele richtig herum drehen | eingeplant (M83) |
+| Zahnräder | Räder einsetzen, bis sich die Ziele richtig herum drehen | **umgesetzt** (M83) |
 
 ### Licht / Strahlen
 | Typ | Beschreibung | Status |

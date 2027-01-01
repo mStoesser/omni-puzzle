@@ -83,11 +83,6 @@ export function homeView(model: HomeViewModel, actions: HomeViewActions) {
         ? html`<p>${t("homeNoTypes")}</p>`
         : html`<ul class="type-grid">
             ${types.map((type) => html`<li>${typeCard(type, examplesOf(type, examples), solvedExamples, actions)}</li>`)}
-            <li class="type-more">
-              ${icon("plus", 22)}
-              <span class="type-more-title">${t("homeMoreTypes")}</span>
-              <span class="type-more-text">${t("homeMoreTypesText")}</span>
-            </li>
           </ul>`}
     </section>
 

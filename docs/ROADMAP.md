@@ -1589,11 +1589,12 @@ Einen Code aus vorgegebenen Versuchen und ihren Bewertungen herleiten. Der Code 
 
 ### M83 – Zahnräder (`gears`)
 Zahnräder auf freie Achsen setzen, bis der Antrieb alle Zielräder in die verlangte Richtung dreht.
-- Regeln: Räder verschiedener Größe greifen ineinander, wenn ihr Abstand passt, und drehen sich dann gegenläufig. Ein
-  Kreis aus ungerade vielen Rädern klemmt; Räder dürfen sich nicht überlappen.
-- Editor: Achsen, feste Räder, Antrieb und Ziele auf ein Raster setzen, dazu der Vorrat an Rädern.
-- Solver: Suche über die Belegungen der Achsen. Animation mit `prefers-reduced-motion`, sonst Pfeile für die Richtung.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Räder in drei Größen auf einem Raster bis 10×10, höchstens 14 freie Achsen. Sie greifen ineinander, wenn der Abstand
+  genau passt; ein Ring aus ungerade vielen klemmt. Das Getriebe läuft beim Spielen ständig mit; bei reduzierter Bewegung
+  zeigen Pfeile die Drehrichtung. Gezählt werden Züge, am besten sind also möglichst wenige Räder. Der Editor kann Bretter
+  auslosen. Vier Beispiele mit 2, 4, 5 und 7 Rädern. Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
+- [x] Die Kachel „Weitere Typen folgen“ auf der Startseite ist weg; Phase 8 ist damit umgesetzt.
 - [ ] Dein Test: Desktop und Handy.
 
 ## Irgendwann

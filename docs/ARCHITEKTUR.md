@@ -168,6 +168,7 @@ src/
     einstein/  { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, sentence.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     shapes/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     mastermind/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    gears/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -1097,6 +1098,35 @@ type MastermindMove = { at: number; sign: string } | { at: number | null; out: s
 - **Farben** haben die Buchstaben des Farbschlosses (`RBGYOP`), dieselben Farbtöne und zusätzlich je eine Form.
   `texts` liefert den Code für Escape-Räume.
 - **Theme-Rollen:** `board` Hintergrund, `line` Linien, `figure` Zeichen, `accent` Bewertung und Auswahl; Fehler bleiben rot.
+
+### Zahnräder (`gears`, seit M83)
+
+```ts
+type Gear = { x: number; y: number; size: 1 | 2 | 3 };       // size = Radius in Feldern
+type FixedGear = Gear & ({ kind: "drive" | "goal"; spin: 1 | -1 } | { kind: "fixed" });  // 1 = im Uhrzeigersinn
+type GearsData = {
+  width: number; height: number;                             // 3–10
+  gears: FixedGear[];                                        // genau ein Antrieb, mindestens ein Ziel; höchstens 12
+  axles: Point[];                                            // freie Achsen, höchstens 14
+  stock: [number, number, number];                           // Vorrat je Größe, höchstens 6
+};
+type GearsState = { placed: string };                        // je Achse die Größe ihres Rads, "0" = leer
+type GearsMove = { axle: number; size: 0 | 1 | 2 | 3 };      // 0 = abnehmen
+```
+
+- **Regeln:** Zwei Räder greifen ineinander, wenn ihr Abstand genau die Summe der Radien ist (auch schräg: 2 und 3 im
+  3-4-5-Dreieck); dichter dürfen sie nicht stehen. Räder dürfen freie Achsen verdecken und über den Rand ragen. Hängen am
+  Antrieb zwei benachbarte Räder mit gleicher Drehrichtung, klemmt alles.
+- **Solver:** lässt den Räderzug vom Antrieb aus wachsen, den billigsten zuerst; was klemmt oder ein Ziel falsch herum
+  dreht, fällt weg. Vom Start aus ist das Ergebnis minimal (gegen vollständiges Durchprobieren getestet), die Beispiele
+  brauchen unter 1 ms. Mitten im Spiel kann ein Hinweis-Weg etwas länger sein, wenn zwei Räder die Plätze tauschen müssen.
+- **Stufe:** bis 3 Räder leicht, bis 5 mittel. Bestenliste nach Zügen.
+- **Auslosen (`randomize`):** baut einen zufälligen Räderzug, macht seine Enden zu Zielen und den Rest zu Achsen, dazu
+  überzählige Achsen und Räder; von 24 Versuchen bleibt der mit den meisten nötigen Rädern.
+- **Animation:** CSS-Drehung, Dauer proportional zum Radius. Alle Drehungen bekommen dieselbe Startzeit, sonst liefen die
+  Zähne eines später gesetzten Rads ineinander. Mit `prefers-reduced-motion` stehen die Räder, Pfeile zeigen die Richtung.
+- **Theme-Rollen:** `board` Grundplatte, `line` Linien, `wall` feste Räder, `piece` eigene Räder, `accent` Antrieb,
+  `target` Ziele, `done` erreichte Ziele; Fehler bleiben rot.
 
 ### Nonogramm (`nonogram`, seit M22)
 

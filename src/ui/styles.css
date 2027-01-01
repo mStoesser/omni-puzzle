@@ -1704,27 +1704,6 @@ a.icon-button {
   line-height: 1.3;
 }
 
-.type-more {
-  display: grid;
-  align-content: center;
-  gap: var(--kk-space-1);
-  min-height: 140px;
-  padding: var(--kk-space-4);
-  border: 1px dashed var(--kk-line);
-  border-radius: var(--kk-radius-xl);
-  color: var(--kk-muted);
-  font-size: 0.875rem;
-}
-
-.type-more .icon {
-  margin-bottom: var(--kk-space-2);
-}
-
-.type-more-title {
-  color: var(--kk-text);
-  font-weight: 600;
-}
-
 .level-list {
   margin: 0;
   padding: 0;
@@ -1989,11 +1968,6 @@ a.icon-button {
     border: 1px solid var(--kk-line);
     border-radius: var(--kk-radius-xl);
     background: var(--kk-surface);
-  }
-
-  .type-more {
-    min-height: 0;
-    padding: var(--kk-space-5);
   }
 
   .tile-scroller {
