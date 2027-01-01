@@ -1580,10 +1580,11 @@ Teile aus Quadraten drehen, spiegeln und in eine Figur legen, bis sie lückenlos
 
 ### M82 – Code knacken (`mastermind`)
 Einen Code aus vorgegebenen Versuchen und ihren Bewertungen herleiten. Der Code kann im Escape-Raum ein Schloss öffnen.
-- Regeln: 3–5 Stellen aus Ziffern, Buchstaben oder Farben; „richtige Stelle“ und „richtig, aber falsche Stelle“.
-- Editor: Code und Versuche eingeben, die Bewertung rechnet die App; „Eindeutig machen“ ergänzt Versuche.
-- Solver: alle Codes durchgehen; genau einer darf zu allen Versuchen passen.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (3–5 Stellen aus 4–10 Ziffern oder Buchstaben oder bis zu 6 Farben, mit oder ohne Wiederholung, höchstens 10 Versuche.
+  Man gibt den Code ein, die App bewertet die Versuche, lost sie aus, ergänzt sie oder streicht überflüssige. Beim Spielen
+  lassen sich Zeichen an einer Stelle oder überall ausschließen. Der Code steht nicht im geteilten Rätsel. Die Farben sind
+  die des Farbschlosses im Escape-Raum. Vier Beispiele. Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M83 – Zahnräder (`gears`)

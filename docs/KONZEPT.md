@@ -59,7 +59,7 @@ Status: **MVP** = Phase 1, **Phase 3** = eingeplant (siehe ROADMAP.md), **umgese
 | Logikgatter | Schalter so stellen, dass die Lampen leuchten | **umgesetzt** (M75) |
 
 ### Logik-Gitter
-Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Rundweg: **umgesetzt** (M72). Rechen-Sudoku (KenKen): **umgesetzt** (M73). Kakuro: **umgesetzt** (M74). Einstein-Rätsel: **umgesetzt** (M80). Code knacken (Mastermind): eingeplant (M82).
+Nonogramm/Picross: **umgesetzt** (M22). Sudoku: **umgesetzt** (M62). Zelte & Bäume: **umgesetzt** (M65). Binairo: **umgesetzt** (M67). Minensuche ohne Raten: **umgesetzt** (M68). Brücken: **umgesetzt** (M71). Rundweg: **umgesetzt** (M72). Rechen-Sudoku (KenKen): **umgesetzt** (M73). Kakuro: **umgesetzt** (M74). Einstein-Rätsel: **umgesetzt** (M80). Code knacken (Mastermind): **umgesetzt** (M82).
 
 ### Wort, Wissen, Text
 | Typ | Beschreibung | Status |

@@ -167,6 +167,7 @@ src/
     robot/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     einstein/  { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, sentence.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     shapes/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    mastermind/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -1069,6 +1070,33 @@ type ShapesMove = { piece: number; to: Placement | null };  // null = zurück in
   Teil, das gedreht nicht mehr passt, geht in die Ablage zurück.
 - **Theme-Rollen:** `board` Figur, `line` Linien, `piece` und `accent` Farben der Teile (Mischungen dazwischen); Umrisse
   trennen die Teile unabhängig von der Farbe.
+
+### Code knacken (`mastermind`, seit M82)
+
+```ts
+type Try = { code: string; right: number; near: number };    // right: richtige Stelle, near: im Code, aber falsche Stelle
+type MastermindData = {
+  kind: "digits" | "letters" | "colors";
+  signs: number;                                             // 4–10 verschiedene Zeichen, Farben höchstens 6
+  length: number;                                            // 3–5 Stellen
+  repeats: boolean;                                          // darf der Code Zeichen wiederholen? Versuche dürfen es immer
+  tries: Try[];                                              // höchstens 10
+  code?: string;                                             // nur in Entwürfen
+};
+type MastermindState = { entry: string; marks: string };     // "." = offen; marks je Stelle und Zeichen "x" = ausgeschlossen
+type MastermindMove = { at: number; sign: string } | { at: number | null; out: string };  // null = an allen Stellen
+```
+
+- **Der Code wird nicht geteilt**, er folgt aus den Versuchen. In Entwürfen bewertet `parseDraft` die Versuche immer neu
+  nach dem Code. Gültig ist nur ein Rätsel, zu dem genau ein Code passt und dessen Versuche den Code nicht schon enthalten.
+- **Solver (`candidates`):** füllt Stelle um Stelle und bricht ab, sobald ein Versuch zu viele Treffer hat oder nicht mehr
+  genug bekommen kann. Höchstens 100 000 Codes, also ohne Knotengrenze.
+- **Auslosen:** Jeder gezogene Versuch soll etwa ein Drittel der möglichen Codes übrig lassen; die schärfsten Versuche
+  ergäben kurze, aber zähe Rätsel. Danach fliegt jeder entbehrliche hinaus. Höchstens rund 0,2 s.
+- **Stufe:** mehr als 1 500 mögliche Codes und das Vergleichen mehrerer Versuche zählen je eine Stufe. Bestenliste nach Zeit.
+- **Farben** haben die Buchstaben des Farbschlosses (`RBGYOP`), dieselben Farbtöne und zusätzlich je eine Form.
+  `texts` liefert den Code für Escape-Räume.
+- **Theme-Rollen:** `board` Hintergrund, `line` Linien, `figure` Zeichen, `accent` Bewertung und Auswahl; Fehler bleiben rot.
 
 ### Nonogramm (`nonogram`, seit M22)
 
