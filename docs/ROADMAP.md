@@ -1547,8 +1547,8 @@ verborgene Gruppen entdecken. Jeder Versuch zählt als Zug; auf Wunsch sind nur 
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Bis 12 Paare oder Begriffe in einer Reihe, bis 8 Gruppen mit zusammen 40 Begriffen. Kein Rückgängig, weil jeder
   Versuch sofort eine Antwort bekommt. Je vier Beispiele auf Deutsch und Englisch, Links um 300–450 Zeichen.
-  Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+  Veröffentlichen gegen den echten Server vom User geprüft.)
+- [x] Dein Test: Desktop und Handy.
 
 ### M79 – Roboter programmieren (`robot`)
 Befehle zu einem Programm legen (vor, links, rechts, Unterprogramme), das den Roboter alle Ziele besuchen lässt.
@@ -1556,45 +1556,89 @@ Befehle zu einem Programm legen (vor, links, rechts, Unterprogramme), das den Ro
   (Bis 10×10 Felder und 10 Ziele, Hauptprogramm bis 12 Plätze, zwei Unterprogramme bis 8. Einen eigenen Befehl
   „wiederholen“ gibt es nicht: Ein Unterprogramm kann sich selbst aufrufen. Züge sind Befehle und Starts, kurze
   Programme liegen also vorn. Der Solver findet das kürzeste Programm oder gibt bei großen Rätseln auf; dann zählt das
-  Probespiel. Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+  Probespiel. Veröffentlichen gegen den echten Server vom User geprüft.)
+- [x] Dein Test: Desktop und Handy.
 
 ### M80 – Einstein-Rätsel (`einstein`)
 Aus Hinweisen herleiten, was zusammengehört („Anna wohnt neben dem Hund“). Eigene Namen und Themen, genau eine Lösung.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (3–5 Plätze, 2–5 Merkmale, bis 30 Hinweise in sieben Arten. Man trägt die Lösung ein, die App lost dazu passende
-  Hinweise aus, ergänzt sie oder streicht überflüssige. Jeder Hinweis kann einen eigenen Satz bekommen. Die Lösung steht
-  nicht im geteilten Rätsel. Je vier Beispiele auf Deutsch und Englisch. Veröffentlichen gegen den echten Server ist
-  noch nicht geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+  Hinweise aus, ergänzt sie oder streicht überflüssige. Jeder Hinweis kann einen eigenen Satz bekommen. Die Lösung
+  steht nicht im geteilten Rätsel. Je vier Beispiele auf Deutsch und Englisch. Veröffentlichen gegen den echten Server
+  vom User geprüft.)
+- [x] Dein Test: Desktop und Handy.
 
 ### M81 – Formen legen (`shapes`)
 Teile aus Quadraten drehen, spiegeln und in eine Figur legen, bis sie lückenlos gefüllt ist.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
   (Figur bis 10×10 mit höchstens 60 Quadraten, 2–12 Teile aus höchstens 6 Quadraten. Jede lückenlose Lösung zählt,
-  Spiegeln lässt sich abschalten. Teile ziehen oder antippen, drehen, spiegeln, zurücknehmen; auch ganz mit der Tastatur.
-  Im Editor malt man die Figur und zieht die Teile selbst oder lässt sie auslosen, ganz oder nur den Rest. Die
-  Zerlegung steht nicht im geteilten Rätsel. Vier Beispiele, das letzte mit den zwölf Pentominos. Veröffentlichen gegen
-  den echten Server ist noch nicht geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+  Spiegeln lässt sich abschalten. Teile ziehen oder antippen, drehen, spiegeln, zurücknehmen; auch ganz mit der
+  Tastatur. Im Editor malt man die Figur und zieht die Teile selbst oder lässt sie auslosen, ganz oder nur den Rest.
+  Die Zerlegung steht nicht im geteilten Rätsel. Vier Beispiele, das letzte mit den zwölf Pentominos. Veröffentlichen
+  gegen den echten Server vom User geprüft.)
+- [x] Dein Test: Desktop und Handy.
 
 ### M82 – Code knacken (`mastermind`)
 Einen Code aus vorgegebenen Versuchen und ihren Bewertungen herleiten. Der Code kann im Escape-Raum ein Schloss öffnen.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
-  (3–5 Stellen aus 4–10 Ziffern oder Buchstaben oder bis zu 6 Farben, mit oder ohne Wiederholung, höchstens 10 Versuche.
-  Man gibt den Code ein, die App bewertet die Versuche, lost sie aus, ergänzt sie oder streicht überflüssige. Beim Spielen
-  lassen sich Zeichen an einer Stelle oder überall ausschließen. Der Code steht nicht im geteilten Rätsel. Die Farben sind
-  die des Farbschlosses im Escape-Raum. Vier Beispiele. Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
-- [ ] Dein Test: Desktop und Handy.
+  (3–5 Stellen aus 4–10 Ziffern oder Buchstaben oder bis zu 6 Farben, mit oder ohne Wiederholung, höchstens 10
+  Versuche. Man gibt den Code ein, die App bewertet die Versuche, lost sie aus, ergänzt sie oder streicht
+  überflüssige. Beim Spielen lassen sich Zeichen an einer Stelle oder überall ausschließen. Der Code steht nicht im
+  geteilten Rätsel. Die Farben sind die des Farbschlosses im Escape-Raum. Vier Beispiele. Veröffentlichen gegen den
+  echten Server vom User geprüft.)
+- [x] Dein Test: Desktop und Handy.
 
 ### M83 – Zahnräder (`gears`)
 Zahnräder auf freie Achsen setzen, bis der Antrieb alle Zielräder in die verlangte Richtung dreht.
 - [x] Umsetzung nach der Checkliste; im Browser geprüft.
-  (Räder in drei Größen auf einem Raster bis 10×10, höchstens 14 freie Achsen. Sie greifen ineinander, wenn der Abstand
-  genau passt; ein Ring aus ungerade vielen klemmt. Das Getriebe läuft beim Spielen ständig mit; bei reduzierter Bewegung
-  zeigen Pfeile die Drehrichtung. Gezählt werden Züge, am besten sind also möglichst wenige Räder. Der Editor kann Bretter
-  auslosen. Vier Beispiele mit 2, 4, 5 und 7 Rädern. Veröffentlichen gegen den echten Server ist noch nicht geprüft.)
+  (Räder in drei Größen auf einem Raster bis 10×10, höchstens 14 freie Achsen. Sie greifen ineinander, wenn der
+  Abstand genau passt; ein Ring aus ungerade vielen klemmt. Das Getriebe läuft beim Spielen ständig mit; bei
+  reduzierter Bewegung zeigen Pfeile die Drehrichtung. Gezählt werden Züge, am besten sind also möglichst wenige
+  Räder. Der Editor kann Bretter auslosen. Vier Beispiele mit 2, 4, 5 und 7 Rädern. Veröffentlichen gegen den echten
+  Server vom User geprüft.)
 - [x] Die Kachel „Weitere Typen folgen“ auf der Startseite ist weg; Phase 8 ist damit umgesetzt.
+- [x] Dein Test: Desktop und Handy.
+
+## Phase 9 – Zurechtfinden und dranbleiben
+
+Entschieden (01/2027): vorerst keine weiteren Rätseltypen. Mit 33 Typen wird wichtiger, dass man sie findet, versteht und
+gern wiederkommt.
+
+### M84 – Typen ordnen
+Die Startseite zeigt alle Typen in einem ungeordneten Raster, ebenso „Neu bauen“ und der Galerie-Filter.
+- [ ] Jeder Typ gehört zu einer Gruppe (z. B. Schieben, Verbinden, Logik, Wörter, Bilder); ein neuer Typ muss eine nennen.
+- [ ] Startseite, „Neu bauen“ und Galerie-Filter nach Gruppen.
+- [ ] Favoriten und zuletzt gespielte Typen auf der Startseite.
+- [ ] Dein Test: Desktop und Handy.
+
+### M85 – Spielerklärung pro Typ
+- [ ] Mini-Brett zum Ausprobieren in 2–3 Schritten beim ersten Start eines Typs, überspringbar, später über das Menü abrufbar.
+- [ ] Dein Test: Desktop und Handy.
+
+### M86 – Typen bei Bedarf laden
+Das Hauptpaket hat 600 kB (188 kB komprimiert) und wächst mit jedem Typ.
+- [ ] Code eines Typs erst laden, wenn er gebraucht wird; offline muss weiterhin alles gehen.
+- [ ] Dein Test: Desktop und Handy.
+
+### M87 – Autorenseiten
+- [ ] Alle veröffentlichten Rätsel eines Autors auf einer Seite, erreichbar über den Namen in der Galerie, per Link teilbar.
+- [ ] Dein Test: Desktop und Handy.
+
+### M88 – Statistik und Abzeichen
+- [ ] Gelöste Rätsel pro Typ und Stufe, Bestwerte, längste Serie und ein paar Abzeichen.
+- [ ] Dein Test: Desktop und Handy.
+
+### M89 – Zufallsrätsel „Endlos“
+- [ ] „Noch eins“ mit wählbarer Stufe, zuerst für Typen, deren Editor schon auslosen kann.
+- [ ] Dein Test: Desktop und Handy.
+
+### M90 – Geheime Codes
+Geheime Codes und Ergebnisse (Weg 1): Sie liegen in einer Tabelle ohne Leserecht, nicht im Dokument. Nach dem
+Lösen schickt die App die Zugfolge an eine Edge Function, die sie mit `rules.ts` nachspielt wie `submit-score`, und
+gibt das Ergebnis nur bei „gelöst“ heraus (mit Limit gegen Durchprobieren). Preis: nur veröffentlicht und online.
+Grenze: Wer die Daten hat, kann einen Solver lösen lassen; geheim heißt „nur durch Lösen“. Verworfen: das Ergebnis
+mit einem Schlüssel aus der Lösung verschlüsseln, weil das nur bei Typen mit genau einer Lösung geht.
+- [ ] Umsetzen wie beschrieben.
 - [ ] Dein Test: Desktop und Handy.
 
 ## Irgendwann
@@ -1605,11 +1649,7 @@ Zahnräder auf freie Achsen setzen, bis der Antrieb alle Zielräder in die verla
   drücken; ganz verhindern kann ein Browser es nicht).
 - [ ] Raumbaukasten, nach M49: Gegenstände frei in die Tiefe stellen
   (größer/kleiner); bessere Zeichnungen der Teile.
-- [ ] Geheime Codes und Ergebnisse (Weg 1): Sie liegen in einer Tabelle ohne Leserecht, nicht im Dokument. Nach dem
-  Lösen schickt die App die Zugfolge an eine Edge Function, die sie mit `rules.ts` nachspielt wie `submit-score`, und
-  gibt das Ergebnis nur bei „gelöst“ heraus (mit Limit gegen Durchprobieren). Preis: nur veröffentlicht und online.
-  Grenze: Wer die Daten hat, kann einen Solver lösen lassen; geheim heißt „nur durch Lösen“. Verworfen: das Ergebnis
-  mit einem Schlüssel aus der Lösung verschlüsseln, weil das nur bei Typen mit genau einer Lösung geht.
+- [ ] Weitere Typen: Buchstabensalat, Wimmelbild, langsam aufgedecktes Bild.
 
 ---
 
