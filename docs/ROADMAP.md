@@ -1605,10 +1605,13 @@ Entschieden (01/2027): vorerst keine weiteren Rätseltypen. Mit 33 Typen wird wi
 gern wiederkommt.
 
 ### M84 – Typen ordnen
-Die Startseite zeigt alle Typen in einem ungeordneten Raster, ebenso „Neu bauen“ und der Galerie-Filter.
-- [ ] Jeder Typ gehört zu einer Gruppe (z. B. Schieben, Verbinden, Logik, Wörter, Bilder); ein neuer Typ muss eine nennen.
-- [ ] Startseite, „Neu bauen“ und Galerie-Filter nach Gruppen.
-- [ ] Favoriten und zuletzt gespielte Typen auf der Startseite.
+Die Startseite zeigte alle Typen in einem ungeordneten Raster, ebenso „Neu bauen“ und der Galerie-Filter.
+- [x] Jeder Typ gehört zu einer Gruppe; ein neuer Typ muss eine nennen.
+  (Schieben & Stapeln, Verbinden & Schalten, Logik, Zahlen, Wörter & Wissen, Bilder & Formen.)
+- [x] Startseite, „Neu bauen“ und Galerie-Filter nach Gruppen.
+  (Die Galerie filtert nach einer ganzen Gruppe oder einem Typ daraus; alte Links mit `type=` gehen weiter.)
+- [x] Favoriten und zuletzt gespielte Typen auf der Startseite.
+  („Deine Typen“: Favoriten per Stern, danach die vier zuletzt gespielten; nur auf diesem Gerät.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M85 – Spielerklärung pro Typ

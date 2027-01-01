@@ -2,6 +2,10 @@ import { html, nothing } from "lit-html";
 import { formatRoute } from "../../core/router.ts";
 import { DEFAULT_FILTER } from "../../core/gallery.ts";
 import type { GalleryItem } from "../../core/gallery.ts";
+import { PUZZLE_GROUPS, groupTypes } from "../../core/puzzle-groups.ts";
+import type { PuzzleGroup } from "../../core/puzzle-groups.ts";
+import { ownTypes } from "../../core/type-prefs.ts";
+import type { TypePrefs } from "../../core/type-prefs.ts";
 import type { DailyPuzzle } from "../../core/daily.ts";
 import type { CardPreview } from "../../core/preview.ts";
 import type { Resume } from "../../core/resume.ts";
@@ -12,7 +16,8 @@ import type { RoomCardModel } from "../components/room-card.ts";
 import { searchField } from "../components/search-field.ts";
 import { avatar } from "../components/nav.ts";
 import type { NavAccount } from "../components/nav.ts";
-import { sheet, statusBadge, typeBadge, typeTile, typeVars } from "../components/ui.ts";
+import { GROUP_NAMES, groupChips } from "../components/type-groups.ts";
+import { iconButton, sheet, statusBadge, typeBadge, typeTile, typeVars } from "../components/ui.ts";
 import { icon, logo } from "../icons.ts";
 import { t, tn } from "../../i18n/t.ts";
 import type { Example } from "../../puzzles/index.ts";
@@ -43,6 +48,8 @@ export type HomeViewModel = {
   gallery: HomeGallery | null; // null = no backend
   daily: HomeDaily | null; // null = no backend, or it could not be loaded (offline)
   typeSheet: string | null; // type whose levels are shown in a sheet (phones)
+  group: PuzzleGroup | null; // M84: the group of types shown; null = all
+  prefs: TypePrefs; // M84
   resume: Resume | null; // M36: the unfinished puzzle last played on this device
   rooms: readonly HomeRoom[]; // M44
 };
@@ -50,12 +57,14 @@ export type HomeViewModel = {
 export type HomeViewActions = {
   openType(id: string): void;
   closeType(): void;
-  openBuild(): void;
+  openBuild(group: PuzzleGroup | null): void;
+  selectGroup(group: PuzzleGroup | null): void;
+  toggleFavorite(id: string): void;
   search(value: string): void; // M37: opens the gallery with this search
 };
 
 export function homeView(model: HomeViewModel, actions: HomeViewActions) {
-  const { types, examples, solvedExamples } = model;
+  const { types, examples, solvedExamples, prefs } = model;
   const solvedCount = examples.filter((e) => solvedExamples.has(e.id)).length;
   const sheetType = types.find((type) => type.id === model.typeSheet);
   return html`
@@ -72,7 +81,9 @@ export function homeView(model: HomeViewModel, actions: HomeViewActions) {
       : nothing}
 
     ${model.resume ? resumeCard(model.resume, types) : nothing}
-    <div class="home-top ${model.daily ? "with-daily" : ""}">${model.daily ? dailyCard(model.daily, types) : nothing}${buildCard(types, actions)}</div>
+    <div class="home-top ${model.daily ? "with-daily" : ""}">${model.daily ? dailyCard(model.daily, types) : nothing}${buildCard(actions)}</div>
+
+    ${ownTypesRow(prefs, types, actions)}
 
     <section aria-labelledby="home-types">
       <div class="section-head">
@@ -81,16 +92,56 @@ export function homeView(model: HomeViewModel, actions: HomeViewActions) {
       </div>
       ${types.length === 0
         ? html`<p>${t("homeNoTypes")}</p>`
-        : html`<ul class="type-grid">
-            ${types.map((type) => html`<li>${typeCard(type, examplesOf(type, examples), solvedExamples, actions)}</li>`)}
-          </ul>`}
+        : html`${groupChips(model.group, actions.selectGroup)}
+            ${groupTypes(types, model.group).map(
+              (entry) => html`<h3 class="type-group-title">${t(GROUP_NAMES[entry.group])}</h3>
+                <ul class="type-grid">
+                  ${entry.types.map(
+                    (type) => html`<li>${typeCard(type, examplesOf(type, examples), solvedExamples, prefs.favorites.includes(type.id), actions)}</li>`,
+                  )}
+                </ul>`,
+            )}`}
     </section>
 
     ${model.rooms.length > 0 ? roomsSection(model.rooms) : nothing}
     ${model.gallery ? newInGallery(model.gallery, types) : nothing}
     ${siteFooter()}
-    ${sheetType ? levelSheet(sheetType, examplesOf(sheetType, examples), solvedExamples, model.gallery !== null, actions) : nothing}
+    ${sheetType ? levelSheet(sheetType, examplesOf(sheetType, examples), solvedExamples, prefs.favorites.includes(sheetType.id), model.gallery !== null, actions) : nothing}
   `;
+}
+
+/** Favorite and recently played types (M84); nothing before the first move. */
+function ownTypesRow(prefs: TypePrefs, types: readonly AnyPuzzleType[], actions: HomeViewActions) {
+  const own = ownTypes(prefs, types);
+  if (own.length === 0) return nothing;
+  return html`<section aria-labelledby="home-own-types">
+    <div class="section-head">
+      <h2 id="home-own-types">${t("homeOwnTypes")}</h2>
+      <span class="section-note">${t("homeOwnTypesNote")}</span>
+    </div>
+    <ul class="own-types">
+      ${own.map(
+        ({ type, favorite }) => html`<li>
+          <button class="own-type" aria-haspopup="dialog" @click=${() => actions.openType(type.id)}>
+            ${typeTile(type, "sm")}<span>${t(type.name)}</span>${favorite ? favoriteMark() : nothing}
+          </button>
+        </li>`,
+      )}
+    </ul>
+  </section>`;
+}
+
+function favoriteMark() {
+  return html`<span class="favorite-mark">${icon("star", 16)}<span class="visually-hidden">${t("typeFavorite")}</span></span>`;
+}
+
+function favoriteButton(type: AnyPuzzleType, favorite: boolean, actions: HomeViewActions) {
+  return html`<span class="favorite-toggle">${iconButton({
+    label: t("typeFavoriteToggle", { type: t(type.name) }),
+    icon: "star",
+    pressed: favorite,
+    onClick: () => actions.toggleFavorite(type.id),
+  })}</span>`;
 }
 
 /** Escape rooms (M44): a card with the first scene's picture per room. */
@@ -157,20 +208,18 @@ function dailyCard(daily: HomeDaily, types: readonly AnyPuzzleType[]) {
   </a>`;
 }
 
-/** "Build your own": banner on phones (opens the type choice), card with type chips on desktop. */
-function buildCard(types: readonly AnyPuzzleType[], actions: HomeViewActions) {
+/** "Build your own": banner on phones (opens the type choice), card with the groups of types on desktop. */
+function buildCard(actions: HomeViewActions) {
   return html`<section class="build-card" aria-labelledby="home-build">
     <span class="build-card-icon">${icon("pencil", 24)}</span>
     <div class="build-card-text">
       <h2 id="home-build">${t("homeBuildTitle")}</h2>
       <p>${t("homeBuildText")}</p>
     </div>
-    <button class="icon-button build-card-go" aria-label=${t("navBuild")} @click=${actions.openBuild}>${icon("chevronRight", 20)}</button>
+    <button class="icon-button build-card-go" aria-label=${t("navBuild")} @click=${() => actions.openBuild(null)}>${icon("chevronRight", 20)}</button>
     <ul class="build-card-types">
-      ${types.map(
-        (type) => html`<li>
-          <a class="chip typed" style=${typeVars(type)} href="#/new/${type.id}"><span class="chip-dot" aria-hidden="true"></span>${t(type.name)}</a>
-        </li>`,
+      ${PUZZLE_GROUPS.map(
+        (group) => html`<li><button class="chip" aria-haspopup="dialog" @click=${() => actions.openBuild(group)}>${t(GROUP_NAMES[group])}</button></li>`,
       )}
     </ul>
   </section>`;
@@ -183,21 +232,21 @@ function progress(own: readonly Example[], solved: ReadonlySet<string>) {
 }
 
 /** Type card: compact tile that opens the level sheet on phones, card with the level list on desktop. */
-function typeCard(type: AnyPuzzleType, own: readonly Example[], solved: ReadonlySet<string>, actions: HomeViewActions) {
+function typeCard(type: AnyPuzzleType, own: readonly Example[], solved: ReadonlySet<string>, favorite: boolean, actions: HomeViewActions) {
   return html`<div class="type-card typed" style=${typeVars(type)}>
     <button class="type-card-tile" aria-haspopup="dialog" @click=${() => actions.openType(type.id)}>
       ${typeTile(type)}
+      ${favorite ? favoriteMark() : nothing}
       <span class="type-card-name">${t(type.name)}</span>
       ${progress(own, solved)}
     </button>
     <div class="type-card-full">
       <div class="type-card-head">
         ${typeTile(type)}
-        <div>
-          <h3>${t(type.name)}</h3>
-          <p>${t(type.description)}</p>
-        </div>
+        <h4>${t(type.name)}</h4>
+        ${favoriteButton(type, favorite, actions)}
       </div>
+      <p class="type-card-text">${t(type.description)}</p>
       ${levelList(own, solved)}
     </div>
   </div>`;
@@ -220,7 +269,7 @@ function levelList(own: readonly Example[], solved: ReadonlySet<string>) {
   </ul>`;
 }
 
-function levelSheet(type: AnyPuzzleType, own: readonly Example[], solved: ReadonlySet<string>, withGallery: boolean, actions: HomeViewActions) {
+function levelSheet(type: AnyPuzzleType, own: readonly Example[], solved: ReadonlySet<string>, favorite: boolean, withGallery: boolean, actions: HomeViewActions) {
   return sheet(
     "type-sheet-title",
     actions.closeType,
@@ -230,6 +279,7 @@ function levelSheet(type: AnyPuzzleType, own: readonly Example[], solved: Readon
           <h2 id="type-sheet-title" class="sheet-title">${t(type.name)}</h2>
           <p>${t(type.description)}</p>
         </div>
+        ${favoriteButton(type, favorite, actions)}
       </div>
       ${levelList(own, solved)}
       <div class="sheet-actions">

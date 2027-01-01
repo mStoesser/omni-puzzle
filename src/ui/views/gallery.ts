@@ -1,8 +1,11 @@
 import { html, nothing } from "lit-html";
+import { keyed } from "lit-html/directives/keyed.js";
+import { ref } from "lit-html/directives/ref.js";
 import { LEVELS } from "../../core/difficulty.ts";
 import type { ChainItem } from "../../core/chains.ts";
 import { CHAIN_SORTS, DEFAULT_FILTER, GALLERY_SORTS, normalizeSearch } from "../../core/gallery.ts";
 import type { GalleryFilter, GalleryItem, GallerySort, GalleryView } from "../../core/gallery.ts";
+import { groupTypes } from "../../core/puzzle-groups.ts";
 import type { Registry } from "../../core/registry.ts";
 import { LANG_NAMES, t, tn } from "../../i18n/t.ts";
 import { isPuzzleLang, PUZZLE_LANGS } from "../../core/types.ts";
@@ -12,6 +15,7 @@ import { roomCard } from "../components/room-card.ts";
 import type { RoomCardModel } from "../components/room-card.ts";
 import { searchField } from "../components/search-field.ts";
 import type { RoomItem } from "../../rooms/published.ts";
+import { groupChips, showPressedChip } from "../components/type-groups.ts";
 import { chip, segment } from "../components/ui.ts";
 import { icon } from "../icons.ts";
 
@@ -73,7 +77,7 @@ export function galleryView(
   const chains = filter.view === "chains";
   const rooms = filter.view === "rooms";
   const text = VIEW_TEXT[filter.view];
-  const filtered = filter.type !== null || filter.level !== null || filter.lang !== null;
+  const filtered = filter.group !== null || filter.type !== null || filter.level !== null || filter.lang !== null;
   const loaded = model.status !== "loading";
   const count = chains ? model.chains.length : rooms ? model.rooms.length : model.items.length;
   const countKey: MessageKey = model.hasMore ? text.countMore : text.count;
@@ -111,12 +115,7 @@ export function galleryView(
 
     ${chains || rooms
       ? nothing
-      : html`<div class="chips" role="group" aria-label=${t("galleryType")}>
-          ${chip(t("galleryChipAll"), filter.type === null, () => actions.setFilter({ ...filter, type: null }))}
-          ${registry.all().map((type) =>
-            chip(t(type.name), filter.type === type.id, () => actions.setFilter({ ...filter, type: type.id }), type),
-          )}
-        </div>`}
+      : typeFilter(filter, registry, actions)}
 
     <div class="list-bar">
       <span class="list-count" role="status">
@@ -168,6 +167,23 @@ export function galleryView(
         `}
     <p class="visually-hidden" aria-live="polite">${model.announcement}</p>
   `;
+}
+
+/** Groups of puzzle types (M84); inside a group, its types. */
+function typeFilter(filter: GalleryFilter, registry: Registry, actions: GalleryViewActions) {
+  const group = filter.group ?? (filter.type === null ? null : (registry.get(filter.type)?.group ?? null));
+  const types = group === null ? [] : groupTypes(registry.all(), group).flatMap((entry) => entry.types);
+  return html`<div class="type-filter">
+    ${groupChips(group, (next) => actions.setFilter({ ...filter, group: next, type: null }))}
+    ${types.length === 0
+      ? nothing
+      : keyed(group, html`<div class="chips" role="group" aria-label=${t("galleryType")} ${ref(showPressedChip)}>
+          ${chip(t("galleryAllTypes"), filter.type === null, () => actions.setFilter({ ...filter, group, type: null }))}
+          ${types.map((type) =>
+            chip(t(type.name), filter.type === type.id, () => actions.setFilter({ ...filter, group: null, type: type.id }), type),
+          )}
+        </div>`)}
+  </div>`;
 }
 
 /** M47: a round's code, for players without the link (read out or seen on another phone). */

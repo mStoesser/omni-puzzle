@@ -2,6 +2,7 @@
 
 import { html, nothing } from "lit-html";
 import { backend } from "../backend.ts";
+import type { PuzzleGroup } from "../core/puzzle-groups.ts";
 import { formatRoute, takesMode } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import { elapsedMs } from "../core/timer.ts";
@@ -57,6 +58,7 @@ import { roundJoinActions } from "./round.ts";
 import { NO_PUBLISH, shareActions } from "./share.ts";
 import type { AppState } from "./state.ts";
 import { syncApi } from "./sync.ts";
+import { toggleFavoriteType } from "./type-prefs.ts";
 
 function view(state: AppState) {
   if (state.pending) return html`<p>${t("loading")}</p>`;
@@ -74,6 +76,8 @@ function view(state: AppState) {
         gallery,
         daily: homeDaily(state),
         typeSheet: state.typeSheet,
+        group: state.homeGroup,
+        prefs: state.typePrefs,
         resume: state.resume,
         rooms: (roomChunk?.escapeRoomExamples ?? [])
           .filter((e) => e.lang === language())
@@ -267,12 +271,15 @@ const profileActions = {
 const homeActions = {
   openType: (id: string) => patch({ typeSheet: id }),
   closeType: () => patch({ typeSheet: null }),
-  openBuild: () => patch({ buildSheet: true }),
+  openBuild: (group: PuzzleGroup | null) => patch({ buildSheet: true, buildGroup: group }),
+  selectGroup: (group: PuzzleGroup | null) => patch({ homeGroup: group }),
+  toggleFavorite: toggleFavoriteType,
   search: searchGallery,
 };
 
 const navActions = {
-  openBuild: () => patch({ buildSheet: true }),
+  openBuild: () => patch({ buildSheet: true, buildGroup: null }),
+  selectBuildGroup: (group: PuzzleGroup | null) => patch({ buildGroup: group }),
   closeBuild: () => patch({ buildSheet: false }),
 };
 
@@ -297,7 +304,7 @@ export function page(state: AppState) {
     ${topNav(section, api !== null, account, navActions.openBuild, searchGallery)}
     <div class="page ${wide ? "wide" : ""}">${content}</div>
     ${tabBar(section, api !== null, navActions.openBuild)}
-    ${state.buildSheet ? buildSheet(registry.all(), navActions.closeBuild) : nothing}
+    ${state.buildSheet ? buildSheet(registry.all(), state.buildGroup, navActions.selectBuildGroup, navActions.closeBuild) : nothing}
   </div>`;
 }
 

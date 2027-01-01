@@ -3,12 +3,14 @@
 import { backend } from "../backend.ts";
 import { apiErrorText } from "../core/api.ts";
 import * as chains from "../core/chains.ts";
-import { DEFAULT_FILTER, fetchGalleryPage, normalizeSearch } from "../core/gallery.ts";
+import { DEFAULT_FILTER, PAGE_SIZE, fetchGalleryPage, normalizeSearch } from "../core/gallery.ts";
 import type { GalleryFilter } from "../core/gallery.ts";
 import { publishedImageUrl } from "../core/images.ts";
+import { groupTypes } from "../core/puzzle-groups.ts";
 import { formatRoute, parseRoute } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import { t, tn } from "../i18n/t.ts";
+import { registry } from "../puzzles/index.ts";
 import * as roomsApi from "../rooms/published.ts";
 import type { RoomItem } from "../rooms/published.ts";
 import type { RoomCardModel } from "../ui/components/room-card.ts";
@@ -45,14 +47,15 @@ async function loadGalleryPage(route: Route & { name: "gallery" }) {
   if (!api || !gallery) return;
   const more = gallery.items.length + gallery.chains.length + gallery.rooms.length > 0;
   patch({ gallery: { ...gallery, status: more ? "loading-more" : "loading", error: null, announcement: "" } });
-  const { view } = route.filter;
+  const { view, group } = route.filter;
+  const typeIds = group ? groupTypes(registry.all(), group).flatMap((g) => g.types.map((type) => type.id)) : [];
   try {
     const page =
       view === "chains"
         ? { chains: await chains.fetchChainPage(api, route.filter.sort, gallery.next, route.filter.q) }
         : view === "rooms"
           ? { rooms: await roomsApi.fetchRoomPage(api, route.filter, gallery.next) }
-          : { puzzles: await fetchGalleryPage(api, route.filter, gallery.next) };
+          : { puzzles: await fetchGalleryPage(api, route.filter, gallery.next, PAGE_SIZE, typeIds) };
     if (!isCurrent(route)) return;
     const next = page.chains?.next ?? page.rooms?.next ?? page.puzzles?.next ?? null;
     const count = page.chains?.items.length ?? page.rooms?.items.length ?? page.puzzles?.items.length ?? 0;

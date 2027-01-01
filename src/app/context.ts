@@ -9,6 +9,7 @@ import * as dailies from "../core/daily.ts";
 import { parseAddress } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import { memoryStorage, openStorage } from "../core/storage.ts";
+import { TYPE_PREFS_KEY, parseTypePrefs } from "../core/type-prefs.ts";
 import type { Storage } from "../core/storage.ts";
 import { createStore } from "../core/store.ts";
 import type { MessageKey } from "../i18n/t.ts";
@@ -85,6 +86,9 @@ export const store = createStore<AppState>({
   chain: null,
   chainEditor: null,
   buildSheet: false,
+  buildGroup: null,
+  homeGroup: null,
+  typePrefs: parseTypePrefs(browserStore.get(TYPE_PREFS_KEY)),
   typeSheet: null,
   theme: readTheme(),
   language: readLanguageChoice(),

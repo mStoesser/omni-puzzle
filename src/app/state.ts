@@ -8,6 +8,8 @@ import type { PuzzleTheme } from "../core/puzzle-theme.ts";
 import type { Resume } from "../core/resume.ts";
 import type { Mode, Route } from "../core/router.ts";
 import type { Solution } from "../core/solution.ts";
+import type { PuzzleGroup } from "../core/puzzle-groups.ts";
+import type { TypePrefs } from "../core/type-prefs.ts";
 import type { SavedTheme } from "../core/saved-themes.ts";
 import type { ProgressRecord } from "../core/storage.ts";
 import type { AnyPuzzleType, PuzzleLang } from "../core/types.ts";
@@ -154,6 +156,9 @@ export type AppState = {
   chain: ChainViewModel | null; // the open chain; kept while playing its steps
   chainEditor: ChainEditorModel | null; // kept while navigating, so the draft survives looking up puzzles
   buildSheet: boolean; // type choice for a new puzzle is open
+  buildGroup: PuzzleGroup | null; // M84: the group shown in it; null = all
+  homeGroup: PuzzleGroup | null; // M84: the group of types shown on the home page; null = all
+  typePrefs: TypePrefs; // M84: favorite and recently played types on this device
   typeSheet: string | null; // home: type whose levels are shown in a sheet
   theme: ThemeChoice;
   language: LanguageChoice; // M28; the language in effect is language() from i18n/t.ts

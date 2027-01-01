@@ -1,10 +1,13 @@
 import { html, nothing } from "lit-html";
+import { groupTypes } from "../../core/puzzle-groups.ts";
+import type { PuzzleGroup } from "../../core/puzzle-groups.ts";
 import type { AnyPuzzleType } from "../../core/types.ts";
 import { t } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { icon, logo } from "../icons.ts";
 import type { IconName } from "../icons.ts";
 import { searchField } from "./search-field.ts";
+import { GROUP_NAMES, groupChips } from "./type-groups.ts";
 import { sheet, typeTile } from "./ui.ts";
 
 /** Main sections; null = a page outside the navigation (imprint, moderation …). */
@@ -68,25 +71,39 @@ export function avatar(account: NavAccount, isCurrent = false) {
   </a>`;
 }
 
-/** Sheet to choose the type of a new puzzle. */
-export function buildSheet(types: readonly AnyPuzzleType[], close: () => void) {
+/** Sheet to choose the type of a new puzzle; `group` limits it to one group (M84). */
+export function buildSheet(
+  types: readonly AnyPuzzleType[],
+  group: PuzzleGroup | null,
+  selectGroup: (group: PuzzleGroup | null) => void,
+  close: () => void,
+) {
   return sheet(
     "build-title",
     close,
     html`<h2 id="build-title" class="sheet-title">${t("buildChoose")}</h2>
-      <ul class="build-types">
-        ${types.map(
-          (type) => html`<li>
-            <a class="build-type" href="#/new/${type.id}" @click=${close}>
-              ${typeTile(type)}
-              <span class="build-type-text">
-                <span class="build-type-name">${t(type.name)}</span>
-                <span class="build-type-desc">${t(type.description)}</span>
-              </span>
-              ${icon("chevronRight", 20)}
-            </a>
-          </li>`,
-        )}
-      </ul>`,
+      ${groupChips(group, selectGroup)}
+      ${groupTypes(types, group).map(
+        (entry) => html`<section aria-labelledby="build-group-${entry.group}">
+          <h3 id="build-group-${entry.group}" class="type-group-title">${t(GROUP_NAMES[entry.group])}</h3>
+          <ul class="build-types">
+            ${entry.types.map((type) => buildType(type, close))}
+          </ul>
+        </section>`,
+      )}`,
+    "build-sheet",
   );
+}
+
+function buildType(type: AnyPuzzleType, close: () => void) {
+  return html`<li>
+    <a class="build-type" href="#/new/${type.id}" @click=${close}>
+      ${typeTile(type)}
+      <span class="build-type-text">
+        <span class="build-type-name">${t(type.name)}</span>
+        <span class="build-type-desc">${t(type.description)}</span>
+      </span>
+      ${icon("chevronRight", 20)}
+    </a>
+  </li>`;
 }

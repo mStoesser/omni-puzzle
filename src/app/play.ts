@@ -22,6 +22,7 @@ import { afterAttemptChange, continueAttempt } from "./resume.ts";
 import { editorChanged, save } from "./saving.ts";
 import { linkError } from "./share.ts";
 import type { AppState } from "./state.ts";
+import { rememberPlayedType } from "./type-prefs.ts";
 
 export async function openPlay(route: Route & { name: "play" }) {
   const example = exampleById(route.id);
@@ -138,6 +139,8 @@ export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, opt
   const prev = state.play.session;
   const next = change(prev);
   if (next === prev) return;
+
+  if (state.play.origin !== "test") rememberPlayedType(next.type.id);
 
   const justSolved = next.solved && !prev.solved;
   // The dialog appears when the puzzle becomes solved and stays until dismissed or unsolved.

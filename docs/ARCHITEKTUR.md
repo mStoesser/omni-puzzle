@@ -229,6 +229,7 @@ type PuzzleType<D, S, M> = {
   version: number;                  // aktuelle typeVersion
   name: string;                     // i18n-Key
   description: string;              // i18n-Key, ein Satz für die Startseite
+  group: PuzzleGroup;               // M84: Gruppe, in der der Typ aufgeführt wird
   icon: SVGTemplateResult;          // Linien-Symbol: Pfade für viewBox 24×24, Strich 2, runde Enden
   color: { dark: string; light: string };  // Typfarbe je Theme, nur für Akzente (Kachel, Badge, Fortschritt)
   controls?: { undo?: boolean; moves?: boolean };  // Core-Bedienelemente abschalten (Quiz: kein Undo, kein Zugzähler)
@@ -2265,6 +2266,16 @@ sonst gingen dessen Spielstände verloren.
   nicht an `submit-score` geschickt; wer sich eintragen könnte, wird vorher gefragt. „Neustart“ beginnt einen Versuch ohne
   Hinweis. Fortschritt, Bestwert und Tagesserie zählen wie sonst. Das ist eine Regel der App: Der Server sieht einer
   Zugfolge nicht an, woher sie kommt, ein fremder Solver bleibt also möglich.
+
+### Gruppen, Favoriten und zuletzt gespielte Typen (M84)
+
+- **Gruppen:** `core/puzzle-groups.ts` legt sechs Gruppen und ihre Reihenfolge fest, `PuzzleType.group` ist Pflicht. Ein
+  Test prüft, dass keine Gruppe leer ist. Startseite und „Neu bauen“ zeigen Überschriften je Gruppe und dieselbe
+  Chip-Reihe (`ui/components/type-groups.ts`); die Wahl gilt bis zum Neuladen.
+- **Galerie:** Der Filter bekommt `group` (`#/gallery?group=logic`). Der Server kennt keine Gruppen: Die App schickt die
+  Typen der Gruppe mit (`type=in.(…)`). Ein einzelner Typ hat Vorrang, seine Gruppe leitet die Ansicht ab.
+- **Deine Typen:** `core/type-prefs.ts`, im `localStorage` unter `knobelkiste-types`, nicht synchronisiert. Als gespielt
+  gilt ein Typ ab dem ersten Zug (nicht beim Probespiel im Editor und nicht in Escape-Räumen).
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

@@ -1369,6 +1369,15 @@ a.icon-button {
   margin: 0;
 }
 
+.build-sheet .sheet-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Keeps its height when a group is chosen, so the chips stay under the finger. */
+.build-sheet {
+  height: 100dvh;
+}
+
 /* Build sheet: choose a type */
 .build-types {
   display: grid;
@@ -1631,6 +1640,79 @@ a.icon-button {
   list-style: none;
 }
 
+/* M84: groups of types, favorites and recently played types */
+.type-group-title {
+  margin: var(--kk-space-6) 0 var(--kk-space-3);
+  font-size: 1rem;
+}
+
+.build-sheet .type-group-title {
+  margin-top: 0;
+}
+
+.type-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--kk-space-3);
+}
+
+.own-types {
+  display: flex;
+  gap: var(--kk-space-2);
+  margin: 0 calc(-1 * var(--kk-space-5));
+  padding: 2px var(--kk-space-5);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.own-types li {
+  flex: none;
+}
+
+.own-type {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-space-2);
+  min-height: 52px;
+  padding: 0 var(--kk-space-4) 0 var(--kk-space-3);
+  border: 1px solid var(--kk-line);
+  border-radius: var(--kk-radius-xl);
+  background: var(--kk-surface);
+  color: var(--kk-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.favorite-mark {
+  display: inline-flex;
+  color: var(--kk-brand-ink);
+}
+
+.favorite-mark .icon,
+.favorite-toggle [aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+.favorite-toggle {
+  flex: none;
+  margin-left: auto;
+}
+
+.favorite-toggle [aria-pressed="true"] {
+  color: var(--kk-brand-ink);
+}
+
+.type-card-tile {
+  position: relative;
+}
+
+.type-card-tile .favorite-mark {
+  position: absolute;
+  top: var(--kk-space-4);
+  right: var(--kk-space-4);
+}
+
 .type-card {
   height: 100%;
 }
@@ -1692,12 +1774,13 @@ a.icon-button {
   gap: var(--kk-space-3);
 }
 
-.type-card-head h3,
+.type-card-head h4,
 .type-card-head h2 {
   margin: 0;
   font-size: 1.125rem;
 }
 
+.type-card-text,
 .type-card-head p {
   margin: 0;
   font-size: 0.8125rem;
@@ -1953,6 +2036,12 @@ a.icon-button {
   .type-grid {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: var(--kk-space-4);
+  }
+
+  .own-types {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 2px 0;
   }
 
   .type-card-tile {

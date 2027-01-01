@@ -1,6 +1,8 @@
 import type { Api } from "./api.ts";
 import { isLevel } from "./difficulty.ts";
 import type { Level } from "./difficulty.ts";
+import { isPuzzleGroup } from "./puzzle-groups.ts";
+import type { PuzzleGroup } from "./puzzle-groups.ts";
 import { isPuzzleLang } from "./types.ts";
 import type { PuzzleLang } from "./types.ts";
 import { parsePreviewSource } from "./preview.ts";
@@ -21,17 +23,19 @@ export const CHAIN_SORTS: readonly GallerySort[] = ["new", "plays"];
 /**
  * What the gallery shows; part of the route, so back navigation and links keep it.
  * `lang` (M28): null = all languages, including puzzles without one. `q` (M37): search by title or author, in both
- * views; null = no search (normalized by normalizeSearch).
+ * views; null = no search (normalized by normalizeSearch). `group` (M84): all types of a group; null while a single
+ * `type` is chosen, which implies its group.
  */
 export type GalleryFilter = {
   view: GalleryView;
+  group: PuzzleGroup | null;
   type: string | null;
   level: Level | null;
   lang: PuzzleLang | null;
   sort: GallerySort;
   q: string | null;
 };
-export const DEFAULT_FILTER: GalleryFilter = { view: "puzzles", type: null, level: null, lang: null, sort: "new", q: null };
+export const DEFAULT_FILTER: GalleryFilter = { view: "puzzles", group: null, type: null, level: null, lang: null, sort: "new", q: null };
 
 // --- Search (M37) ---
 
@@ -119,8 +123,11 @@ const SELECT =
   "published_at,hardness," +
   "author:profiles!puzzles_author_id_fkey(username)";
 
-/** PostgREST query parameters for one page; pure, so it is tested without a server. */
-export function galleryQuery(filter: GalleryFilter, cursor: GalleryCursor | null, limit: number): Record<string, string> {
+/**
+ * PostgREST query parameters for one page; pure, so it is tested without a server. `groupTypeIds`: the types of
+ * `filter.group`; the server knows no groups.
+ */
+export function galleryQuery(filter: GalleryFilter, cursor: GalleryCursor | null, limit: number, groupTypeIds: readonly string[] = []): Record<string, string> {
   const column = SORT_COLUMN[filter.sort];
   const query: Record<string, string> = {
     select: SELECT,
@@ -129,6 +136,7 @@ export function galleryQuery(filter: GalleryFilter, cursor: GalleryCursor | null
     limit: String(limit),
   };
   if (filter.type) query.type = `eq.${filter.type}`;
+  else if (filter.group) query.type = `in.(${groupTypeIds.join(",")})`;
   if (filter.level) query.difficulty = `eq.${filter.level}`;
   if (filter.lang) query.lang = `eq.${filter.lang}`;
   if (filter.q) query.and = searchCondition(filter.q);
@@ -168,9 +176,10 @@ export async function fetchGalleryPage(
   filter: GalleryFilter,
   cursor: GalleryCursor | null,
   pageSize = PAGE_SIZE,
+  groupTypeIds: readonly string[] = [],
 ): Promise<{ items: GalleryItem[]; next: GalleryCursor | null }> {
   // One extra row tells whether there is another page.
-  const rows = await api.rest<Row[]>("puzzles", { query: galleryQuery(filter, cursor, pageSize + 1) });
+  const rows = await api.rest<Row[]>("puzzles", { query: galleryQuery(filter, cursor, pageSize + 1, groupTypeIds) });
   const page = rows.slice(0, pageSize);
   const last = page.at(-1);
   const next = rows.length > pageSize && last ? { value: last[SORT_COLUMN[filter.sort]], id: last.id } : null;
@@ -186,17 +195,20 @@ export function parseGalleryFilter(search: string): GalleryFilter {
   const sort = params.get("sort") as GallerySort | null;
   const q = normalizeSearch(params.get("q"));
   if (params.get("view") === "chains") {
-    return { view: "chains", type: null, level: null, lang: null, sort: sort !== null && CHAIN_SORTS.includes(sort) ? sort : "new", q };
+    return { view: "chains", group: null, type: null, level: null, lang: null, sort: sort !== null && CHAIN_SORTS.includes(sort) ? sort : "new", q };
   }
   const lang = params.get("lang");
   if (params.get("view") === "rooms") {
-    return { view: "rooms", type: null, level: null, lang: isPuzzleLang(lang) ? lang : null, sort: sort !== null && CHAIN_SORTS.includes(sort) ? sort : "new", q };
+    return { view: "rooms", group: null, type: null, level: null, lang: isPuzzleLang(lang) ? lang : null, sort: sort !== null && CHAIN_SORTS.includes(sort) ? sort : "new", q };
   }
-  const type = params.get("type");
+  const rawType = params.get("type");
+  const type = rawType !== null && /^[a-z0-9-]{1,32}$/.test(rawType) ? rawType : null;
+  const group = params.get("group");
   const level = Number(params.get("level"));
   return {
     view: "puzzles",
-    type: type !== null && /^[a-z0-9-]{1,32}$/.test(type) ? type : null,
+    group: type === null && isPuzzleGroup(group) ? group : null,
+    type,
     level: isLevel(level) ? level : null,
     lang: isPuzzleLang(lang) ? lang : null,
     sort: sort !== null && GALLERY_SORTS.includes(sort) ? sort : "new",
@@ -209,6 +221,7 @@ export function formatGalleryFilter(filter: GalleryFilter): string {
   const params = new URLSearchParams();
   if (filter.view !== "puzzles") params.set("view", filter.view);
   if (filter.type) params.set("type", filter.type);
+  else if (filter.group) params.set("group", filter.group);
   if (filter.level) params.set("level", String(filter.level));
   if (filter.lang) params.set("lang", filter.lang);
   if (filter.sort !== "new") params.set("sort", filter.sort);

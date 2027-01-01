@@ -2,6 +2,7 @@ import type { SVGTemplateResult, TemplateResult } from "lit-html";
 import type { MessageKey } from "../i18n/t.ts";
 import type { IconRole } from "./icon-catalog.ts";
 import type { Level } from "./difficulty.ts";
+import type { PuzzleGroup } from "./puzzle-groups.ts";
 import type { FixedColor, PuzzleTheme, ThemeRole } from "./puzzle-theme.ts";
 
 /** Language of a puzzle's texts (M28); also what the gallery filters by. */
@@ -149,6 +150,7 @@ export type PuzzleRules<D, S, M> = {
 export type PuzzleType<D, S, M> = PuzzleRules<D, S, M> & {
   name: MessageKey;
   description: MessageKey; // one sentence for the home page
+  group: PuzzleGroup; // where the type is listed (M84)
   /** Line symbol: paths for a 24×24 viewBox, drawn with stroke 2 and round ends in currentColor. */
   icon: SVGTemplateResult;
   /**

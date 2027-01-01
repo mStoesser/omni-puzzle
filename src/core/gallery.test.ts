@@ -14,7 +14,7 @@ test("galleryQuery: default is newest first, without hidden puzzles", () => {
 });
 
 test("galleryQuery: filters and keyset cursor", () => {
-  const q = galleryQuery({ view: "puzzles", type: "laser", level: 2, lang: "en", sort: "likes", q: null }, { value: 5, id: "abc" }, 21);
+  const q = galleryQuery({ view: "puzzles", group: null, type: "laser", level: 2, lang: "en", sort: "likes", q: null }, { value: 5, id: "abc" }, 21);
   assert.equal(q.type, "eq.laser");
   assert.equal(q.lang, "eq.en");
   assert.match(q.select!, /,lang,/);
@@ -66,7 +66,7 @@ test("fetchGalleryPage detects the next page with one extra row", async () => {
 });
 
 test("gallery filters round-trip through the route; junk falls back to defaults", () => {
-  const filter = { view: "puzzles" as const, type: "laser", level: 3 as const, lang: "de" as const, sort: "hardest" as const, q: null };
+  const filter = { view: "puzzles" as const, group: null, type: "laser", level: 3 as const, lang: "de" as const, sort: "hardest" as const, q: null };
   assert.deepEqual(parseGalleryFilter(formatGalleryFilter(filter)), filter);
   assert.equal(formatGalleryFilter(DEFAULT_FILTER), "");
   assert.equal(formatGalleryFilter(filter), "type=laser&level=3&lang=de&sort=hardest");
@@ -75,7 +75,7 @@ test("gallery filters round-trip through the route; junk falls back to defaults"
 
 test("the chain view keeps only its own sorts and drops type and level", () => {
   const chains = parseGalleryFilter("view=chains&type=laser&level=2&lang=en&sort=plays");
-  assert.deepEqual(chains, { view: "chains", type: null, level: null, lang: null, sort: "plays", q: null });
+  assert.deepEqual(chains, { view: "chains", group: null, type: null, level: null, lang: null, sort: "plays", q: null });
   assert.equal(formatGalleryFilter(chains), "view=chains&sort=plays");
   assert.equal(parseGalleryFilter("view=chains&sort=likes").sort, "new");
   assert.equal(parseGalleryFilter("view=other").view, "puzzles");
@@ -83,7 +83,7 @@ test("the chain view keeps only its own sorts and drops type and level", () => {
 
 test("the room view (M46) keeps its sorts and the language, but drops type and level", () => {
   const rooms = parseGalleryFilter("view=rooms&type=laser&level=2&lang=en&sort=plays&q=keller");
-  assert.deepEqual(rooms, { view: "rooms", type: null, level: null, lang: "en", sort: "plays", q: "keller" });
+  assert.deepEqual(rooms, { view: "rooms", group: null, type: null, level: null, lang: "en", sort: "plays", q: "keller" });
   assert.equal(formatGalleryFilter(rooms), "view=rooms&lang=en&sort=plays&q=keller");
   assert.equal(parseGalleryFilter("view=rooms&sort=hardest").sort, "new");
 });
@@ -116,4 +116,15 @@ test("the search lives in the route, in both views, and combines with filters an
   assert.equal(query.type, "eq.laser");
   assert.match(query.or!, /published_at/);
   assert.equal(galleryQuery(DEFAULT_FILTER, null, 21).and, undefined);
+});
+
+test("a group of types (M84) is kept in the route and asks for its types; a single type wins", () => {
+  const filter = { ...DEFAULT_FILTER, group: "numbers" as const };
+  assert.equal(formatGalleryFilter(filter), "group=numbers");
+  assert.deepEqual(parseGalleryFilter("group=numbers"), filter);
+  assert.equal(parseGalleryFilter("group=nope").group, null);
+  assert.deepEqual(parseGalleryFilter("group=numbers&type=laser"), { ...DEFAULT_FILTER, type: "laser" });
+  assert.equal(parseGalleryFilter("view=chains&group=numbers").group, null);
+  assert.equal(galleryQuery(filter, null, 5, ["sudoku", "kenken"]).type, "in.(sudoku,kenken)");
+  assert.equal(galleryQuery({ ...filter, type: "laser" }, null, 5, ["sudoku"]).type, "eq.laser");
 });

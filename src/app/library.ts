@@ -131,7 +131,7 @@ export const libraryActions = {
     if (store.get().roomEditor?.id === id) patch({ roomEditor: null });
     if (await save((s) => s.deleteRoom(id, now()))) await loadLibrary();
   },
-  openBuild: () => patch({ buildSheet: true }),
+  openBuild: () => patch({ buildSheet: true, buildGroup: null }),
   setFilter: (filter: LibraryFilter) => location.replace(formatRoute({ name: "library", filter })),
   setQuery: (query: string) => patch({ libraryQuery: query }),
   duplicate: async (id: string) => {

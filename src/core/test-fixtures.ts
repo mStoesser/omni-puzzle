@@ -11,6 +11,7 @@ export const counterType: PuzzleType<CounterData, number, 1 | -1> = {
   version: 2,
   name: "appTitle",
   description: "appTitle",
+  group: "logic",
   icon: svg`<path d="M4 4h16v16H4z"/>`,
   color: { dark: "#cccccc", light: "#333333" },
   createDefault: () => ({ target: 3 }),
