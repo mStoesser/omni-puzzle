@@ -1570,10 +1570,12 @@ Aus Hinweisen herleiten, was zusammengehört („Anna wohnt neben dem Hund“). 
 
 ### M81 – Formen legen (`shapes`)
 Teile aus Quadraten drehen, spiegeln und in eine Figur legen, bis sie lückenlos gefüllt ist.
-- Regeln: jede Lösung ohne Lücke und Überlappung zählt; Spiegeln lässt sich abschalten.
-- Editor: Figur malen, in Teile zerlegen (von Hand wie die Käfige beim Rechen-Sudoku oder ausgelost).
-- Solver: exakte Überdeckung mit Knotengrenze, auch von einem angefangenen Brett aus.
-- [ ] Umsetzung nach der Checkliste; im Browser geprüft.
+- [x] Umsetzung nach der Checkliste; im Browser geprüft.
+  (Figur bis 10×10 mit höchstens 60 Quadraten, 2–12 Teile aus höchstens 6 Quadraten. Jede lückenlose Lösung zählt,
+  Spiegeln lässt sich abschalten. Teile ziehen oder antippen, drehen, spiegeln, zurücknehmen; auch ganz mit der Tastatur.
+  Im Editor malt man die Figur und zieht die Teile selbst oder lässt sie auslosen, ganz oder nur den Rest. Die
+  Zerlegung steht nicht im geteilten Rätsel. Vier Beispiele, das letzte mit den zwölf Pentominos. Veröffentlichen gegen
+  den echten Server ist noch nicht geprüft.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M82 – Code knacken (`mastermind`)

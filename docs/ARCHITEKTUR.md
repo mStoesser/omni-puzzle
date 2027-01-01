@@ -166,6 +166,7 @@ src/
     sorting/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     robot/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     einstein/  { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, sentence.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    shapes/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
     nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
@@ -1037,6 +1038,37 @@ type EinsteinMove = { category: number; place: number; value: number; mark: "." 
   ausgefüllt ist.
 - `texts` liefert die Zeilen der Lösung, einzeln und am Stück, als Codes für Escape-Räume.
 - **Theme-Rollen:** `board` Hintergrund, `line` Linien, `figure` Schrift, `accent` Auswahl; Fehler bleiben rot.
+
+### Formen legen (`shapes`, seit M81)
+
+```ts
+type ShapesData = {
+  figure: string[];                  // "#" gehört zur Figur, "." nicht; bis 10×10, 4–60 Quadrate
+  pieces: string[];                  // 2–12 Teile, Zeilen mit "/" getrennt: "##./.##"; je höchstens 6 Quadrate
+  flip: boolean;                     // Spiegeln erlaubt
+  cut?: string[];                    // nur in Entwürfen: Zerlegung, ein Buchstabe je Teil, "#" = noch lose
+};
+type Placement = { x: number; y: number; turn: number };   // turn: Vierteldrehungen, 4–7 vorher gespiegelt
+type ShapesState = { placed: (Placement | null)[] };
+type ShapesMove = { piece: number; to: Placement | null };  // null = zurück in die Ablage
+```
+
+- **Die Lösung wird nicht geteilt.** `validate` lässt `cut` weg und schneidet leere Ränder ab. Jedes Teil steht in seiner
+  alphabetisch ersten Drehung, große zuerst; das verrät nichts über seine Lage. Beim Remixen zerlegt `cutOf` die Figur
+  über den Solver neu, das kann eine andere Lösung sein.
+- **Gelöst**, wenn alle Teile liegen: Sie haben zusammen so viele Quadrate wie die Figur und überlappen nie.
+- **Solver:** exakte Überdeckung, immer an der Zelle mit den wenigsten Möglichkeiten weiter; gleiche Teile werden gezählt
+  statt vertauscht. Die zwölf Pentominos in 6×10 brauchen rund 20 ms, ausgeloste Rätsel höchstens etwa 100 ms, alle
+  innerhalb des Server-Limits. Von einem angefangenen Brett aus bleiben passende Teile liegen; erst wird versucht, ein
+  einziges Teil zurückzunehmen, dann mehrere.
+- **Auslosen (`randomCut`):** 60 Versuche; behalten wird die Zerlegung mit den wenigsten winzigen, gleichen und
+  überzähligen Teilen.
+- **Stufe:** bis 5 Teile leicht, bis 8 mittel, darüber schwer. Bestenliste nach Zeit.
+- **Bedienung:** Teil aus der Ablage ziehen (es rastet am nächsten passenden Platz ein) oder antippen und dann das Feld
+  antippen; ein zweites Tippen dreht. Drehung in der Ablage, Auswahl und Ziehen gehören nicht zum Zustand. Ein liegendes
+  Teil, das gedreht nicht mehr passt, geht in die Ablage zurück.
+- **Theme-Rollen:** `board` Figur, `line` Linien, `piece` und `accent` Farben der Teile (Mischungen dazwischen); Umrisse
+  trennen die Teile unabhängig von der Farbe.
 
 ### Nonogramm (`nonogram`, seit M22)
 
