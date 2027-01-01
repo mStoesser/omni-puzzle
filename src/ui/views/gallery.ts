@@ -6,7 +6,6 @@ import type { ChainItem } from "../../core/chains.ts";
 import { CHAIN_SORTS, DEFAULT_FILTER, GALLERY_SORTS, normalizeSearch } from "../../core/gallery.ts";
 import type { GalleryFilter, GalleryItem, GallerySort, GalleryView } from "../../core/gallery.ts";
 import { groupTypes } from "../../core/puzzle-groups.ts";
-import type { Registry } from "../../core/registry.ts";
 import { LANG_NAMES, t, tn } from "../../i18n/t.ts";
 import { isPuzzleLang, PUZZLE_LANGS } from "../../core/types.ts";
 import type { MessageKey } from "../../i18n/t.ts";
@@ -18,6 +17,7 @@ import type { RoomItem } from "../../rooms/published.ts";
 import { groupChips, showPressedChip } from "../components/type-groups.ts";
 import { chip, segment } from "../components/ui.ts";
 import { icon } from "../icons.ts";
+import type { TypeInfos } from "../../puzzles/index.ts";
 
 export type GalleryViewModel = {
   filter: GalleryFilter;
@@ -68,7 +68,7 @@ const VIEW_TEXT: Record<GalleryView, { intro: MessageKey; count: MessageKey; cou
  */
 export function galleryView(
   model: GalleryViewModel,
-  registry: Registry,
+  types: TypeInfos,
   solved: (contentKey: string) => boolean,
   roomCards: readonly RoomCardModel[],
   actions: GalleryViewActions,
@@ -115,7 +115,7 @@ export function galleryView(
 
     ${chains || rooms
       ? nothing
-      : typeFilter(filter, registry, actions)}
+      : typeFilter(filter, types, actions)}
 
     <div class="list-bar">
       <span class="list-count" role="status">
@@ -154,7 +154,7 @@ export function galleryView(
                   ${model.chains.map((item) => html`<li>${chainCard(item, item.stepKeys.filter(solved).length)}</li>`)}
                 </ul>`
               : html`<ul class="card-list">
-                  ${model.items.map((item) => html`<li>${galleryCard(item, registry.get(item.type), solved(item.contentKey))}</li>`)}
+                  ${model.items.map((item) => html`<li>${galleryCard(item, types.get(item.type), solved(item.contentKey))}</li>`)}
                 </ul>`}
           ${model.status === "error"
             ? html`<p class="notice" role="alert">${t(model.error ?? "apiServer")}</p>
@@ -170,9 +170,9 @@ export function galleryView(
 }
 
 /** Groups of puzzle types (M84); inside a group, its types. */
-function typeFilter(filter: GalleryFilter, registry: Registry, actions: GalleryViewActions) {
-  const group = filter.group ?? (filter.type === null ? null : (registry.get(filter.type)?.group ?? null));
-  const types = group === null ? [] : groupTypes(registry.all(), group).flatMap((entry) => entry.types);
+function typeFilter(filter: GalleryFilter, infos: TypeInfos, actions: GalleryViewActions) {
+  const group = filter.group ?? (filter.type === null ? null : (infos.get(filter.type)?.group ?? null));
+  const types = group === null ? [] : groupTypes(infos.all(), group).flatMap((entry) => entry.types);
   return html`<div class="type-filter">
     ${groupChips(group, (next) => actions.setFilter({ ...filter, group: next, type: null }))}
     ${types.length === 0

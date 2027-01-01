@@ -28,7 +28,7 @@ export async function openPublished(route: Route & { name: "published" }) {
     const gallery = store.get().gallery;
     const backHref = formatRoute({ name: "gallery", filter: gallery?.filter ?? DEFAULT_FILTER });
     const images = publishedImages(puzzle.id);
-    if (startPlay(route, puzzle.doc, "published", { title: puzzle.title, published, backHref, images })) {
+    if (await startPlay(route, puzzle.doc, "published", { title: puzzle.title, published, backHref, images })) {
       countPlayOnce(puzzle.id);
       void loadReaction();
       openLeaderboard();

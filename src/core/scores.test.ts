@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ApiError, createApi } from "./api.ts";
 import { SCORE, ScoreError, checkSolution, enqueue, fetchLeaderboard, isRetryable, myEntry, parseQueue, parseScoreRequest, scoreErrorText } from "./scores.ts";
 import type { PendingScore } from "./scores.ts";
-import { examples } from "../puzzles/index.ts";
+import { examples } from "../puzzles/all.ts";
 import { rulesRegistry } from "../puzzles/rules.ts";
 
 const rushHour = examples.find((e) => e.id === "rushhour-1")!.doc;

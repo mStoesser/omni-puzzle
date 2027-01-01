@@ -90,7 +90,7 @@ async function openChainStep(route: Route & { name: "chain" }, model: ChainViewM
   if (!puzzle || puzzle.hidden) return back();
   const published = publishedInfoOf(puzzle);
   const extra = { title: puzzle.title, published, backHref: chainOverview(route.id), images: publishedImages(puzzle.id) };
-  if (!startPlay(route, puzzle.doc, "published", extra)) return;
+  if (!(await startPlay(route, puzzle.doc, "published", extra))) return;
   // After solving: the next available step, or the closing screen on the overview.
   const following = model.chain.steps.findIndex((s, i) => i > index && model.puzzles.has(s.puzzle));
   const next =

@@ -141,6 +141,7 @@ export const en: Messages = {
   linkInvalid: "This link is damaged or incomplete. Best ask for a new link.",
   linkTooLarge: "This puzzle is too large to open.",
   linkUnsupported: "This puzzle was made with a newer version of the app. Reload the page to get the latest version.",
+  typeUnavailable: "This puzzle type could not be loaded. Are you offline? Otherwise reloading the page helps.",
   linkUnknownType: "This version of the app does not know this puzzle type yet. Reload the page to get the latest version.",
   reload: "Reload",
   reloadOffline: "You need an internet connection for this.",

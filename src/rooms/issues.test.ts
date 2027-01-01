@@ -11,7 +11,7 @@ import { checkStage, checkStatus, collectIssues, issueLevels, targetKey } from "
 const example = (): EscapeRoomData => loadEscapeRoom(escapeRoomExamples[0]!.doc, rulesRegistry).data;
 const issuesOf = (data: EscapeRoomData, ignored: string[] = []) => {
   const problems = edit.draftProblems(data, rulesRegistry);
-  return collectIssues(data, problems, problems.length === 0 ? checkEscapeRoom(data) : null, ignored);
+  return collectIssues(data, problems, problems.length === 0 ? checkEscapeRoom(data, rulesRegistry) : null, ignored);
 };
 
 test("the example has no errors: playable, then verified", () => {
@@ -38,12 +38,12 @@ test("an unwinnable room names the switch nothing turns on", () => {
   assert.deepEqual(unwinnable.cause, { flag: "safe-open", spot: { scene: "study", spot: "door" }, scene: "hall" });
   assert.deepEqual(unwinnable.target, { kind: "flag", id: "safe-open" });
   assert.equal(issues.find((i) => i.code === "scene-unreachable")!.level, "hint");
-  const check = checkEscapeRoom(data);
+  const check = checkEscapeRoom(data, rulesRegistry);
   assert.equal(checkStage([], check, false), 2);
 });
 
 test("stages: complete, winnable, won, share", () => {
-  const check = checkEscapeRoom(example());
+  const check = checkEscapeRoom(example(), rulesRegistry);
   assert.equal(checkStage([], check, false), 3);
   assert.equal(checkStage([], check, true), 4);
 });

@@ -65,7 +65,6 @@ export const store = createStore<AppState>({
   publish: null,
   library: null,
   progress: new Map(),
-  exampleKeys: new Map(),
   account: {
     user: auth?.session()?.user ?? null,
     profile: null,

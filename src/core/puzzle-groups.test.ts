@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registry } from "../puzzles/index.ts";
+import { registry } from "../puzzles/all.ts";
 import { PUZZLE_GROUPS, groupTypes, isPuzzleGroup } from "./puzzle-groups.ts";
 
 test("every puzzle type is in exactly one group and no group is empty", () => {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registry } from "../puzzles/index.ts";
+import { registry } from "../puzzles/all.ts";
 import { createSession, currentState, moveCount } from "./session.ts";
 import { counterType } from "./test-fixtures.ts";
 import { restartTutorial, showTutorialMove, startTutorial, tutorialMove, undoTutorial } from "./tutorial.ts";

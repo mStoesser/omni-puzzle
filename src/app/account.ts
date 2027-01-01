@@ -18,7 +18,7 @@ import { listOwnPublications, updatePublication, withdrawPublication } from "../
 import { formatRoute } from "../core/router.ts";
 import { language, t } from "../i18n/t.ts";
 import type { MessageKey } from "../i18n/t.ts";
-import { registry } from "../puzzles/index.ts";
+import { typeInfos } from "../puzzles/index.ts";
 import * as roomsApi from "../rooms/published.ts";
 import type { AccountMessage, AccountViewModel } from "../ui/views/account.ts";
 import { openChainEditor } from "./chain-editor.ts";
@@ -51,7 +51,7 @@ export async function loadPublications() {
       roomsApi.listOwnRooms(api, userId),
     ]);
     const publications = list.map((p) => {
-      const type = registry.get(p.type);
+      const type = typeInfos.get(p.type);
       return { ...p, typeName: type ? t(type.name) : p.type };
     });
     if (store.get().account.user?.id === userId) setAccount({ publications, chains: ownChains, rooms: ownRooms });

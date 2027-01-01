@@ -23,6 +23,7 @@ import { enterAddress } from "./app/routes.ts";
 import { flushSave } from "./app/saving.ts";
 import { requestSync } from "./app/sync.ts";
 import { loadSavedThemes } from "./app/themes.ts";
+import { typeLoader } from "./puzzles/index.ts";
 import { page, pageTitle, presentationOf } from "./app/view.ts";
 
 const app = document.getElementById("app");
@@ -50,6 +51,7 @@ watchSystemLanguage(() => {
   );
 });
 store.subscribe(scheduleRender);
+typeLoader.onLoad(scheduleRender); // M86: previews waiting for their type
 
 // Save pending edits before the page is hidden (tab switch, app switch, closing).
 document.addEventListener("visibilitychange", () => {

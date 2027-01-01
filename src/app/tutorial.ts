@@ -5,10 +5,10 @@ import { pauseTimer } from "../core/timer.ts";
 import { restartTutorial, showTutorialMove, startTutorial, tutorialMove, undoTutorial } from "../core/tutorial.ts";
 import type { TutorialRun } from "../core/tutorial.ts";
 import { language } from "../i18n/t.ts";
-import { examples } from "../puzzles/index.ts";
+import { examplesIn } from "../puzzles/index.ts";
 import { giveFeedback } from "../ui/feedback.ts";
 import { patch, store } from "./context.ts";
-import { progressLoaded } from "./progress.ts";
+import { isSolved, progressLoaded } from "./progress.ts";
 import { rememberLearnedType } from "./type-prefs.ts";
 
 /** In place of the open puzzle, which waits behind it with its moves and its time. */
@@ -22,8 +22,8 @@ export function openTutorial() {
 
 /** Whether this device has seen the type: its tutorial, a move in it, or (before M84) a solved example. */
 function isLearned(id: string): boolean {
-  const { typePrefs, progress, exampleKeys } = store.get();
-  return typePrefs.learned.includes(id) || examples.some((e) => e.doc.type === id && progress.get(exampleKeys.get(e.id) ?? "")?.solved === true);
+  const { typePrefs } = store.get();
+  return typePrefs.learned.includes(id) || examplesIn(language(), "all").some((e) => e.type === id && isSolved(e.key));
 }
 
 /** After a puzzle was opened. Not in full screen or escape mode: those links are made to show nothing but the puzzle. */

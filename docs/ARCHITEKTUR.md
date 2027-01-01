@@ -83,6 +83,7 @@ src/
   core/
     types.ts              # PuzzleDocument, PuzzleType-Interface, Hilfstypen
     registry.ts           # Registrierung und Lookup der Rätseltypen
+    type-loader.ts        # Typen bei Bedarf laden (rein, M86)
     store.ts              # Mini-Store
     router.ts             # Hash-Router
     session.ts            # Spiel-Session (rein): Historie, Zugfolge (path), Undo/Redo, Neustart, Zugzähler, gelöst
@@ -135,41 +136,43 @@ src/
   icons/pieces/           # Icon-Dateien <id>.svg, selbst gezeichnet (M31)
     styles.css
   puzzles/
-    index.ts              # registriert alle Typen (mit UI)
+    index.ts              # registriert alle Typen: Kurzangaben (typeInfos) und import() je Typ (typeLoader, M86)
+    example-index.ts      # Titel, Zugzahl, Schlüssel der Beispiele; erzeugt mit `npm run examples` (M86)
+    all.ts                # alle Typen und Beispiele auf einmal, nur für Tests und Skripte
     rules.ts              # registriert die Regeln aller Typen (ohne UI, für den Server)
-    rushhour/  { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    laser/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    quiz/      { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    ice/       { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    sokoban/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    klotski/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    lightsout/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    pipes/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    flow/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    watersort/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    sudoku/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    cipher/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    wordsearch/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    tents/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    sliding/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    binairo/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    mines/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    onestroke/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    hanoi/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    bridges/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    loop/      { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    kenken/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    kakuro/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    gates/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    differences/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    crossword/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    sorting/   { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    robot/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    einstein/  { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, sentence.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    shapes/    { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    mastermind/ { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    gears/     { index.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
-    nonogram/  { index.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    rushhour/  { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    laser/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    quiz/      { index.ts, info.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    ice/       { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sokoban/   { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    klotski/   { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    lightsout/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    pipes/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    flow/      { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    watersort/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sudoku/    { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    cipher/    { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    wordsearch/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    tents/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sliding/   { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    binairo/   { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    mines/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    onestroke/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    hanoi/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    bridges/   { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    loop/      { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    kenken/    { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    kakuro/    { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    gates/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    differences/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    crossword/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    sorting/   { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    robot/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    einstein/  { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, sentence.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    shapes/    { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    mastermind/ { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    gears/     { index.ts, info.ts, rules.ts, logic.ts, solver.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
+    nonogram/  { index.ts, info.ts, rules.ts, logic.ts, edit.ts, render.ts, editor.ts, examples.ts, *.test.ts }
   rooms/                  # Escape-Räume (Phase 6), kein Rätseltyp, rein und DOM-frei (M43)
     logic.ts              # Datenformat, loadEscapeRoom, Codes, Fortschritt aus Ereignissen, mergeShared
     check.ts              # Prüfung: Sieg erreichbar, Sackgassen, Unerreichbares
@@ -1252,11 +1255,14 @@ Die Datenbank `raetsel` enthält diese Stores:
   `apple-touch-icon` und Meta-Tags für iOS in `index.html`. Alle Pfade relativ (`vite build --base=./`),
   damit die App auch in einem Unterordner läuft (GitHub Pages: `https://<user>.github.io/<repo>/`) und ebenso direkt
   unter der eigenen Domain (`https://kibix.app/`).
-- `public/sw.js`: Netzwerk zuerst, Cache als Fallback. Beim Installieren werden App-Shell und die gebauten
+- `public/sw.js`: Die Seite kommt zuerst aus dem Netz, mit dem Cache als Fallback; die gebauten Dateien (`assets/`, Hash im
+  Namen) kommen seit v4 zuerst aus dem Cache. Beim Installieren werden App-Shell und die gebauten
   Bundles (aus `index.html` gelesen) gecacht, also funktioniert die App schon nach dem ersten Besuch offline. Seit v2
   folgt er in den Bundles den Verweisen `"./name-hash.js"` und cacht auch die per `import()` geladenen Teile (beide
-  Sprachen, Escape-Raum, seit v3 auch den Hinweis-Worker); ohne die Texte könnte die App nach einem Update offline nicht starten. Doppelte Verweise
-  werden vorher entfernt, sonst scheitert `cache.addAll` und mit ihm die ganze Installation.
+  Sprachen, Escape-Raum, seit v3 auch den Hinweis-Worker); ohne die Texte könnte die App nach einem Update offline nicht starten.
+  Seit v4 (M86) geschieht das nach jedem Laden der Seite, wenn sie zu einer neuen App-Version gehört: `sw.js` selbst
+  ändert sich bei einem Update meist nicht, wird also nicht neu installiert, und die nachgeladenen Typen würden offline
+  fehlen. Die Dateien der vorigen Version bleiben für noch offene Seiten liegen, ältere werden gelöscht.
   Offline-Navigation (auch geteilte Links) bekommt die App-Shell. Geteilte Rätsel funktionieren offline,
   weil sie komplett im Link stecken. Registriert wird der Service Worker nur im Produktions-Build.
 
@@ -2291,6 +2297,26 @@ sonst gingen dessen Spielstände verloren.
   Seite. Das Rätsel dahinter behält Züge und Zeit, der Timer pausiert, Tastenkürzel ruhen.
 - **Von selbst** öffnet sie sich (`app/tutorial.ts`) nur, wenn der Typ auf diesem Gerät neu ist: nicht in `learned`
   (`core/type-prefs.ts`; jeder Zug und jede geöffnete Erklärung trägt den Typ ein) und kein Beispiel gelöst.
+
+### Typen bei Bedarf laden (M86)
+Zum Start gehören von einem Typ nur die Kurzangaben (`info.ts`: Name, Beschreibung, Gruppe, Symbol, Farbe). Regeln, Ansicht,
+Editor, Erklärung und Beispiele sind eine eigene Datei je Typ (`puzzle-<typ>-….js`, 4–11 kB komprimiert).
+- **Registrierung** (`puzzles/index.ts`): `typeInfos` für Listen, Badges und Filter, `typeLoader` mit einem `import()` je
+  Typ, `registry` mit den schon geladenen Typen. Die App importiert sonst nichts aus den Typ-Ordnern; Ausnahme sind die
+  Beispiel-Escape-Räume, die Beispiele von vier Typen benutzen.
+- **Erst laden, dann prüfen:** Vor jedem `loadDocument`/`loadEscapeRoom` stehen `loadTypesOf`/`loadRoomTypes`
+  (`app/type-loading.ts`). Beide schlagen nie fehl; `registry.get` wirft für einen bekannten, nicht geladenen Typ
+  `DocumentError("type-not-loaded")`, und die Seite zeigt „ließ sich nicht laden“ mit „Neu laden“. So wird ein Ladefehler nie mit
+  einem unbekannten Typ verwechselt.
+- **Ohne Typ weiterarbeiten:** Die Bibliothek listet das Rätsel trotzdem (ohne Vorschau), nicht mehr benutzte Bilder werden dann
+  nicht aufgeräumt, und beim Abgleich wartet ein Rätsel, dessen Bilder unbekannt sind.
+- **Vorschauen** (`gallery-card.ts`) fragen beim Zeichnen mit `typeLoader.want`; bis der Typ da ist, steht dort sein Symbol.
+- **Beispiele:** Startseite und Levellisten lesen `example-index.ts` (Titel, Zugzahl, Fortschritts-Schlüssel). Nach jeder
+  Änderung an Beispielen `npm run examples`; `index.test.ts` schlägt fehl, wenn die Datei veraltet ist.
+- **Aufteilung** (`vite.config.ts`): eine Datei je Typ, eine für alle Kurzangaben; Geteiltes verteilt Vite selbst.
+- **Raumprüfung:** `rooms/check.ts` bekommt die Registry übergeben, sonst lüde der Escape-Raum-Teil alle Regeln mit.
+- **Größe:** Das Hauptpaket schrumpft von 616 auf 181 kB (gzip 196 → 55 kB), das zweite Paket des Starts von 274 auf 115 kB
+  (93 → 42 kB). Offline geht weiter alles, weil der Service Worker alle Dateien holt (siehe PWA).
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

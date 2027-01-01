@@ -1,11 +1,11 @@
 import { html, nothing } from "lit-html";
 import { CHAIN, draftProblem } from "../../core/chains.ts";
 import type { ChainDraft } from "../../core/chains.ts";
-import type { Registry } from "../../core/registry.ts";
 import { t } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { backHeader, iconButton, typeBadge } from "../components/ui.ts";
 import { icon } from "../icons.ts";
+import type { TypeInfos } from "../../puzzles/index.ts";
 
 export type ChainEditorModel = {
   draft: ChainDraft;
@@ -28,7 +28,7 @@ export type ChainEditorActions = {
 };
 
 /** `signedIn` false: only a hint to sign in. */
-export function chainEditorView(model: ChainEditorModel | null, signedIn: boolean, registry: Registry, actions: ChainEditorActions) {
+export function chainEditorView(model: ChainEditorModel | null, signedIn: boolean, types: TypeInfos, actions: ChainEditorActions) {
   const head = backHeader("#/gallery?view=chains", t("chainEditorTitle"));
   if (!signedIn || !model) {
     return html`${head}
@@ -64,7 +64,7 @@ export function chainEditorView(model: ChainEditorModel | null, signedIn: boolea
               <span class="chain-step-number" aria-hidden="true">${i + 1}</span>
               <span class="chain-step-body">
                 <span class="chain-step-title">${step.title}</span>
-                ${typeBadge(registry.get(step.type), step.type)}
+                ${typeBadge(types.get(step.type), step.type)}
               </span>
               ${iconButton({ label: `${t("chainMoveUp")}: ${step.title}`, icon: "chevronUp", disabled: i === 0, onClick: () => actions.move(i, -1) })}
               ${iconButton({ label: `${t("chainMoveDown")}: ${step.title}`, icon: "chevronDown", disabled: i === draft.steps.length - 1, onClick: () => actions.move(i, 1) })}

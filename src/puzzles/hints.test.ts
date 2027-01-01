@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { examples } from "./index.ts";
+import { examples } from "./all.ts";
 import { rulesRegistry } from "./rules.ts";
 import type { AnyPuzzleRules } from "../core/types.ts";
 import { LIMITS as LASER } from "./laser/logic.ts";

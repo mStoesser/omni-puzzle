@@ -6,6 +6,7 @@ import type { TemplateResult } from "lit-html";
 import { PUZZLE_LANGS } from "../../../core/types.ts";
 import type { PuzzleLang } from "../../../core/types.ts";
 import { LANG_NAMES, t } from "../../../i18n/t.ts";
+import { registry } from "../../../puzzles/index.ts";
 import { hiddenCodes } from "../../../rooms/check.ts";
 import * as compose from "../../../rooms/compose.ts";
 import type { Composition } from "../../../rooms/compose.ts";
@@ -83,7 +84,7 @@ export function lockPanel(model: RoomEditorModel, actions: RoomEditorActions, lo
   const set = (change: Partial<Omit<Lock, "id">>, group?: string) => actions.change((d) => edit.updateLock(d, lock.id, change), group);
   const o = { kind: "lock", id: lock.id } as const;
   const ignored = doc.meta.codeHintsIgnored ?? [];
-  const hidden = lock.code.trim() !== "" && hiddenCodes(doc.data).includes(lock.id) && !ignored.includes(lock.id);
+  const hidden = lock.code.trim() !== "" && hiddenCodes(doc.data, registry).includes(lock.id) && !ignored.includes(lock.id);
   const codeText = lock.kind ? symbolText(lock.kind, lock.code) : lock.code.trim();
   const createView = () => {
     const group = `new:codeview:${Date.now()}`;

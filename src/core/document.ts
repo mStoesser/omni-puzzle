@@ -8,7 +8,8 @@ export type DocumentErrorCode =
   | "invalid" // malformed or failed validation
   | "too-large" // exceeds size limits
   | "unsupported" // newer format or codec than this app understands
-  | "unknown-type"; // puzzle type is not registered
+  | "unknown-type" // puzzle type is not registered
+  | "type-not-loaded"; // the type's code could not be loaded (M86): offline, or an old page after an update
 
 export class DocumentError extends Error {
   readonly code: DocumentErrorCode;
@@ -23,7 +24,7 @@ export class DocumentError extends Error {
 const LIMITS = { title: 200, author: 100, description: 2000, createdAt: 40, result: RESULT_MAX } as const;
 const TYPE_ID = /^[a-z0-9-]{1,32}$/;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 

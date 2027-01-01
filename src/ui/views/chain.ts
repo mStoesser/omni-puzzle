@@ -2,7 +2,6 @@ import { html, nothing } from "lit-html";
 import { formatAddress } from "../../core/router.ts";
 import type { Mode } from "../../core/router.ts";
 import type { Chain, ChainProgress, StepPuzzle } from "../../core/chains.ts";
-import type { Registry } from "../../core/registry.ts";
 import { t, tn } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { thumb } from "../components/gallery-card.ts";
@@ -10,6 +9,7 @@ import { reportDialog } from "../components/report-dialog.ts";
 import type { ReportDialogActions, ReportDialogModel } from "../components/report-dialog.ts";
 import { iconButton, typeBadge } from "../components/ui.ts";
 import { icon } from "../icons.ts";
+import type { TypeInfos } from "../../puzzles/index.ts";
 
 export type ChainViewModel = {
   chain: Chain;
@@ -35,7 +35,7 @@ export function chainView(
   access: ChainAccess,
   backHref: string,
   mode: Mode | null, // M41: the steps open in this mode (the overview itself stays normal)
-  registry: Registry,
+  types: TypeInfos,
   actions: ChainViewActions,
 ) {
   const { chain } = model;
@@ -78,7 +78,7 @@ export function chainView(
       ${chain.steps.map((step, i) => {
         const state = progress.states[i]!;
         const puzzle = model.puzzles.get(step.puzzle);
-        const type = puzzle ? registry.get(puzzle.type) : undefined;
+        const type = puzzle ? types.get(puzzle.type) : undefined;
         const head = html`<span class="chain-step-number" aria-hidden="true">${state === "solved" ? icon("check", 16) : state === "locked" ? icon("lock", 16) : i + 1}</span>`;
         if (state === "unavailable") {
           return html`<li class="chain-step is-unavailable">

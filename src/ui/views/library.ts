@@ -3,7 +3,7 @@ import { LIBRARY_FILTERS, matchesFilter, matchesTitle } from "../../core/library
 import type { LibraryFilter, LibraryStatus } from "../../core/library-status.ts";
 import { parseTheme } from "../../core/puzzle-theme.ts";
 import type { PuzzleRecord } from "../../core/storage.ts";
-import type { AnyPuzzleType } from "../../core/types.ts";
+import type { PuzzleTypeInfo } from "../../core/types.ts";
 import { t, tn } from "../../i18n/t.ts";
 import { thumb } from "../components/gallery-card.ts";
 import { searchField } from "../components/search-field.ts";
@@ -15,7 +15,7 @@ import { timeAgo } from "../time.ts";
 /** `contentKey` (M35): key of the checked document; null for drafts with problems (then also not playable). */
 export type LibraryItem = {
   record: PuzzleRecord;
-  type: AnyPuzzleType;
+  type: PuzzleTypeInfo;
   playable: boolean;
   contentKey: string | null;
 };

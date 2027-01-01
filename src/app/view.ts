@@ -7,7 +7,7 @@ import { formatRoute, takesMode } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import { elapsedMs } from "../core/timer.ts";
 import { language, t } from "../i18n/t.ts";
-import { examplesIn, registry } from "../puzzles/index.ts";
+import { examplesIn, typeInfos } from "../puzzles/index.ts";
 import { buildSheet, tabBar, topNav } from "../ui/components/nav.ts";
 import type { NavSection } from "../ui/components/nav.ts";
 import { shareDialog } from "../ui/components/share-dialog.ts";
@@ -68,10 +68,10 @@ function view(state: AppState) {
   switch (state.route.name) {
     case "home": {
       const listed = examplesIn(language());
-      const solved = listed.filter((e) => state.progress.get(state.exampleKeys.get(e.id) ?? "")?.solved);
+      const solved = listed.filter((e) => isSolved(e.key));
       const gallery = api ? { newest: state.newest, solved: isSolved } : null;
       const model = {
-        types: registry.all(),
+        types: typeInfos.all(),
         examples: listed,
         solvedExamples: new Set(solved.map((e) => e.id)),
         account: { ...navAccount(state), username: state.account.user ? (state.account.profile?.username ?? null) : null },
@@ -97,13 +97,13 @@ function view(state: AppState) {
     }
     case "gallery":
       return state.gallery
-        ? galleryView(state.gallery, registry, isSolved, state.gallery.rooms.map((item) => roomCardOf(item, state)), galleryActions)
+        ? galleryView(state.gallery, typeInfos, isSolved, state.gallery.rooms.map((item) => roomCardOf(item, state)), galleryActions)
         : nothing;
     case "moderation":
       if (!state.account.profile?.isModerator) {
         return state.account.user && !state.account.profile ? html`<p>${t("loading")}</p>` : messageView(t("moderationOnly"));
       }
-      return state.moderation ? moderationView(state.moderation, registry, moderationActions) : nothing;
+      return state.moderation ? moderationView(state.moderation, typeInfos, moderationActions) : nothing;
     case "library":
       return html`${libraryView(libraryWithStatus(state), state.route.filter, state.libraryQuery, libraryActions, syncApi !== null && state.account.user !== null, libraryRoomsWithStatus(state))} ${siteFooter()}`;
     case "imprint":
@@ -123,7 +123,7 @@ function view(state: AppState) {
     case "chain":
       if (state.route.step === null) {
         if (!state.chain) return nothing;
-        return chainView(state.chain, progressOf(state.chain), chainAccess(state.chain, state.account.user), chainBackHref(), state.mode, registry, chainActions);
+        return chainView(state.chain, progressOf(state.chain), chainAccess(state.chain, state.account.user), chainBackHref(), state.mode, typeInfos, chainActions);
       }
     // A step is played like a published puzzle.
     // falls through
@@ -165,7 +165,7 @@ function view(state: AppState) {
         ? roomChunk.roomView(roomModel(state, state.room), roomActions)
         : roomChunk.roomEditorView(roomEditorModel(state, state.roomEditor), roomEditorActions);
     case "chainNew":
-      return chainEditorView(state.chainEditor, state.account.user !== null, registry, chainEditorActions);
+      return chainEditorView(state.chainEditor, state.account.user !== null, typeInfos, chainEditorActions);
     case "new":
     case "edit": {
       const editor = state.editor;
@@ -307,7 +307,7 @@ export function page(state: AppState) {
     ${topNav(section, api !== null, account, navActions.openBuild, searchGallery)}
     <div class="page ${wide ? "wide" : ""}">${content}</div>
     ${tabBar(section, api !== null, navActions.openBuild)}
-    ${state.buildSheet ? buildSheet(registry.all(), state.buildGroup, navActions.selectBuildGroup, navActions.closeBuild) : nothing}
+    ${state.buildSheet ? buildSheet(typeInfos.all(), state.buildGroup, navActions.selectBuildGroup, navActions.closeBuild) : nothing}
   </div>`;
 }
 

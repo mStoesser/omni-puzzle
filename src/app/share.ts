@@ -13,12 +13,13 @@ import type { ShareDialogModel, SharePublish } from "../ui/components/share-dial
 import { isCurrent, patch, storage, store } from "./context.ts";
 import { editorCheck, editorDocument } from "./editor.ts";
 import { markShared } from "./library.ts";
-import { exampleById } from "./play.ts";
+import { exampleDoc } from "./play.ts";
 import type { ErrorInfo } from "./state.ts";
 
 /** Errors that a newer app version fixes (an unknown type, a newer format) offer a reload. */
 export function linkError(error: unknown): ErrorInfo {
   const text = linkErrorText(error);
+  if (text === TYPE_UNAVAILABLE.text) return TYPE_UNAVAILABLE;
   return text === "linkUnknownType" || text === "linkUnsupported" ? { text, reload: true } : { text };
 }
 
@@ -31,9 +32,18 @@ function linkErrorText(error: unknown): MessageKey {
       return "linkUnsupported";
     case "unknown-type":
       return "linkUnknownType";
+    case "type-not-loaded":
+      return "typeUnavailable";
     case "invalid":
       return "linkInvalid";
   }
+}
+
+/** The code of a puzzle type could not be loaded (M86). */
+export const TYPE_UNAVAILABLE: ErrorInfo = { text: "typeUnavailable", reload: true };
+
+export function isTypeNotLoaded(error: unknown): boolean {
+  return error instanceof DocumentError && error.code === "type-not-loaded";
 }
 
 /** The share sheet in the game has no publishing: that stays in the editor. */
@@ -75,7 +85,7 @@ export async function openPlayShare() {
   if (route.name === "shared") return patch({ share: { ...base, url: appUrl(route, hasResult) } });
   if (route.name !== "play") return;
 
-  const raw = exampleById(route.id)?.doc ?? (await (await storage).getPuzzle(route.id))?.doc;
+  const raw = (await exampleDoc(route.id).catch(() => null)) ?? (await (await storage).getPuzzle(route.id))?.doc;
   if (!raw || !isCurrent(route)) return;
   let doc: PuzzleDocument;
   try {

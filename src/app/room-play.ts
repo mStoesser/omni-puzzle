@@ -29,9 +29,10 @@ import { scheduleRender } from "./render-queue.ts";
 import { roomEditorChanged } from "./room-editor.ts";
 import { loadRoomChunk, roomChunk, roomChunkFor, rooms } from "./room-loader.ts";
 import { leaveRoundNow, openRoundInvite, recordRoundEvent, startRound } from "./round.ts";
-import { appUrl, linkError } from "./share.ts";
+import { TYPE_UNAVAILABLE, appUrl, isTypeNotLoaded, linkError } from "./share.ts";
 import type { AppState, ErrorInfo, RoomGroup, RoomSource, RoomState } from "./state.ts";
 import { SYNC_DELAY_MS, requestSync } from "./sync.ts";
+import { loadRoomTypes } from "./type-loading.ts";
 
 /** An example or own escape room (M44, M45). */
 export async function openRoom(route: Route & { name: "room" }) {
@@ -99,12 +100,14 @@ export async function startRoom(
   round?: { group: Omit<RoomGroup, "server">; state: RoundState },
 ): Promise<boolean> {
   const { loadEscapeRoom, roomSaveKey, parseRoomSave, newRoomSave, roundSaveKey, sharedFor } = rooms();
+  await loadRoomTypes([raw]);
+  if (!isCurrent(route)) return false;
   let doc: EscapeRoomDocument;
   try {
     doc = loadEscapeRoom(raw, registry);
   } catch (error) {
     console.warn(error);
-    fail(route, broken);
+    fail(route, isTypeNotLoaded(error) ? TYPE_UNAVAILABLE : broken);
     return false;
   }
   // M47: a round keeps its own saved game (where this player stands, their hints); the shared part is the server's.
@@ -204,8 +207,15 @@ export async function loadRoomStatus() {
   if (!chunk || !s) return;
   const { escapeRoomExamples, loadEscapeRoom, parseRoomSave, roomSaveKey, roomStarted } = chunk;
   const status = new Map<string, "started" | "won">();
+  await loadRoomTypes(escapeRoomExamples.map((e) => e.doc));
   for (const example of escapeRoomExamples) {
-    const doc = loadEscapeRoom(example.doc, registry);
+    let doc: EscapeRoomDocument;
+    try {
+      doc = loadEscapeRoom(example.doc, registry);
+    } catch (error) {
+      console.warn(error); // a type could not be loaded: its card shows no status
+      continue;
+    }
     const save = parseRoomSave(await s.getMeta(roomSaveKey(doc)).catch(() => null), doc.data);
     if (save?.progress.shared.won) status.set(example.id, "won");
     else if (save && roomStarted(save, doc.data)) status.set(example.id, "started");

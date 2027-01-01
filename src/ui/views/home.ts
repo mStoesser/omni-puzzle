@@ -9,7 +9,7 @@ import type { TypePrefs } from "../../core/type-prefs.ts";
 import type { DailyPuzzle } from "../../core/daily.ts";
 import type { CardPreview } from "../../core/preview.ts";
 import type { Resume } from "../../core/resume.ts";
-import type { AnyPuzzleType } from "../../core/types.ts";
+import type { PuzzleTypeInfo } from "../../core/types.ts";
 import { galleryTile, thumb } from "../components/gallery-card.ts";
 import { roomCard } from "../components/room-card.ts";
 import type { RoomCardModel } from "../components/room-card.ts";
@@ -20,7 +20,7 @@ import { GROUP_NAMES, groupChips } from "../components/type-groups.ts";
 import { iconButton, sheet, statusBadge, typeBadge, typeTile, typeVars } from "../components/ui.ts";
 import { icon, logo } from "../icons.ts";
 import { t, tn } from "../../i18n/t.ts";
-import type { Example } from "../../puzzles/index.ts";
+import type { ExampleInfo } from "../../puzzles/index.ts";
 
 /**
  * An escape room on the home page (M44): the examples in the app's language. `picture` is the drawing of its first
@@ -41,8 +41,8 @@ export type HomeDaily =
   | { status: "ready"; puzzle: DailyPuzzle; solved: boolean; streak: number; preview: CardPreview | null }; // preview: M32
 
 export type HomeViewModel = {
-  types: readonly AnyPuzzleType[];
-  examples: readonly Example[];
+  types: readonly PuzzleTypeInfo[];
+  examples: readonly ExampleInfo[];
   solvedExamples: ReadonlySet<string>; // ids of solved examples
   account: HomeAccount;
   gallery: HomeGallery | null; // null = no backend
@@ -111,7 +111,7 @@ export function homeView(model: HomeViewModel, actions: HomeViewActions) {
 }
 
 /** Favorite and recently played types (M84); nothing before the first move. */
-function ownTypesRow(prefs: TypePrefs, types: readonly AnyPuzzleType[], actions: HomeViewActions) {
+function ownTypesRow(prefs: TypePrefs, types: readonly PuzzleTypeInfo[], actions: HomeViewActions) {
   const own = ownTypes(prefs, types);
   if (own.length === 0) return nothing;
   return html`<section aria-labelledby="home-own-types">
@@ -135,7 +135,7 @@ function favoriteMark() {
   return html`<span class="favorite-mark">${icon("star", 16)}<span class="visually-hidden">${t("typeFavorite")}</span></span>`;
 }
 
-function favoriteButton(type: AnyPuzzleType, favorite: boolean, actions: HomeViewActions) {
+function favoriteButton(type: PuzzleTypeInfo, favorite: boolean, actions: HomeViewActions) {
   return html`<span class="favorite-toggle">${iconButton({
     label: t("typeFavoriteToggle", { type: t(type.name) }),
     icon: "star",
@@ -157,12 +157,12 @@ function roomsSection(rooms: readonly HomeRoom[]) {
   </section>`;
 }
 
-function examplesOf(type: AnyPuzzleType, examples: readonly Example[]) {
-  return examples.filter((e) => e.doc.type === type.id);
+function examplesOf(type: PuzzleTypeInfo, examples: readonly ExampleInfo[]) {
+  return examples.filter((e) => e.type === type.id);
 }
 
 /** "Weiterspielen" (M36): the puzzle with its starting position, the moves so far. The whole card continues it. */
-function resumeCard(resume: Resume, types: readonly AnyPuzzleType[]) {
+function resumeCard(resume: Resume, types: readonly PuzzleTypeInfo[]) {
   const type = types.find((x) => x.id === resume.type);
   if (!type) return nothing; // a type this app version does not know
   return html`<a class="resume-card typed" style=${typeVars(type)} href=${resume.route}>
@@ -177,7 +177,7 @@ function resumeCard(resume: Resume, types: readonly AnyPuzzleType[]) {
 }
 
 /** The puzzle of the day: type, level, solved, and the streak. The whole card leads to #/daily. */
-function dailyCard(daily: HomeDaily, types: readonly AnyPuzzleType[]) {
+function dailyCard(daily: HomeDaily, types: readonly PuzzleTypeInfo[]) {
   const head = html`<span class="daily-card-kicker">${icon("calendar", 16)}${t("dailyTitle")}</span>`;
   if (daily.status !== "ready") {
     return html`<section class="daily-card" aria-label=${t("dailyTitle")}>
@@ -225,14 +225,14 @@ function buildCard(actions: HomeViewActions) {
   </section>`;
 }
 
-function progress(own: readonly Example[], solved: ReadonlySet<string>) {
+function progress(own: readonly ExampleInfo[], solved: ReadonlySet<string>) {
   const done = own.filter((e) => solved.has(e.id)).length;
   return html`<span class="type-card-progress">${t("homeTypeSolved", { solved: done, total: own.length })}</span>
     <span class="progress" aria-hidden="true"><span style="width:${own.length ? (100 * done) / own.length : 0}%"></span></span>`;
 }
 
 /** Type card: compact tile that opens the level sheet on phones, card with the level list on desktop. */
-function typeCard(type: AnyPuzzleType, own: readonly Example[], solved: ReadonlySet<string>, favorite: boolean, actions: HomeViewActions) {
+function typeCard(type: PuzzleTypeInfo, own: readonly ExampleInfo[], solved: ReadonlySet<string>, favorite: boolean, actions: HomeViewActions) {
   return html`<div class="type-card typed" style=${typeVars(type)}>
     <button class="type-card-tile" aria-haspopup="dialog" @click=${() => actions.openType(type.id)}>
       ${typeTile(type)}
@@ -252,24 +252,24 @@ function typeCard(type: AnyPuzzleType, own: readonly Example[], solved: Readonly
   </div>`;
 }
 
-function levelList(own: readonly Example[], solved: ReadonlySet<string>) {
+function levelList(own: readonly ExampleInfo[], solved: ReadonlySet<string>) {
   return html`<ul class="level-list">
     ${own.map(
-      ({ id, doc }) => html`<li>
+      ({ id, title, minMoves }) => html`<li>
         <a href="#/play/${id}">
-          <span class="level-title">${doc.meta.title}</span>
+          <span class="level-title">${title}</span>
           ${solved.has(id)
             ? html`<span class="level-status ok">${t("solvedMark")}</span>`
-            : doc.meta.minMoves === undefined
+            : minMoves === undefined
               ? nothing
-              : html`<span class="level-status">${tn("homeLevelMoves", doc.meta.minMoves)}</span>`}
+              : html`<span class="level-status">${tn("homeLevelMoves", minMoves)}</span>`}
         </a>
       </li>`,
     )}
   </ul>`;
 }
 
-function levelSheet(type: AnyPuzzleType, own: readonly Example[], solved: ReadonlySet<string>, favorite: boolean, withGallery: boolean, actions: HomeViewActions) {
+function levelSheet(type: PuzzleTypeInfo, own: readonly ExampleInfo[], solved: ReadonlySet<string>, favorite: boolean, withGallery: boolean, actions: HomeViewActions) {
   return sheet(
     "type-sheet-title",
     actions.closeType,
@@ -293,7 +293,7 @@ function levelSheet(type: AnyPuzzleType, own: readonly Example[], solved: Readon
   );
 }
 
-function newInGallery(gallery: HomeGallery, types: readonly AnyPuzzleType[]) {
+function newInGallery(gallery: HomeGallery, types: readonly PuzzleTypeInfo[]) {
   return html`
     <section aria-labelledby="home-gallery">
       <div class="section-head">

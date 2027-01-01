@@ -10,7 +10,7 @@ import { groupTypes } from "../core/puzzle-groups.ts";
 import { formatRoute, parseRoute } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import { t, tn } from "../i18n/t.ts";
-import { registry } from "../puzzles/index.ts";
+import { typeInfos } from "../puzzles/index.ts";
 import * as roomsApi from "../rooms/published.ts";
 import type { RoomItem } from "../rooms/published.ts";
 import type { RoomCardModel } from "../ui/components/room-card.ts";
@@ -48,7 +48,7 @@ async function loadGalleryPage(route: Route & { name: "gallery" }) {
   const more = gallery.items.length + gallery.chains.length + gallery.rooms.length > 0;
   patch({ gallery: { ...gallery, status: more ? "loading-more" : "loading", error: null, announcement: "" } });
   const { view, group } = route.filter;
-  const typeIds = group ? groupTypes(registry.all(), group).flatMap((g) => g.types.map((type) => type.id)) : [];
+  const typeIds = group ? groupTypes(typeInfos.all(), group).flatMap((g) => g.types.map((type) => type.id)) : [];
   try {
     const page =
       view === "chains"

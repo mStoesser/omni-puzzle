@@ -10,8 +10,8 @@ import { progressKey, recordSolve } from "../core/storage.ts";
 import { IDLE_TIMER, elapsedMs, isRunning, pauseTimer, resumeTimer, startTimer } from "../core/timer.ts";
 import type { AnyPuzzleType, ImageSource, PuzzleDocument } from "../core/types.ts";
 import { language } from "../i18n/t.ts";
-import { examplesIn, registry } from "../puzzles/index.ts";
-import type { Example } from "../puzzles/index.ts";
+import { examplesIn, registry, typeLoader } from "../puzzles/index.ts";
+import type { ExampleInfo } from "../puzzles/index.ts";
 import type { PlayLevel, PlayOrigin, PlayViewModel } from "../ui/views/play.ts";
 import { fail, isCurrent, patch, storage, store } from "./context.ts";
 import { rememberDailyDay } from "./daily.ts";
@@ -20,27 +20,35 @@ import { setLeaderboard, submitResult } from "./leaderboard.ts";
 import { scheduleRender } from "./render-queue.ts";
 import { afterAttemptChange, continueAttempt } from "./resume.ts";
 import { editorChanged, save } from "./saving.ts";
-import { linkError } from "./share.ts";
+import { TYPE_UNAVAILABLE, linkError } from "./share.ts";
 import type { AppState } from "./state.ts";
 import { offerTutorial } from "./tutorial.ts";
+import { loadTypesOf } from "./type-loading.ts";
 import { rememberPlayedType } from "./type-prefs.ts";
 
 export async function openPlay(route: Route & { name: "play" }) {
-  const example = exampleById(route.id);
-  if (example) return startPlay(route, example.doc, "example");
-
   patch({ pending: true });
+  if (exampleById(route.id)) {
+    try {
+      const doc = await exampleDoc(route.id);
+      if (isCurrent(route)) await startPlay(route, doc, "example");
+    } catch (error) {
+      console.warn(error);
+      fail(route, TYPE_UNAVAILABLE);
+    }
+    return;
+  }
   const record = await (await storage).getPuzzle(route.id);
   if (!isCurrent(route)) return;
   if (!record) return fail(route, { text: "puzzleNotFound" });
-  startPlay(route, record.doc, "own", { localId: record.id });
+  await startPlay(route, record.doc, "own", { localId: record.id });
 }
 
 export async function openShared(route: Route & { name: "shared" }) {
   patch({ pending: true });
   try {
     const doc = await decodeDocument(route.code);
-    if (isCurrent(route)) startPlay(route, doc, "shared");
+    if (isCurrent(route)) await startPlay(route, doc, "shared");
   } catch (error) {
     console.warn(error);
     fail(route, linkError(error));
@@ -48,14 +56,21 @@ export async function openShared(route: Route & { name: "shared" }) {
 }
 
 /** An example by id, with its title in the app's language; also one written in another language. */
-export function exampleById(id: string): Example | undefined {
+function exampleById(id: string): ExampleInfo | undefined {
   return examplesIn(language(), "all").find((e) => e.id === id);
 }
 
+/** The puzzle of an example, null if there is none with this id; rejects if its type cannot be loaded. */
+export async function exampleDoc(id: string): Promise<PuzzleDocument | null> {
+  const info = exampleById(id);
+  const example = info && (await typeLoader.load(info.type))?.examples.find((e) => e.id === id);
+  return example ? { ...example.doc, meta: { ...example.doc.meta, title: info.title } } : null;
+}
+
 /** The examples of the same type and in the same language as `current`, in their order. */
-function sameKindExamples(current: Example): Example[] {
+function sameKindExamples(current: ExampleInfo): ExampleInfo[] {
   const lang = current.lang ?? language();
-  return examplesIn(language(), "all").filter((e) => e.doc.type === current.doc.type && (!e.lang || e.lang === lang));
+  return examplesIn(language(), "all").filter((e) => e.type === current.type && (!e.lang || e.lang === lang));
 }
 
 /** All examples of the same type with their progress, for the level list beside the board. */
@@ -65,10 +80,10 @@ export function exampleLevels(state: AppState, id: string): PlayLevel[] {
   return sameKindExamples(current)
     .map((e) => ({
       href: formatRoute({ name: "play", id: e.id }),
-      title: e.doc.meta.title,
+      title: e.title,
       current: e.id === id,
-      solved: state.progress.get(state.exampleKeys.get(e.id) ?? "")?.solved === true,
-      minMoves: e.doc.meta.minMoves ?? null,
+      solved: state.progress.get(e.key)?.solved === true,
+      minMoves: e.minMoves ?? null,
     }));
 }
 
@@ -82,16 +97,19 @@ function exampleNeighbours(route: Route): Pick<PlayViewModel, "level" | "next"> 
   const next = own[index + 1];
   return {
     level: { index: index + 1, total: own.length },
-    ...(next ? { next: { href: formatRoute({ name: "play", id: next.id }), title: next.doc.meta.title } } : {}),
+    ...(next ? { next: { href: formatRoute({ name: "play", id: next.id }), title: next.title } } : {}),
   };
 }
 
-export function startPlay(
+/** Loads the puzzle's type and opens it; false if that failed or the player left meanwhile. */
+export async function startPlay(
   route: Route,
   raw: unknown,
   origin: PlayOrigin,
   extra: Pick<PlayViewModel, "localId" | "published" | "backHref" | "daily"> & { title?: string; images?: ImageSource } = {},
-): boolean {
+): Promise<boolean> {
+  await loadTypesOf([raw]);
+  if (!isCurrent(route)) return false;
   let loaded: { type: AnyPuzzleType; doc: PuzzleDocument };
   try {
     loaded = loadDocument(raw, registry);

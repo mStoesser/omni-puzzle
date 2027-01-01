@@ -137,6 +137,7 @@ export const de = {
   linkInvalid: "Dieser Link ist beschädigt oder unvollständig. Frag am besten nach einem neuen Link.",
   linkTooLarge: "Dieses Rätsel ist zu groß, um es zu öffnen.",
   linkUnsupported: "Dieses Rätsel wurde mit einer neueren App-Version erstellt. Lade die Seite neu, um die neueste Version zu holen.",
+  typeUnavailable: "Dieser Rätseltyp ließ sich nicht laden. Bist du offline? Sonst hilft es, die Seite neu zu laden.",
   linkUnknownType: "Diesen Rätseltyp kennt diese App-Version noch nicht. Lade die Seite neu, um die neueste Version zu holen.",
   reload: "Neu laden",
   reloadOffline: "Dafür brauchst du eine Internetverbindung.",

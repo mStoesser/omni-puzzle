@@ -7,7 +7,7 @@ import { ownPublishedKeys } from "../core/published.ts";
 import { formatRoute } from "../core/router.ts";
 import { copyRecord, newPuzzleId, progressKey } from "../core/storage.ts";
 import { t } from "../i18n/t.ts";
-import { registry } from "../puzzles/index.ts";
+import { registry, typeInfos } from "../puzzles/index.ts";
 import * as roomsApi from "../rooms/published.ts";
 import type { LibraryItem } from "../ui/views/library.ts";
 import { api, now, patch, storage, store } from "./context.ts";
@@ -16,7 +16,9 @@ import { clearResume } from "./resume.ts";
 import { createRoom } from "./room-editor.ts";
 import { loadRoomChunk } from "./room-loader.ts";
 import { save } from "./saving.ts";
+import { isTypeNotLoaded } from "./share.ts";
 import type { AppState } from "./state.ts";
+import { loadRoomTypes, loadTypesOf } from "./type-loading.ts";
 
 let libraryLoads = 0; // a load overtaken by a later one (e.g. after sync, M48) drops its older result
 
@@ -24,6 +26,7 @@ export async function loadLibrary() {
   const load = ++libraryLoads;
   void loadPublishedKeys();
   const records = await (await storage).listPuzzles();
+  await loadTypesOf(records.map((r) => r.doc));
   const items = records.flatMap((record): LibraryItem[] => {
     try {
       const { type } = loadDocument(record.doc, registry, { draft: true });
@@ -35,13 +38,17 @@ export async function loadLibrary() {
         contentKey = null;
       }
       return [{ record, type, playable: contentKey !== null, contentKey }];
-    } catch {
+    } catch (error) {
+      // M86: listed without its preview and, like rooms without their chunk, as ready or draft.
+      const info = isTypeNotLoaded(error) ? typeInfos.get(record.doc.type) : undefined;
+      if (info) return [{ record, type: info, playable: record.doc.meta.verified === true, contentKey: null }];
       return []; // unknown or broken entries stay in storage but are not listed
     }
   });
   const rooms = await (await storage).listRooms().catch(() => []);
   // The content key (M46) needs the room logic; without the chunk (offline, not cached) the rooms show ready or draft.
   const chunk = rooms.length > 0 ? await loadRoomChunk().catch(() => null) : null;
+  if (chunk) await loadRoomTypes(rooms.map((r) => r.doc));
   const roomKey = (doc: unknown): string | null => {
     try {
       return chunk ? chunk.roomContentKey(chunk.loadEscapeRoom(doc, registry)) : null;

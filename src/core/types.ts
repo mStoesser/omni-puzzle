@@ -147,8 +147,9 @@ export type PuzzleRules<D, S, M> = {
   iconRoles?: readonly IconRole[];
 };
 
-/** Plugin interface every puzzle type implements: its rules plus texts and UI. D = data, S = play state, M = move. */
-export type PuzzleType<D, S, M> = PuzzleRules<D, S, M> & {
+/** What lists, badges and filters show of a type (its `info.ts`). In the main bundle; the rest is loaded on demand (M86). */
+export type PuzzleTypeInfo = {
+  id: string;
   name: MessageKey;
   description: MessageKey; // one sentence for the home page
   group: PuzzleGroup; // where the type is listed (M84)
@@ -159,6 +160,10 @@ export type PuzzleType<D, S, M> = PuzzleRules<D, S, M> & {
    * brightness and saturation; yellow is the brand, green and red are status colors.
    */
   color: { dark: string; light: string };
+};
+
+/** Plugin interface every puzzle type implements: its rules plus texts and UI. D = data, S = play state, M = move. */
+export type PuzzleType<D, S, M> = PuzzleRules<D, S, M> & PuzzleTypeInfo & {
   /** Which core play controls make sense for this type (default: all). E.g. a quiz has no undo and no move count. */
   controls?: { undo?: boolean; moves?: boolean };
   /** Localized, user-facing problems for live validation in the editor. Empty = playable. */
@@ -188,3 +193,9 @@ export type PuzzleType<D, S, M> = PuzzleRules<D, S, M> & {
 /** A puzzle type of unknown concrete types, as stored in the registry. */
 export type AnyPuzzleType = PuzzleType<unknown, unknown, unknown>;
 export type AnyPuzzleRules = PuzzleRules<unknown, unknown, unknown>;
+
+/**
+ * A built-in puzzle. `title`: its title in every language (puzzles without text); `lang`: the one language
+ * of a puzzle written in it (the quiz), whose document then carries its own title.
+ */
+export type Example = { id: string; doc: PuzzleDocument; title?: ExampleTitle; lang?: PuzzleLang };

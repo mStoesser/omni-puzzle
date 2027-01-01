@@ -96,7 +96,7 @@ export function prepareRoomPublication<T extends AnyPuzzleRules>(input: unknown,
     }
   }
 
-  const check = checkEscapeRoom(doc.data);
+  const check = checkEscapeRoom(doc.data, registry);
   if (check.status !== "winnable") throw new PublishError("unwinnable");
 
   // Author and description are columns of their own, as for puzzles.

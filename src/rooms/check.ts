@@ -2,7 +2,8 @@
 // search over the states (scene, switches, solved puzzles, open locks), with a reduced search for large rooms. It assumes the player solves every puzzle and
 // knows every code; whether a code can really be found is only guessed from the texts ("lock-code-hidden").
 
-import { rulesRegistry } from "../puzzles/rules.ts";
+import type { Registry } from "../core/registry.ts";
+import type { AnyPuzzleRules } from "../core/types.ts";
 import type { Effect, EscapeRoomData, Lock, Opening, Progress, Spot } from "./logic.ts";
 import { DIRECTION_ARROWS, activeSpots, applyEvent, needMet, normalizeCode, startProgress } from "./logic.ts";
 
@@ -41,14 +42,14 @@ export type RoomCheck = {
  * Directions count as found when their arrows are written somewhere; colors (M57) are not checked, their names differ per
  * language and they are usually shown.
  */
-export function hiddenCodes(data: EscapeRoomData): string[] {
+export function hiddenCodes(data: EscapeRoomData, registry: Registry<AnyPuzzleRules>): string[] {
   const texts = normalizeCode(
     [
       data.intro,
       ...data.scenes.flatMap((s) => [s.text, ...s.hints]),
       ...data.views.map((v) => v.text),
       ...data.puzzles.map((p) => p.doc.meta.result),
-      ...data.puzzles.flatMap((p) => rulesRegistry.get(p.doc.type)?.texts?.(p.doc.data) ?? []),
+      ...data.puzzles.flatMap((p) => registry.get(p.doc.type)?.texts?.(p.doc.data) ?? []),
       ...data.locks.map((l) => l.prompt),
       ...(data.things ?? []).map((x) => x.text),
       ...data.scenes.flatMap((s) => s.spots.map((spot) => spot.needs?.text)),
@@ -199,7 +200,7 @@ function countDeadEnds({ states, edges }: Search): number {
  * many switches that can be turned on in any order), a reduced one that still answers whether it can be won and what
  * can be reached, without dead ends and fewest actions.
  */
-export function checkEscapeRoom(data: EscapeRoomData, limits: { maxStates: number } = CHECK_LIMITS): RoomCheck {
+export function checkEscapeRoom(data: EscapeRoomData, registry: Registry<AnyPuzzleRules>, limits: { maxStates: number } = CHECK_LIMITS): RoomCheck {
   const problems: RoomProblem[] = [];
   const allEffects: Effect[] = [
     ...data.scenes.flatMap((s) => s.spots.flatMap((spot) => spot.action)),
@@ -208,7 +209,7 @@ export function checkEscapeRoom(data: EscapeRoomData, limits: { maxStates: numbe
   ];
   if (!allEffects.some((e) => e.do === "win")) problems.push({ code: "no-win" });
   for (const puzzle of data.puzzles) if (puzzle.doc.meta.verified !== true) problems.push({ code: "puzzle-not-verified", id: puzzle.id });
-  for (const id of hiddenCodes(data)) problems.push({ code: "lock-code-hidden", id });
+  for (const id of hiddenCodes(data, registry)) problems.push({ code: "lock-code-hidden", id });
 
   let result = search(data, limits.maxStates, null);
   const exact = !result.aborted;

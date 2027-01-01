@@ -273,8 +273,10 @@ export type SyncDeps = {
   userId: string;
   /** loadDocument(doc, registry, { draft: true }) passes, or the document needs a newer app version. */
   accept(doc: unknown): boolean;
-  /** Picture keys a document uses (the type's imageKeys); [] for broken documents. */
-  imageKeys(doc: PuzzleDocument): string[];
+  /** Called with the documents of a page before `accept`, to load their puzzle types (M86). Must not reject. */
+  prepare?(docs: readonly unknown[]): Promise<void>;
+  /** Picture keys a document uses (the type's imageKeys); [] for broken documents, null if unavailable now. */
+  imageKeys(doc: PuzzleDocument): Promise<string[] | null>;
   /** The same for a room (M48; needs the room logic, loaded on demand); [] if broken, null if unavailable now. */
   roomImageKeys(doc: RoomRecord["doc"]): Promise<string[] | null>;
   now(): string;
@@ -312,6 +314,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
     let cursor = meta.cursor;
     let rooms = 0;
     const remote: RemoteRow[] = [];
+    await deps.prepare?.(rows.flatMap((raw: unknown) => (isRecord(raw) && raw.kind === "puzzle" ? [raw.doc] : [])));
     for (const raw of rows) {
       if (isRecord(raw) && Number.isSafeInteger(raw.rev)) cursor = Math.max(cursor, raw.rev as number);
       if (isRecord(raw) && raw.kind === "room") rooms++;
@@ -343,7 +346,9 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncOutcome> {
       const id = entry.key.slice(2);
       const record = await storage.getPuzzle(id);
       if (record) {
-        if (!(await uploadImages(deps, deps.imageKeys(record.doc), uploaded))) {
+        const keys = await deps.imageKeys(record.doc);
+        if (keys === null) continue; // the type's code is not available now (offline): next time
+        if (!(await uploadImages(deps, keys, uploaded))) {
           rejected++; // stays marked, retried next time
           continue;
         }

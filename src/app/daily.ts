@@ -52,7 +52,7 @@ export async function openDaily(route: Route & { name: "daily" }) {
     if (!isCurrent(route)) return;
     if (!puzzle || puzzle.hidden) return fail(route, { text: "dailyNone", action: { href: "#/gallery", label: "gallery" } });
     const extra = { title: puzzle.title, published: publishedInfoOf(puzzle), images: publishedImages(puzzle.id), daily: { day: daily.day } };
-    if (startPlay(route, puzzle.doc, "published", extra)) {
+    if (await startPlay(route, puzzle.doc, "published", extra)) {
       countPlayOnce(puzzle.id);
       void loadReaction();
       openLeaderboard();

@@ -1,7 +1,7 @@
 import { html, nothing } from "lit-html";
 import { groupTypes } from "../../core/puzzle-groups.ts";
 import type { PuzzleGroup } from "../../core/puzzle-groups.ts";
-import type { AnyPuzzleType } from "../../core/types.ts";
+import type { PuzzleTypeInfo } from "../../core/types.ts";
 import { t } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { icon, logo } from "../icons.ts";
@@ -73,7 +73,7 @@ export function avatar(account: NavAccount, isCurrent = false) {
 
 /** Sheet to choose the type of a new puzzle; `group` limits it to one group (M84). */
 export function buildSheet(
-  types: readonly AnyPuzzleType[],
+  types: readonly PuzzleTypeInfo[],
   group: PuzzleGroup | null,
   selectGroup: (group: PuzzleGroup | null) => void,
   close: () => void,
@@ -95,7 +95,7 @@ export function buildSheet(
   );
 }
 
-function buildType(type: AnyPuzzleType, close: () => void) {
+function buildType(type: PuzzleTypeInfo, close: () => void) {
   return html`<li>
     <a class="build-type" href="#/new/${type.id}" @click=${close}>
       ${typeTile(type)}

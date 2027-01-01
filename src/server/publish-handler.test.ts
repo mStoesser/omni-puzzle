@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { examples } from "../puzzles/index.ts";
+import { examples } from "../puzzles/all.ts";
 import { imageKey, toBase64 } from "../core/images.ts";
 import { fakeWebp } from "../core/test-fixtures.ts";
 import { handlePublish } from "./publish-handler.ts";

@@ -9,7 +9,7 @@ test("every example loads, can be won without problems, and is in its language",
   for (const example of escapeRoomExamples) {
     const doc = loadEscapeRoom(example.doc, rulesRegistry);
     assert.equal(doc.meta.lang, example.lang, example.id);
-    const result = checkEscapeRoom(doc.data);
+    const result = checkEscapeRoom(doc.data, rulesRegistry);
     assert.equal(result.status, "winnable", example.id);
     assert.deepEqual(result.problems, [], example.id);
   }
@@ -30,5 +30,5 @@ test("the villa shows states, light, inventory and the locks with symbols, witho
   assert.equal(version, roomVersion(data));
   assert.equal(version, 5);
   assert.deepEqual(new Set(data.locks.map((l) => l.kind)), new Set(["directions", "colors", undefined]));
-  assert.equal(checkEscapeRoom(data).deadEnds, 0);
+  assert.equal(checkEscapeRoom(data, rulesRegistry).deadEnds, 0);
 });

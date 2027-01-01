@@ -5,8 +5,9 @@ import { averageRating, formatAverage } from "../../core/reactions.ts";
 import { previewData } from "../../core/preview.ts";
 import type { PreviewSource } from "../../core/preview.ts";
 import type { PuzzleTheme } from "../../core/puzzle-theme.ts";
-import type { AnyPuzzleType } from "../../core/types.ts";
+import type { PuzzleTypeInfo } from "../../core/types.ts";
 import { t, tn } from "../../i18n/t.ts";
+import { typeLoader } from "../../puzzles/index.ts";
 import { icon, iconSvg, ICONS } from "../icons.ts";
 import { timeAgo } from "../time.ts";
 import { langBadge, statusBadge, typeBadge, typeVars } from "./ui.ts";
@@ -18,14 +19,14 @@ import { langBadge, statusBadge, typeBadge, typeVars } from "./ui.ts";
  * `draft`: the source is an editor draft from the library (may have problems).
  */
 export function thumb(
-  type: AnyPuzzleType | undefined,
+  type: PuzzleTypeInfo | undefined,
   size: "list" | "tile",
   theme?: PuzzleTheme | null,
   preview?: { source: PreviewSource | null; draft?: boolean },
 ) {
   const board = previewBoard(type, theme ?? undefined, preview);
   if (board) return html`<span class="thumb ${size} has-preview" style=${typeVars(type)} aria-hidden="true">${board}</span>`;
-  const colors = theme && type?.themeRoles ? theme.colors : null;
+  const colors = theme && type ? theme.colors : null; // types without a themed board drop the theme when saving
   const style = colors
     ? `${typeVars(type)};--thumb-board:${colors.board};--thumb-line:${colors.line};--thumb-piece:${colors.piece};--thumb-target:${colors.target}`
     : typeVars(type);
@@ -35,8 +36,11 @@ export function thumb(
   </span>`;
 }
 
-function previewBoard(type: AnyPuzzleType | undefined, theme: PuzzleTheme | undefined, preview?: { source: PreviewSource | null; draft?: boolean }) {
-  if (!type?.renderPreview || !preview) return null;
+/** null without a preview, and until the type is loaded (M86): the page renders again then. */
+function previewBoard(info: PuzzleTypeInfo | undefined, theme: PuzzleTheme | undefined, preview?: { source: PreviewSource | null; draft?: boolean }) {
+  if (!info || !preview?.source) return null;
+  const type = typeLoader.want(info.id);
+  if (!type?.renderPreview) return null;
   const data = previewData(type, preview.source, { draft: preview.draft });
   if (data === null) return null;
   try {
@@ -56,7 +60,7 @@ function likes(item: GalleryItem) {
 }
 
 /** A published puzzle as a list row (gallery). The whole card is a link. */
-export function galleryCard(item: GalleryItem, type: AnyPuzzleType | undefined, solved: boolean) {
+export function galleryCard(item: GalleryItem, type: PuzzleTypeInfo | undefined, solved: boolean) {
   const average = averageRating(item.ratingSum, item.ratingCount);
   return html`<a class="puzzle-card" href="#/g/${item.id}">
     ${thumb(type, "list", item.theme, { source: item.preview })}
@@ -80,7 +84,7 @@ export function galleryCard(item: GalleryItem, type: AnyPuzzleType | undefined, 
 }
 
 /** A published puzzle as a grid tile (home page). */
-export function galleryTile(item: GalleryItem, type: AnyPuzzleType | undefined, solved: boolean) {
+export function galleryTile(item: GalleryItem, type: PuzzleTypeInfo | undefined, solved: boolean) {
   return html`<a class="puzzle-tile" href="#/g/${item.id}">
     ${thumb(type, "tile", item.theme, { source: item.preview })}
     <span class="puzzle-tile-body">

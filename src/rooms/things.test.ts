@@ -94,11 +94,11 @@ test("a lock behind a needed thing only opens after it was found, also when the 
 });
 
 test("the check knows needed things and finds codes written on them", () => {
-  const good = checkEscapeRoom(room());
+  const good = checkEscapeRoom(room(), rulesRegistry);
   assert.equal(good.status, "winnable");
   assert.equal(good.problems.some((p) => p.code === "lock-code-hidden"), false);
   const never = edit.updateSpot(room(), "hall", "drawer", { action: [] });
-  assert.notEqual(checkEscapeRoom(never).status, "winnable");
+  assert.notEqual(checkEscapeRoom(never, rulesRegistry).status, "winnable");
 });
 
 test("a round accepts the thing in hand and refuses broken ones", () => {

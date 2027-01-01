@@ -14,6 +14,8 @@ import { loadLibrary } from "./library.ts";
 import { loadRoomChunk, rooms } from "./room-loader.ts";
 import { loadRoomStatus, setRoom, tickRoom } from "./room-play.ts";
 import { flushSave, saveEditor, saveTimer } from "./saving.ts";
+import { isTypeNotLoaded } from "./share.ts";
+import { loadRoomTypes, loadTypesOf } from "./type-loading.ts";
 
 export const SYNC_DELAY_MS = 3000; // after a local change, so a burst of edits is sent once
 
@@ -35,22 +37,24 @@ export function requestSync(delayMs = 0) {
   syncTimer = setTimeout(() => void runSync(), delayMs);
 }
 
-/** Whether the document can be kept: readable as a draft, or made by a newer app version (shown after updating). */
+/** Whether the document can be kept: readable as a draft, made by a newer app version (shown after updating), or of a type that cannot be loaded now. */
 function acceptSynced(doc: unknown) {
   try {
     loadDocument(doc, registry, { draft: true });
     return true;
   } catch (error) {
-    return error instanceof DocumentError && (error.code === "unsupported" || error.code === "unknown-type");
+    return error instanceof DocumentError && ["unsupported", "unknown-type", "type-not-loaded"].includes(error.code);
   }
 }
 
-function imageKeysOf(doc: PuzzleDocument) {
+/** The pictures of a synced puzzle; null while its type cannot be loaded (offline): the puzzle waits. */
+async function imageKeysOf(doc: PuzzleDocument) {
+  await loadTypesOf([doc]);
   try {
     const { type, doc: checked } = loadDocument(doc, registry, { draft: true });
     return type.imageKeys?.(checked.data) ?? [];
-  } catch {
-    return [];
+  } catch (error) {
+    return isTypeNotLoaded(error) ? null : [];
   }
 }
 
@@ -58,10 +62,11 @@ function imageKeysOf(doc: PuzzleDocument) {
 async function roomImageKeysOf(doc: RoomRecord["doc"]) {
   const chunk = await loadRoomChunk().catch(() => null);
   if (!chunk) return null;
+  await loadRoomTypes([doc]);
   try {
     return chunk.roomImageKeys(chunk.loadEscapeRoom(doc, registry, { draft: true }).data, registry);
-  } catch {
-    return [];
+  } catch (error) {
+    return isTypeNotLoaded(error) ? null : [];
   }
 }
 
@@ -101,7 +106,7 @@ export async function runSync() {
     if (decision === "adopt") await takeOver(s, user.id);
     setSync({ status: "running" });
     if (saveTimer !== undefined) await saveEditor(); // pending edits go along
-    const outcome = await syncOnce({ api: syncApi, storage: s, userId: user.id, accept: acceptSynced, imageKeys: imageKeysOf, roomImageKeys: roomImageKeysOf, now });
+    const outcome = await syncOnce({ api: syncApi, storage: s, userId: user.id, accept: acceptSynced, prepare: loadTypesOf, imageKeys: imageKeysOf, roomImageKeys: roomImageKeysOf, now });
     if (store.get().account.user?.id !== user.id) return; // signed out or switched meanwhile
     const { lastSync } = await readSyncMeta(s, user.id);
     setSync({ status: "idle", lastSync, error: null, rejected: outcome.rejected, rejectedRooms: outcome.rejectedRooms });

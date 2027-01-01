@@ -7,7 +7,7 @@ import { imageKey, imageProblem, publishedImageUrl, sniffImageType, toBase64 } f
 import type { RoomRecord } from "../core/storage.ts";
 import type { ImageSource } from "../core/types.ts";
 import type { MessageKey } from "../i18n/t.ts";
-import { registry } from "../puzzles/index.ts";
+import { registry, typeLoader } from "../puzzles/index.ts";
 import { encodeImage } from "../ui/image-encode.ts";
 import type { EncodeError } from "../ui/image-encode.ts";
 import type { LibraryItem } from "../ui/views/library.ts";
@@ -99,9 +99,11 @@ export async function downloadImages(puzzleId: string, keys: string[]) {
 
 /** Deletes local images no library puzzle uses any more (removed questions, deleted puzzles). */
 export async function removeUnusedImages(items: readonly LibraryItem[], rooms: readonly RoomRecord[]) {
-  const used = new Set(items.flatMap(({ record, type }) => {
+  if (items.some(({ type }) => !typeLoader.isLoaded(type.id))) return; // M86: their pictures are not known now
+  const used = new Set(items.flatMap(({ record }) => {
     try {
-      return type.imageKeys?.(loadDocument(record.doc, registry, { draft: true }).doc.data) ?? [];
+      const { type, doc } = loadDocument(record.doc, registry, { draft: true });
+      return type.imageKeys?.(doc.data) ?? [];
     } catch {
       return [];
     }

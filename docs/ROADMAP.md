@@ -260,6 +260,8 @@ Sie gilt für M17–M22 zusätzlich zu den dort genannten Punkten:
   `editor.ts`, `examples.ts`; Logik, Solver und Editor-Funktionen vollständig mit `node --test` getestet.
 - Registrierung in `src/puzzles/index.ts` und `src/puzzles/rules.ts`; `levels` (Zuggrenzen leicht/mittel) an den Beispielen kalibriert.
 - Linien-Symbol, Typfarbe (dunkel/hell, Kontrast geprüft), Name und Beschreibung in `i18n/de.ts`.
+- Seit M86: Name, Symbol, Farbe und Gruppe in `info.ts`; in `index.ts` auch `type` und `examples` exportieren; nach Änderungen
+  an Beispielen `npm run examples`.
 - Seit M84/M85: `group` und eine Spielerklärung in `tutorial.ts` (ein Test löst sie in beiden Sprachen).
 - Tastaturbedienung, ARIA-Labels, `describe(x, y)` im Editor, `prefers-reduced-motion`.
 - Größenlimits in `validate`; Solver-Laufzeit gegen das Server-Limit (40 000 Knoten, 2 s CPU) gemessen.
@@ -1624,7 +1626,9 @@ Die Startseite zeigte alle Typen in einem ungeordneten Raster, ebenso „Neu bau
 
 ### M86 – Typen bei Bedarf laden
 Das Hauptpaket hat 600 kB (188 kB komprimiert) und wächst mit jedem Typ.
-- [ ] Code eines Typs erst laden, wenn er gebraucht wird; offline muss weiterhin alles gehen.
+- [x] Code eines Typs erst laden, wenn er gebraucht wird; offline muss weiterhin alles gehen.
+  (Hauptpaket 616 → 181 kB, komprimiert 196 → 55 kB. Der Service Worker holt nach jedem Update alle Teile nach. Am
+  Produktions-Build geprüft: Server aus, dann alle 33 Typen spielen und bauen, auf Deutsch und Englisch.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M87 – Autorenseiten

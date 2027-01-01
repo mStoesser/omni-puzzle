@@ -150,7 +150,6 @@ export type AppState = {
   publish: PublishDialogModel | null;
   library: LibraryItem[] | null; // null = not loaded yet
   progress: ReadonlyMap<string, ProgressRecord>;
-  exampleKeys: ReadonlyMap<string, string>; // example id → progress key
   account: AccountViewModel;
   gallery: GalleryState | null; // gallery route
   newest: GalleryItem[]; // "new in the gallery" on the home page

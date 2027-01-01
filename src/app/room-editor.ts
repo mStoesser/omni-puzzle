@@ -5,8 +5,9 @@ import * as editing from "../core/editor-session.ts";
 import { formatRoute } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import { newPuzzleId } from "../core/storage.ts";
+import type { PuzzleDocument } from "../core/types.ts";
 import { language, t } from "../i18n/t.ts";
-import { registry } from "../puzzles/index.ts";
+import { registry, typeInfos } from "../puzzles/index.ts";
 import type { RoomCheck } from "../rooms/check.ts";
 import type { DraftProblem } from "../rooms/edit.ts";
 import type { Issue } from "../rooms/issues.ts";
@@ -24,8 +25,9 @@ import type { RoomChunk } from "./room-loader.ts";
 import { tickRoom } from "./room-play.ts";
 import { openRoomEditorShare, openRoomPublish, publishRoom } from "./room-publish.ts";
 import { save } from "./saving.ts";
-import { shareActions } from "./share.ts";
+import { TYPE_UNAVAILABLE, isTypeNotLoaded, shareActions } from "./share.ts";
 import type { AppState, RoomEditorState, RoomState } from "./state.ts";
+import { loadRoomTypes, loadTypesOf } from "./type-loading.ts";
 
 export async function openRoomEditor(route: Route & { name: "roomEdit" }) {
   if (store.get().roomEditor?.id === route.id) return;
@@ -40,12 +42,14 @@ export async function openRoomEditor(route: Route & { name: "roomEdit" }) {
   const record = await storage.then((s) => s.getRoom(route.id)).catch(() => null);
   if (!isCurrent(route)) return;
   if (!record) return fail(route, { text: "roomNotFound" });
+  await loadRoomTypes([record.doc]);
+  if (!isCurrent(route)) return;
   let doc: EscapeRoomDocument;
   try {
     doc = chunk.loadEscapeRoom(record.doc, registry, { draft: true });
   } catch (error) {
     console.warn(error);
-    return fail(route, { text: "puzzleBroken" });
+    return fail(route, isTypeNotLoaded(error) ? TYPE_UNAVAILABLE : { text: "puzzleBroken" });
   }
   const editor: RoomEditorState = {
     id: record.id,
@@ -165,7 +169,7 @@ function roomCheckOf(data: EscapeRoomData) {
   let result = roomChecks.get(data);
   if (!result) {
     const problems = roomDraftOf(data);
-    result = { problems, check: problems.length === 0 ? rooms().checkEscapeRoom(data) : null };
+    result = { problems, check: problems.length === 0 ? rooms().checkEscapeRoom(data, registry) : null };
     roomChecks.set(data, result);
   }
   return result;
@@ -251,7 +255,15 @@ export const roomEditorActions = {
     const item = store.get().library?.find((i) => i.record.id === libraryId);
     if (!item) return;
     // Pictures of the puzzle are on this device already (it is in the library).
-    const doc = loadDocument(item.record.doc, registry, { draft: true }).doc;
+    await loadTypesOf([item.record.doc]);
+    let doc: PuzzleDocument;
+    try {
+      doc = loadDocument(item.record.doc, registry, { draft: true }).doc;
+    } catch (error) {
+      console.warn(error);
+      patch({ notice: "typeUnavailable" });
+      return;
+    }
     const name = doc.meta.title || t("untitled");
     let id = "";
     roomEditorActions.change((data) => {
@@ -358,7 +370,7 @@ export function roomEditorModel(state: AppState, editor: RoomEditorState) {
     picker,
     images: localImages,
     typeName: (typeId: string) => {
-      const type = registry.get(typeId);
+      const type = typeInfos.get(typeId);
       return type ? t(type.name) : typeId;
     },
     share: state.share,

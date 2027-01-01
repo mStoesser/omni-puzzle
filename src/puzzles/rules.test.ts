@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { examples, examplesIn, registry } from "./index.ts";
+import { examples, registry } from "./all.ts";
+import { examplesIn } from "./index.ts";
 import { rulesRegistry } from "./rules.ts";
 import { THEME_PRESETS } from "../core/theme-presets.ts";
 import { paletteRoles } from "../ui/palette.ts";
@@ -120,12 +121,10 @@ test("examples have a title in every language; written ones are listed only in t
     if (e.title) assert.equal(e.title.de, e.doc.meta.title, e.id);
   }
   const en = examplesIn("en");
-  assert.equal(en.find((e) => e.id === "rushhour-1")?.doc.meta.title, "First Exit");
+  assert.equal(en.find((e) => e.id === "rushhour-1")?.title, "First Exit");
   assert.ok(!en.some((e) => e.id === "quiz-1") && en.some((e) => e.id === "quiz-en-1"));
   const de = examplesIn("de");
   assert.ok(de.some((e) => e.id === "quiz-1") && !de.some((e) => e.id === "quiz-en-1"));
   assert.equal(de.length, en.length);
   assert.equal(examplesIn("en", "all").length, examples.length);
-  // Translated titles do not change what counts as the same puzzle.
-  assert.equal(examplesIn("en", "all")[0]!.doc.data, examples[0]!.doc.data);
 });

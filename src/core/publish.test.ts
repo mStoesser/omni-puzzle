@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { examples } from "../puzzles/index.ts";
+import { examples } from "../puzzles/all.ts";
 import { rulesRegistry } from "../puzzles/rules.ts";
 import { imageKey, toBase64 } from "./images.ts";
 import { PublishError, prepareImages, preparePublication } from "./publish.ts";

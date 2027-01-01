@@ -1,94 +1,108 @@
-import { createRegistry } from "../core/registry.ts";
-import type { AnyPuzzleType, ExampleTitle, PuzzleDocument, PuzzleLang } from "../core/types.ts";
-import { cipher } from "./cipher/index.ts";
-import { cipherExamples } from "./cipher/examples.ts";
-import { wordSearch } from "./wordsearch/index.ts";
-import { wordSearchExamples } from "./wordsearch/examples.ts";
-import { tents } from "./tents/index.ts";
-import { tentsExamples } from "./tents/examples.ts";
-import { sliding } from "./sliding/index.ts";
-import { slidingExamples } from "./sliding/examples.ts";
-import { binairo } from "./binairo/index.ts";
-import { binairoExamples } from "./binairo/examples.ts";
-import { mines } from "./mines/index.ts";
-import { minesExamples } from "./mines/examples.ts";
-import { onestroke } from "./onestroke/index.ts";
-import { onestrokeExamples } from "./onestroke/examples.ts";
-import { hanoi } from "./hanoi/index.ts";
-import { hanoiExamples } from "./hanoi/examples.ts";
-import { bridges } from "./bridges/index.ts";
-import { bridgesExamples } from "./bridges/examples.ts";
-import { loop } from "./loop/index.ts";
-import { loopExamples } from "./loop/examples.ts";
-import { kenken } from "./kenken/index.ts";
-import { kenkenExamples } from "./kenken/examples.ts";
-import { kakuro } from "./kakuro/index.ts";
-import { kakuroExamples } from "./kakuro/examples.ts";
-import { gates } from "./gates/index.ts";
-import { gatesExamples } from "./gates/examples.ts";
-import { differences } from "./differences/index.ts";
-import { differencesExamples } from "./differences/examples.ts";
-import { crossword } from "./crossword/index.ts";
-import { crosswordExamples } from "./crossword/examples.ts";
-import { sorting } from "./sorting/index.ts";
-import { sortingExamples } from "./sorting/examples.ts";
-import { robot } from "./robot/index.ts";
-import { robotExamples } from "./robot/examples.ts";
-import { einstein } from "./einstein/index.ts";
-import { einsteinExamples } from "./einstein/examples.ts";
-import { shapes } from "./shapes/index.ts";
-import { shapesExamples } from "./shapes/examples.ts";
-import { mastermind } from "./mastermind/index.ts";
-import { mastermindExamples } from "./mastermind/examples.ts";
-import { gears } from "./gears/index.ts";
-import { gearsExamples } from "./gears/examples.ts";
-import { flow } from "./flow/index.ts";
-import { flowExamples } from "./flow/examples.ts";
-import { ice } from "./ice/index.ts";
-import { iceExamples } from "./ice/examples.ts";
-import { klotski } from "./klotski/index.ts";
-import { klotskiExamples } from "./klotski/examples.ts";
-import { lightsOut } from "./lightsout/index.ts";
-import { lightsOutExamples } from "./lightsout/examples.ts";
-import { laser } from "./laser/index.ts";
-import { sokoban } from "./sokoban/index.ts";
-import { sokobanExamples } from "./sokoban/examples.ts";
-import { laserExamples } from "./laser/examples.ts";
-import { nonogram } from "./nonogram/index.ts";
-import { nonogramExamples } from "./nonogram/examples.ts";
-import { pipes } from "./pipes/index.ts";
-import { pipesExamples } from "./pipes/examples.ts";
-import { quiz } from "./quiz/index.ts";
-import { quizExamples } from "./quiz/examples.ts";
-import { rushHour } from "./rushhour/index.ts";
-import { rushHourExamples } from "./rushhour/examples.ts";
-import { sudoku } from "./sudoku/index.ts";
-import { sudokuExamples } from "./sudoku/examples.ts";
-import { watersort } from "./watersort/index.ts";
-import { watersortExamples } from "./watersort/examples.ts";
+import { createTypeLoader } from "../core/type-loader.ts";
+import type { PuzzleLang, PuzzleTypeInfo } from "../core/types.ts";
+import { EXAMPLE_INDEX } from "./example-index.ts";
+import { rushHourInfo } from "./rushhour/info.ts";
+import { laserInfo } from "./laser/info.ts";
+import { iceInfo } from "./ice/info.ts";
+import { sokobanInfo } from "./sokoban/info.ts";
+import { klotskiInfo } from "./klotski/info.ts";
+import { lightsOutInfo } from "./lightsout/info.ts";
+import { pipesInfo } from "./pipes/info.ts";
+import { flowInfo } from "./flow/info.ts";
+import { watersortInfo } from "./watersort/info.ts";
+import { sudokuInfo } from "./sudoku/info.ts";
+import { cipherInfo } from "./cipher/info.ts";
+import { wordSearchInfo } from "./wordsearch/info.ts";
+import { tentsInfo } from "./tents/info.ts";
+import { slidingInfo } from "./sliding/info.ts";
+import { binairoInfo } from "./binairo/info.ts";
+import { minesInfo } from "./mines/info.ts";
+import { onestrokeInfo } from "./onestroke/info.ts";
+import { hanoiInfo } from "./hanoi/info.ts";
+import { bridgesInfo } from "./bridges/info.ts";
+import { loopInfo } from "./loop/info.ts";
+import { kenkenInfo } from "./kenken/info.ts";
+import { kakuroInfo } from "./kakuro/info.ts";
+import { gatesInfo } from "./gates/info.ts";
+import { differencesInfo } from "./differences/info.ts";
+import { crosswordInfo } from "./crossword/info.ts";
+import { sortingInfo } from "./sorting/info.ts";
+import { robotInfo } from "./robot/info.ts";
+import { einsteinInfo } from "./einstein/info.ts";
+import { shapesInfo } from "./shapes/info.ts";
+import { mastermindInfo } from "./mastermind/info.ts";
+import { gearsInfo } from "./gears/info.ts";
+import { nonogramInfo } from "./nonogram/info.ts";
+import { quizInfo } from "./quiz/info.ts";
 
-// Every puzzle type is registered here and nowhere else.
-export const registry = createRegistry<AnyPuzzleType>([rushHour, laser, ice, sokoban, klotski, lightsOut, pipes, flow, watersort, sudoku, cipher, wordSearch, tents, sliding, binairo, mines, onestroke, hanoi, bridges, loop, kenken, kakuro, gates, differences, crossword, sorting, robot, einstein, shapes, mastermind, gears, nonogram, quiz]);
+// Every puzzle type is registered here and nowhere else: what lists show of it, and how its code is loaded (M86).
+// Everything else of a type (rules, views, examples) must not be imported by the app directly.
+
+const INFOS: readonly PuzzleTypeInfo[] = [rushHourInfo, laserInfo, iceInfo, sokobanInfo, klotskiInfo, lightsOutInfo, pipesInfo, flowInfo, watersortInfo, sudokuInfo, cipherInfo, wordSearchInfo, tentsInfo, slidingInfo, binairoInfo, minesInfo, onestrokeInfo, hanoiInfo, bridgesInfo, loopInfo, kenkenInfo, kakuroInfo, gatesInfo, differencesInfo, crosswordInfo, sortingInfo, robotInfo, einsteinInfo, shapesInfo, mastermindInfo, gearsInfo, nonogramInfo, quizInfo];
+const infoById = new Map(INFOS.map((info) => [info.id, info]));
+
+export type TypeInfos = { get(id: string): PuzzleTypeInfo | undefined; all(): readonly PuzzleTypeInfo[] };
+
+/** All types, loaded or not: name, symbol, color, group. */
+export const typeInfos: TypeInfos = { get: (id) => infoById.get(id), all: () => INFOS };
+
+/** The code of the types. The keys are the type ids (checked by index.test.ts). */
+export const typeLoader = createTypeLoader({
+  rushhour: () => import("./rushhour/index.ts"),
+  laser: () => import("./laser/index.ts"),
+  ice: () => import("./ice/index.ts"),
+  sokoban: () => import("./sokoban/index.ts"),
+  klotski: () => import("./klotski/index.ts"),
+  lightsout: () => import("./lightsout/index.ts"),
+  pipes: () => import("./pipes/index.ts"),
+  flow: () => import("./flow/index.ts"),
+  watersort: () => import("./watersort/index.ts"),
+  sudoku: () => import("./sudoku/index.ts"),
+  cipher: () => import("./cipher/index.ts"),
+  wordsearch: () => import("./wordsearch/index.ts"),
+  tents: () => import("./tents/index.ts"),
+  sliding: () => import("./sliding/index.ts"),
+  binairo: () => import("./binairo/index.ts"),
+  mines: () => import("./mines/index.ts"),
+  onestroke: () => import("./onestroke/index.ts"),
+  hanoi: () => import("./hanoi/index.ts"),
+  bridges: () => import("./bridges/index.ts"),
+  loop: () => import("./loop/index.ts"),
+  kenken: () => import("./kenken/index.ts"),
+  kakuro: () => import("./kakuro/index.ts"),
+  gates: () => import("./gates/index.ts"),
+  differences: () => import("./differences/index.ts"),
+  crossword: () => import("./crossword/index.ts"),
+  sorting: () => import("./sorting/index.ts"),
+  robot: () => import("./robot/index.ts"),
+  einstein: () => import("./einstein/index.ts"),
+  shapes: () => import("./shapes/index.ts"),
+  mastermind: () => import("./mastermind/index.ts"),
+  gears: () => import("./gears/index.ts"),
+  nonogram: () => import("./nonogram/index.ts"),
+  quiz: () => import("./quiz/index.ts"),
+});
+
+/** The loaded types, see TypeLoader.registry: load a document's type before checking it. */
+export const registry = typeLoader.registry;
 
 /**
- * A built-in puzzle. `title`: its title in every language (puzzles without text); `lang`: the one language
- * of a puzzle written in it (the quiz), whose document then carries its own title.
+ * What lists need to know of a built-in puzzle without loading its type: example-index.ts, written by
+ * `npm run examples`. `key` is its progress key.
  */
-export type Example = { id: string; doc: PuzzleDocument; title?: ExampleTitle; lang?: PuzzleLang };
+export type ExampleEntry = { id: string; type: string; title: string | Record<PuzzleLang, string>; lang?: PuzzleLang; minMoves?: number; key: string };
+export type ExampleInfo = Omit<ExampleEntry, "title"> & { title: string };
 
-/** Built-in puzzles, playable via #/play/<id>. Titles in German; see examplesIn() for the app's language. */
-export const examples: readonly Example[] = [...rushHourExamples, ...laserExamples, ...iceExamples, ...sokobanExamples, ...klotskiExamples, ...lightsOutExamples, ...pipesExamples, ...flowExamples, ...watersortExamples, ...sudokuExamples, ...cipherExamples, ...wordSearchExamples, ...tentsExamples, ...slidingExamples, ...binairoExamples, ...minesExamples, ...onestrokeExamples, ...hanoiExamples, ...bridgesExamples, ...loopExamples, ...kenkenExamples, ...kakuroExamples, ...gatesExamples, ...differencesExamples, ...crosswordExamples, ...sortingExamples, ...robotExamples, ...einsteinExamples, ...shapesExamples, ...mastermindExamples, ...gearsExamples, ...nonogramExamples, ...quizExamples];
-
-const localized = new Map<PuzzleLang, readonly Example[]>();
+const localized = new Map<PuzzleLang, readonly ExampleInfo[]>();
 
 /**
  * All examples with their titles in `lang`. `listed` leaves out those written in another language: they stay
- * playable by their link, but the home page and level lists show only examples a player can read.
+ * playable by their link (#/play/<id>), but the home page and level lists show only examples a player can read.
  */
-export function examplesIn(lang: PuzzleLang, which: "all" | "listed" = "listed"): readonly Example[] {
+export function examplesIn(lang: PuzzleLang, which: "all" | "listed" = "listed"): readonly ExampleInfo[] {
   let all = localized.get(lang);
   if (!all) {
-    all = examples.map((e) => (e.title ? { ...e, doc: { ...e.doc, meta: { ...e.doc.meta, title: e.title[lang] } } } : e));
+    all = EXAMPLE_INDEX.map((e) => ({ ...e, title: typeof e.title === "string" ? e.title : e.title[lang] }));
     localized.set(lang, all);
   }
   return which === "all" ? all : all.filter((e) => !e.lang || e.lang === lang);

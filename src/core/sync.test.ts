@@ -165,7 +165,7 @@ function device(server: ReturnType<typeof fakeServer>, storage: Storage = memory
         storage,
         userId: "u1",
         accept: () => true,
-        imageKeys: (doc: PuzzleDocument) => ((doc.data as { images?: string[] }).images ?? []),
+        imageKeys: async (doc: PuzzleDocument) => ((doc.data as { images?: string[] }).images ?? []),
         roomImageKeys: async (doc: RoomRecord["doc"]) => (doc.images as string[] | undefined) ?? [],
         now: () => T(clock.minute),
       }),
@@ -327,7 +327,7 @@ test("rejected documents are skipped, the cursor still moves", async () => {
   await a.storage.putPuzzle(record("x", 1));
   await a.sync();
   const b = memoryStorage();
-  await syncOnce({ api: server.api, storage: b, userId: "u1", accept: () => false, imageKeys: () => [], roomImageKeys: async () => [], now: () => T(0) });
+  await syncOnce({ api: server.api, storage: b, userId: "u1", accept: () => false, imageKeys: async () => [], roomImageKeys: async () => [], now: () => T(0) });
   assert.deepEqual(await b.listPuzzles(), []);
   assert.equal((await readSyncMeta(b, "u1")).cursor, 1);
 });
@@ -422,7 +422,7 @@ test("rooms sync like puzzles: new, edited (newer wins), deleted, with their pic
 test("rooms wait while the room logic cannot be loaded, and count apart over the limit", async () => {
   const server = fakeServer({ maxPuzzles: SYNC.maxPuzzles, maxRooms: 1 });
   const storage = memoryStorage();
-  const deps = { api: server.api, storage, userId: "u1", accept: () => true, imageKeys: () => [], now: () => T(0) };
+  const deps = { api: server.api, storage, userId: "u1", accept: () => true, imageKeys: async () => [], now: () => T(0) };
   await storage.putRoom(roomRecord("r1", 1));
   await storage.putRoom(roomRecord("r2", 2));
   assert.deepEqual(await syncOnce({ ...deps, roomImageKeys: async () => null }), { changed: false, rejected: 0, rejectedRooms: 0 });
@@ -431,6 +431,24 @@ test("rooms wait while the room logic cannot be loaded, and count apart over the
   assert.deepEqual(await syncOnce({ ...deps, roomImageKeys: async () => [] }), { changed: false, rejected: 0, rejectedRooms: 1 });
   assert.equal(server.rows.size, 1);
   assert.equal((await storage.listDirty()).length, 1); // retried next time
+});
+
+test("a puzzle waits while its type cannot be loaded; the types of pulled puzzles are loaded first (M86)", async () => {
+  const server = fakeServer();
+  const a = memoryStorage();
+  await a.putPuzzle(record("p", 1));
+  const deps = { api: server.api, userId: "u1", accept: () => true, roomImageKeys: async () => [], now: () => T(0) };
+  await syncOnce({ ...deps, storage: a, imageKeys: async () => null });
+  assert.deepEqual([server.rows.size, (await a.listDirty()).length], [0, 1]);
+  await syncOnce({ ...deps, storage: a, imageKeys: async () => [] });
+  assert.deepEqual([server.rows.size, (await a.listDirty()).length], [1, 0]);
+
+  const order: unknown[] = [];
+  const prepare = async (docs: readonly unknown[]) => void order.push(docs.length);
+  const b = memoryStorage();
+  await syncOnce({ ...deps, storage: b, imageKeys: async () => [], prepare, accept: () => order.push("accept") > 0 });
+  assert.deepEqual(order.slice(0, 2), [1, "accept"]);
+  assert.equal((await b.listPuzzles()).length, 1);
 });
 
 test("a page with as many rooms as allowed is not the last one", async () => {

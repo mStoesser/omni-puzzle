@@ -39,14 +39,14 @@ test("changing the kind clears the code; the same kind changes nothing", () => {
 
 test("directions are looked for as arrows, colors are not looked for", () => {
   const directions = withLock({ kind: "directions", code: "URD" });
-  assert.deepEqual(hiddenCodes(directions), ["safe"]);
-  assert.deepEqual(hiddenCodes({ ...directions, intro: "Erst ↑ → dann ↓: ↑ → ↓" }), []);
-  assert.deepEqual(hiddenCodes(withLock({ kind: "colors", code: "RGB" })), []);
+  assert.deepEqual(hiddenCodes(directions, rulesRegistry), ["safe"]);
+  assert.deepEqual(hiddenCodes({ ...directions, intro: "Erst ↑ → dann ↓: ↑ → ↓" }, rulesRegistry), []);
+  assert.deepEqual(hiddenCodes(withLock({ kind: "colors", code: "RGB" }), rulesRegistry), []);
 });
 
 test("a code in a text that a puzzle reveals counts as found (M63)", () => {
   const data = withLock({ code: "Sesam" });
-  assert.deepEqual(hiddenCodes(data), ["safe"]);
+  assert.deepEqual(hiddenCodes(data, rulesRegistry), ["safe"]);
   const cipher = { format: 1 as const, type: "cipher", typeVersion: 1, meta: { title: "x", createdAt: "" }, data: { text: "Das Wort heißt SESAM.", kind: "shift", key: "", given: "" } };
-  assert.deepEqual(hiddenCodes({ ...data, puzzles: [...data.puzzles, { ...data.puzzles[0]!, doc: cipher }] }), []);
+  assert.deepEqual(hiddenCodes({ ...data, puzzles: [...data.puzzles, { ...data.puzzles[0]!, doc: cipher }] }, rulesRegistry), []);
 });

@@ -96,7 +96,7 @@ function enterRoute(route: Route, mode: Mode | null) {
       void openShared(route);
       break;
     case "new":
-      newEditor(route.type);
+      void newEditor(route);
       break;
     case "edit":
       void openEditor(route);

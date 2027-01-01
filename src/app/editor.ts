@@ -8,17 +8,27 @@ import type { Route } from "../core/router.ts";
 import { newPuzzleId } from "../core/storage.ts";
 import type { AnyPuzzleType, PuzzleDocument, SolveResult } from "../core/types.ts";
 import { language, t } from "../i18n/t.ts";
-import { registry } from "../puzzles/index.ts";
+import { registry, typeLoader } from "../puzzles/index.ts";
 import { fail, isCurrent, now, patch, storage, store } from "./context.ts";
 import { editorChanged } from "./saving.ts";
+import { TYPE_UNAVAILABLE, isTypeNotLoaded } from "./share.ts";
 import type { EditorState } from "./state.ts";
+import { loadTypesOf } from "./type-loading.ts";
 
 const SOLVE_LIMITS = { maxNodes: 200_000 };
 const SOLVE_DELAY_MS = 250;
 
-export function newEditor(typeId: string) {
-  const type = registry.get(typeId);
-  if (!type) return patch({ error: { text: "unknownType" } });
+export async function newEditor(route: Route & { name: "new" }) {
+  patch({ pending: true });
+  let type: AnyPuzzleType | undefined;
+  try {
+    type = (await typeLoader.load(route.type))?.type;
+  } catch (error) {
+    console.warn(error);
+    return fail(route, TYPE_UNAVAILABLE);
+  }
+  if (!isCurrent(route)) return;
+  if (!type) return fail(route, { text: "unknownType" });
   const editor: EditorState = {
     id: newPuzzleId(),
     createdAt: now(),
@@ -29,7 +39,7 @@ export function newEditor(typeId: string) {
     session: editing.createEditorSession(type.createDefault(), t("untitled")),
     verifiedData: undefined,
   };
-  patch({ editor });
+  patch({ pending: false, editor });
   scheduleSolve();
 }
 
@@ -40,6 +50,8 @@ export async function openEditor(route: Route & { name: "edit" }) {
   const record = await (await storage).getPuzzle(route.id);
   if (!isCurrent(route)) return;
   if (!record) return fail(route, { text: "puzzleNotFound" });
+  await loadTypesOf([record.doc]);
+  if (!isCurrent(route)) return;
   try {
     const { type, doc } = loadDocument(record.doc, registry, { draft: true });
     const editor: EditorState = {
@@ -57,7 +69,7 @@ export async function openEditor(route: Route & { name: "edit" }) {
     scheduleSolve();
   } catch (error) {
     console.warn(error);
-    fail(route, { text: "puzzleBroken" });
+    fail(route, isTypeNotLoaded(error) ? TYPE_UNAVAILABLE : { text: "puzzleBroken" });
   }
 }
 

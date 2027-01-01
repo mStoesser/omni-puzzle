@@ -3,12 +3,13 @@ import { MODERATION_LIMIT } from "../../core/moderation.ts";
 import type { PlannedDay } from "../../core/daily.ts";
 import type { ModerationItem } from "../../core/moderation.ts";
 import { loadDocument } from "../../core/document.ts";
-import type { Registry } from "../../core/registry.ts";
 import { locale, t, tn } from "../../i18n/t.ts";
 import { backHeader } from "../components/ui.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { REASON_TEXT } from "../components/report-dialog.ts";
 import { formatDay } from "../time.ts";
+import { registry, typeLoader } from "../../puzzles/index.ts";
+import type { TypeInfos } from "../../puzzles/index.ts";
 
 export type ModerationViewModel = {
   status: "loading" | "idle" | "error";
@@ -44,10 +45,10 @@ export type ModerationViewActions = {
 
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale());
 
-export function moderationView(model: ModerationViewModel, registry: Registry, actions: ModerationViewActions) {
+export function moderationView(model: ModerationViewModel, types: TypeInfos, actions: ModerationViewActions) {
   return html`
     ${backHeader("#/account", t("moderation"))}
-    ${dailyPlan(model.plan, registry, actions)}
+    ${dailyPlan(model.plan, types, actions)}
     <h2>${t("moderationQueue")}</h2>
     <p>${t("moderationIntro")}</p>
     ${model.message
@@ -60,14 +61,14 @@ export function moderationView(model: ModerationViewModel, registry: Registry, a
       : model.items.length === 0 && model.status === "idle"
         ? html`<p>${t("moderationEmpty")}</p>`
         : html`<ul class="publication-list">
-            ${model.items.map((item) => moderationItem(item, model, registry, actions))}
+            ${model.items.map((item) => moderationItem(item, model, types, actions))}
           </ul>
           ${model.items.length >= MODERATION_LIMIT ? html`<p class="hint">${t("moderationLimit", { limit: MODERATION_LIMIT })}</p>` : nothing}`}
   `;
 }
 
-function moderationItem(item: ModerationItem, model: ModerationViewModel, registry: Registry, actions: ModerationViewActions) {
-  const type = registry.get(item.type);
+function moderationItem(item: ModerationItem, model: ModerationViewModel, types: TypeInfos, actions: ModerationViewActions) {
+  const type = types.get(item.type);
   const { author } = item;
   const { busy } = model;
   return html`<li class="publication">
@@ -85,7 +86,7 @@ function moderationItem(item: ModerationItem, model: ModerationViewModel, regist
       ${t("moderationAuthor", { author: author?.username ?? t("galleryByUnknown") })}
       ${author?.banned ? html` · <strong>${t("moderationAuthorBanned")}</strong>` : nothing}
     </p>
-    ${images(item, registry, actions)}
+    ${images(item, actions)}
     ${item.reports.length === 0
       ? nothing
       : html`<ul class="moderation-reports">
@@ -127,7 +128,7 @@ function moderationItem(item: ModerationItem, model: ModerationViewModel, regist
   </li>`;
 }
 
-function dailyPlan(plan: DailyPlanModel, registry: Registry, actions: ModerationViewActions) {
+function dailyPlan(plan: DailyPlanModel, types: TypeInfos, actions: ModerationViewActions) {
   const today = plan.days[0]?.day ?? null;
   return html`<section class="box daily-plan" aria-labelledby="daily-plan-title">
     <h2 id="daily-plan-title">${t("dailyPlanTitle")}</h2>
@@ -142,7 +143,7 @@ function dailyPlan(plan: DailyPlanModel, registry: Registry, actions: Moderation
       : plan.days.length === 0
         ? nothing
         : html`<ol class="daily-plan-list">
-              ${plan.days.map((entry) => planRow(entry, entry.day === today, plan.busy, registry, actions))}
+              ${plan.days.map((entry) => planRow(entry, entry.day === today, plan.busy, types, actions))}
             </ol>
             <form class="daily-plan-form" @submit=${async (e: SubmitEvent) => {
               e.preventDefault();
@@ -168,9 +169,9 @@ function dailyPlan(plan: DailyPlanModel, registry: Registry, actions: Moderation
   </section>`;
 }
 
-function planRow(entry: PlannedDay, isToday: boolean, busy: boolean, registry: Registry, actions: ModerationViewActions) {
+function planRow(entry: PlannedDay, isToday: boolean, busy: boolean, types: TypeInfos, actions: ModerationViewActions) {
   const { puzzle } = entry;
-  const type = puzzle ? registry.get(puzzle.type) : undefined;
+  const type = puzzle ? types.get(puzzle.type) : undefined;
   return html`<li class="daily-plan-row ${isToday ? "today" : ""}">
     <span class="daily-plan-day">${formatDay(entry.day)}${isToday ? html` <strong>${t("dailyPlanToday")}</strong>` : nothing}</span>
     <span class="daily-plan-puzzle">
@@ -191,8 +192,9 @@ function planRow(entry: PlannedDay, isToday: boolean, busy: boolean, registry: R
 }
 
 /** Thumbnails of the puzzle's pictures, so moderators see them without playing. */
-function images(item: ModerationItem, registry: Registry, actions: ModerationViewActions) {
+function images(item: ModerationItem, actions: ModerationViewActions) {
   if (item.kind !== "puzzle") return nothing;
+  if (!typeLoader.want(item.type)) return nothing; // drawn again once it is loaded
   let keys: string[] = [];
   try {
     const { type, doc } = loadDocument(item.doc, registry);

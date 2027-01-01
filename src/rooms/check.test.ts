@@ -9,7 +9,7 @@ const example = () => structuredClone(escapeRoomExamples[0]!.doc) as any;
 const check = (change: (doc: any) => void = () => {}) => {
   const doc = example();
   change(doc);
-  return checkEscapeRoom(loadEscapeRoom(doc, rulesRegistry).data);
+  return checkEscapeRoom(loadEscapeRoom(doc, rulesRegistry).data, rulesRegistry);
 };
 const codes = (result: ReturnType<typeof check>) => result.problems.map((p) => (p.id ? `${p.code}:${p.id}` : p.code));
 
@@ -109,7 +109,7 @@ test("the reduced search still finds unwinnable rooms and branches on switches t
 
 test("the search stops at a limit and then claims nothing about reachability", () => {
   const doc = loadEscapeRoom(example(), rulesRegistry);
-  const result = checkEscapeRoom(doc.data, { maxStates: 2 });
+  const result = checkEscapeRoom(doc.data, rulesRegistry, { maxStates: 2 });
   assert.equal(result.status, "aborted");
   assert.deepEqual(result.problems, [{ code: "aborted" }]);
 });

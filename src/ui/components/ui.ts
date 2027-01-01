@@ -1,7 +1,7 @@
 import { html, nothing } from "lit-html";
 import type { TemplateResult } from "lit-html";
 import { ref } from "lit-html/directives/ref.js";
-import type { AnyPuzzleType, PuzzleLang } from "../../core/types.ts";
+import type { PuzzleTypeInfo, PuzzleLang } from "../../core/types.ts";
 import { LANG_NAMES, t } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
 import { ICONS, icon, iconSvg } from "../icons.ts";
@@ -11,19 +11,19 @@ import { showModal } from "./dialog.ts";
 // Shared building blocks of the app shell (design spec, section 3). Styling lives in styles.css.
 
 /** Style attribute with the type color for both themes; `.typed` elements pick the matching one. */
-export function typeVars(type: AnyPuzzleType | undefined): string {
+export function typeVars(type: PuzzleTypeInfo | undefined): string {
   return type ? `--type-d:${type.color.dark};--type-l:${type.color.light}` : "";
 }
 
 /** Icon tile in the type tint (44 px by default). */
-export function typeTile(type: AnyPuzzleType | undefined, size: "md" | "sm" = "md") {
+export function typeTile(type: PuzzleTypeInfo | undefined, size: "md" | "sm" = "md") {
   return html`<span class="type-tile-icon typed ${size}" style=${typeVars(type)}>
     ${iconSvg(type?.icon ?? ICONS.puzzle, size === "md" ? 22 : 16)}
   </span>`;
 }
 
 /** Pill with the type name in its color; `extra` is appended after a middle dot (e.g. a level). */
-export function typeBadge(type: AnyPuzzleType | undefined, fallbackName: string, withIcon = true) {
+export function typeBadge(type: PuzzleTypeInfo | undefined, fallbackName: string, withIcon = true) {
   return html`<span class="badge badge-type typed" style=${typeVars(type)}>
     ${withIcon ? iconSvg(type?.icon ?? ICONS.puzzle, 14) : nothing}${type ? t(type.name) : fallbackName}
   </span>`;
@@ -116,7 +116,7 @@ function segmentKey<V extends string>(e: KeyboardEvent, options: readonly Segmen
 }
 
 /** Filter chip; `type` adds the colored dot of a puzzle type. */
-export function chip(label: string, pressed: boolean, onClick: () => void, type?: AnyPuzzleType) {
+export function chip(label: string, pressed: boolean, onClick: () => void, type?: PuzzleTypeInfo) {
   return html`<button class="chip ${type ? "typed" : ""}" style=${typeVars(type)} aria-pressed=${pressed ? "true" : "false"} @click=${onClick}>
     ${type ? html`<span class="chip-dot" aria-hidden="true"></span>` : nothing}${label}
   </button>`;
