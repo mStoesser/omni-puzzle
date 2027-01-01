@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { KlotskiData, KlotskiMove, KlotskiState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { klotskiRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const klotski: PuzzleType<KlotskiData, KlotskiState, KlotskiMove> = {
   ...klotskiRules,
@@ -15,6 +16,7 @@ export const klotski: PuzzleType<KlotskiData, KlotskiState, KlotskiMove> = {
   color: { dark: "#D9AE7E", light: "#8A5A2B" },
   problems,
   themeParts: { board: "klPartBoard", line: "klPartLine", piece: "klPartPiece", accent: "klPartAccent", target: "klPartTarget" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

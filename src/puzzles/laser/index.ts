@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { LaserData, LaserMove, LaserState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { laserRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const laser: PuzzleType<LaserData, LaserState, LaserMove> = {
   ...laserRules,
@@ -14,6 +15,7 @@ export const laser: PuzzleType<LaserData, LaserState, LaserMove> = {
   color: { dark: "#4FD8E8", light: "#0E7C8C" },
   problems,
   themeParts: { board: "lsPartBoard", line: "lsPartLine", wall: "lsPartWall", figure: "lsPartFigure", piece: "lsPartPiece", target: "lsPartTarget", done: "lsPartDone", fixed: "lsPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

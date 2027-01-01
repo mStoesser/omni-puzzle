@@ -260,6 +260,7 @@ Sie gilt für M17–M22 zusätzlich zu den dort genannten Punkten:
   `editor.ts`, `examples.ts`; Logik, Solver und Editor-Funktionen vollständig mit `node --test` getestet.
 - Registrierung in `src/puzzles/index.ts` und `src/puzzles/rules.ts`; `levels` (Zuggrenzen leicht/mittel) an den Beispielen kalibriert.
 - Linien-Symbol, Typfarbe (dunkel/hell, Kontrast geprüft), Name und Beschreibung in `i18n/de.ts`.
+- Seit M84/M85: `group` und eine Spielerklärung in `tutorial.ts` (ein Test löst sie in beiden Sprachen).
 - Tastaturbedienung, ARIA-Labels, `describe(x, y)` im Editor, `prefers-reduced-motion`.
 - Größenlimits in `validate`; Solver-Laufzeit gegen das Server-Limit (40 000 Knoten, 2 s CPU) gemessen.
 - 3–5 Beispielrätsel mit bekannter minimaler Zugzahl.
@@ -1615,7 +1616,10 @@ Die Startseite zeigte alle Typen in einem ungeordneten Raster, ebenso „Neu bau
 - [ ] Dein Test: Desktop und Handy.
 
 ### M85 – Spielerklärung pro Typ
-- [ ] Mini-Brett zum Ausprobieren in 2–3 Schritten beim ersten Start eines Typs, überspringbar, später über das Menü abrufbar.
+- [x] Mini-Brett zum Ausprobieren in 2–3 Schritten beim ersten Start eines Typs, überspringbar, später über das Menü abrufbar.
+  (Alle 33 Typen, je zwei Schritte: erst die Bedienung, dann die wichtigste Regel. „Zeig’s mir“ macht den nächsten Zug.
+  Wer einen Typ schon gespielt hat, bekommt sie nicht von selbst; auch nicht im Vollbild, im Escape-Modus, beim
+  Probespiel und in Escape-Räumen.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M86 – Typen bei Bedarf laden

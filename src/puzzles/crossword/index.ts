@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { CrosswordData, CrosswordMove, CrosswordState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { crosswordRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const crossword: PuzzleType<CrosswordData, CrosswordState, CrosswordMove> = {
   ...crosswordRules,
@@ -16,6 +17,7 @@ export const crossword: PuzzleType<CrosswordData, CrosswordState, CrosswordMove>
   controls: { moves: false },
   problems,
   themeParts: { board: "cwPartBoard", line: "cwPartLine", wall: "cwPartWall", figure: "cwPartFigure", accent: "cwPartAccent", target: "cwPartTarget" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

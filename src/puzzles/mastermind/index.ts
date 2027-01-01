@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { MastermindData, MastermindMove, MastermindState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { mastermindRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const mastermind: PuzzleType<MastermindData, MastermindState, MastermindMove> = {
   ...mastermindRules,
@@ -16,6 +17,7 @@ export const mastermind: PuzzleType<MastermindData, MastermindState, MastermindM
   controls: { moves: false },
   problems,
   themeParts: { board: "eiPartBoard", line: "eiPartLine", figure: "mmPartFigure", accent: "mmPartAccent", fixed: "eiPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

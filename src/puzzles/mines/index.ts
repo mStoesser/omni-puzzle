@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { MinesData, MinesMove, MinesState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { minesRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const mines: PuzzleType<MinesData, MinesState, MinesMove> = {
   ...minesRules,
@@ -16,6 +17,7 @@ export const mines: PuzzleType<MinesData, MinesState, MinesMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "mnPartBoard", line: "mnPartLine", wall: "mnPartWall", figure: "mnPartFigure", piece: "mnPartPiece", fixed: "mnPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

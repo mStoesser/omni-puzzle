@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { NonogramData, NonogramMove, NonogramState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { nonogramRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const nonogram: PuzzleType<NonogramData, NonogramState, NonogramMove> = {
   ...nonogramRules,
@@ -16,6 +17,7 @@ export const nonogram: PuzzleType<NonogramData, NonogramState, NonogramMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "ngPartBoard", line: "ngPartLine", piece: "ngPartPiece", done: "ngPartDone" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

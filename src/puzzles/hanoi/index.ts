@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { HanoiData, HanoiMove, HanoiState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { hanoiRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const hanoi: PuzzleType<HanoiData, HanoiState, HanoiMove> = {
   ...hanoiRules,
@@ -15,6 +16,7 @@ export const hanoi: PuzzleType<HanoiData, HanoiState, HanoiMove> = {
   color: { dark: "#E5B08A", light: "#96552A" },
   problems,
   themeParts: { board: "hnPartBoard", wall: "hnPartWall", piece: "hnPartPiece" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

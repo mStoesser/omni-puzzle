@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { KenKenData, KenKenMove, KenKenState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { kenkenRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const kenken: PuzzleType<KenKenData, KenKenState, KenKenMove> = {
   ...kenkenRules,
@@ -16,6 +17,7 @@ export const kenken: PuzzleType<KenKenData, KenKenState, KenKenMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "sdPartBoard", line: "sdPartLine", piece: "kePartPiece", figure: "sdPartFigure", fixed: "kePartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

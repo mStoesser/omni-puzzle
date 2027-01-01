@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { IceData, IceMove, IceState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { iceRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const ice: PuzzleType<IceData, IceState, IceMove> = {
   ...iceRules,
@@ -15,6 +16,7 @@ export const ice: PuzzleType<IceData, IceState, IceMove> = {
   color: { dark: "#7DB4FF", light: "#2F62C8" },
   problems,
   themeParts: { board: "icePartBoard", line: "icePartLine", wall: "icePartWall", figure: "icePartFigure", accent: "icePartAccent", target: "icePartTarget", done: "icePartDone" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

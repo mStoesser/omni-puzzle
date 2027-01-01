@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { WordSearchData, WordSearchMove, WordSearchState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { wordSearchRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const wordSearch: PuzzleType<WordSearchData, WordSearchState, WordSearchMove> = {
   ...wordSearchRules,
@@ -16,6 +17,7 @@ export const wordSearch: PuzzleType<WordSearchData, WordSearchState, WordSearchM
   controls: { moves: false },
   problems,
   themeParts: { board: "wfPartBoard", figure: "wfPartFigure", accent: "wfPartAccent" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

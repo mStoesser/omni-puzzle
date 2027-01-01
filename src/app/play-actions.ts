@@ -18,6 +18,7 @@ import { updateSession } from "./play.ts";
 import { openReport, rate, reportActions, toggleLike } from "./published.ts";
 import { save } from "./saving.ts";
 import { openPlayShare } from "./share.ts";
+import { openTutorial } from "./tutorial.ts";
 
 export const playActions = {
   dispatch: (move: unknown) => {
@@ -42,6 +43,7 @@ export const playActions = {
   openReport,
   openShortcuts: () => patch({ shortcuts: true }),
   openShare: () => void openPlayShare(),
+  openTutorial,
   // M41: full screen gets its own history entry, so the back gesture leaves it instead of the puzzle.
   enterFull: () => {
     const { route, play, mode } = store.get();

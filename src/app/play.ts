@@ -22,6 +22,7 @@ import { afterAttemptChange, continueAttempt } from "./resume.ts";
 import { editorChanged, save } from "./saving.ts";
 import { linkError } from "./share.ts";
 import type { AppState } from "./state.ts";
+import { offerTutorial } from "./tutorial.ts";
 import { rememberPlayedType } from "./type-prefs.ts";
 
 export async function openPlay(route: Route & { name: "play" }) {
@@ -128,7 +129,7 @@ export function startPlay(
   if (extra.backHref !== undefined) play.backHref = extra.backHref;
   if (extra.daily !== undefined) play.daily = extra.daily;
   patch({ pending: false, play });
-  void continueAttempt();
+  void continueAttempt().then(offerTutorial);
   return true;
 }
 
@@ -204,7 +205,7 @@ function ensureTicking(timer: PlayViewModel["timer"]) {
 /** The time pauses while the page is hidden (other tab, app in the background, screen off). */
 export function onVisibility() {
   store.set((state) => {
-    if (!state.play) return state;
+    if (!state.play || state.tutorial) return state; // M85: paused behind the tutorial
     const at = performance.now();
     const timer =
       document.visibilityState === "hidden" ? pauseTimer(state.play.timer, at) : state.play.session.solved ? state.play.timer : resumeTimer(state.play.timer, at);

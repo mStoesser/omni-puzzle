@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { SlidingData, SlidingMove, SlidingState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { slidingRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const sliding: PuzzleType<SlidingData, SlidingState, SlidingMove> = {
   ...slidingRules,
@@ -15,6 +16,7 @@ export const sliding: PuzzleType<SlidingData, SlidingState, SlidingMove> = {
   color: { dark: "#C7A0D8", light: "#7C4A92" },
   problems,
   themeParts: { board: "slPartBoard", line: "slPartLine", piece: "slPartPiece" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

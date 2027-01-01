@@ -3,6 +3,7 @@ import type { MessageKey } from "../i18n/t.ts";
 import type { IconRole } from "./icon-catalog.ts";
 import type { Level } from "./difficulty.ts";
 import type { PuzzleGroup } from "./puzzle-groups.ts";
+import type { Tutorial } from "./tutorial.ts";
 import type { FixedColor, PuzzleTheme, ThemeRole } from "./puzzle-theme.ts";
 
 /** Language of a puzzle's texts (M28); also what the gallery filters by. */
@@ -167,6 +168,12 @@ export type PuzzleType<D, S, M> = PuzzleRules<D, S, M> & {
    * warnings; "fixed" names the colors of the rules (themeFixed). Every role in themeRoles needs a name.
    */
   themeParts?: Partial<Record<ThemeRole | "fixed", MessageKey>>;
+
+  /**
+   * M85: how the type is played, on a tiny puzzle with two or three steps (core/tutorial.ts). `lang` for puzzles made of
+   * words; the others ignore it.
+   */
+  tutorial(lang: PuzzleLang): Tutorial<D, M>;
 
   renderPlay(ctx: PlayContext<D, S, M>): TemplateResult;
   renderEditor(ctx: EditorContext<D>): TemplateResult;

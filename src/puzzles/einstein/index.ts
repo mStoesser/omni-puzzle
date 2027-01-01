@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { EinsteinData, EinsteinMove, EinsteinState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { einsteinRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const einstein: PuzzleType<EinsteinData, EinsteinState, EinsteinMove> = {
   ...einsteinRules,
@@ -16,6 +17,7 @@ export const einstein: PuzzleType<EinsteinData, EinsteinState, EinsteinMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "eiPartBoard", line: "eiPartLine", figure: "eiPartFigure", accent: "eiPartAccent", fixed: "eiPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

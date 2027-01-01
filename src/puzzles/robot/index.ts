@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { RobotData, RobotMove, RobotState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { robotRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const robot: PuzzleType<RobotData, RobotState, RobotMove> = {
   ...robotRules,
@@ -15,6 +16,7 @@ export const robot: PuzzleType<RobotData, RobotState, RobotMove> = {
   color: { dark: "#A9C7D9", light: "#3D6478" },
   problems,
   themeParts: { board: "rbPartBoard", line: "rbPartLine", wall: "rbPartWall", figure: "rbPartFigure", accent: "rbPartAccent", target: "rbPartTarget", done: "rbPartDone" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { LoopData, LoopMove, LoopState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { loopRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const loop: PuzzleType<LoopData, LoopState, LoopMove> = {
   ...loopRules,
@@ -16,6 +17,7 @@ export const loop: PuzzleType<LoopData, LoopState, LoopMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "lpPartBoard", line: "lpPartLine", figure: "lpPartFigure", piece: "lpPartPiece", fixed: "lpPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

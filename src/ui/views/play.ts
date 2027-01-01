@@ -119,6 +119,7 @@ export type PlayViewActions = {
   rate(value: number): void;
   openReport(): void;
   openShortcuts(): void;
+  openTutorial(): void;
   openShare(): void;
   enterFull(): void;
   exitFull(): void;
@@ -277,6 +278,9 @@ function standardHull(model: PlayViewModel, stats: PlayStats, actions: PlayViewA
         <section class="play-how">
           <h2 class="desktop-only">${t("playHow")}</h2>
           <p class="play-hint">${t(type.description)}</p>
+          ${model.origin === "test"
+            ? nothing
+            : html`<button class="secondary compact play-tutorial desktop-only" @click=${actions.openTutorial}>${icon("info", 18)}${t("tutorialTry")}</button>`}
         </section>
         ${model.published ? publishedInfo(model.published, best !== null || session.solved, actions) : nothing}
         ${model.published?.leaderboard ? leaderboardSection(model.published.leaderboard, model.published.viewer ?? "signed-out", actions.leaderboard) : nothing}
@@ -329,6 +333,7 @@ function levelBox(levels: readonly PlayLevel[]) {
 function menuItems(model: PlayViewModel, actions: PlayViewActions): MenuItem[] {
   const items: MenuItem[] = [];
   if (model.origin !== "test") items.push({ icon: "maximize", text: t("fullscreen"), onClick: actions.enterFull });
+  if (model.origin !== "test") items.push({ icon: "info", text: t("tutorialOpen"), onClick: actions.openTutorial });
   if (model.shareable) items.push({ icon: "share", text: t("share"), onClick: actions.openShare });
   if (model.origin === "example" || model.origin === "shared" || model.origin === "published") {
     items.push({ icon: "pencil", text: t("remix"), onClick: actions.copyToLibrary });

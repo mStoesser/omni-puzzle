@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { OneStrokeData, OneStrokeMove, OneStrokeState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { onestrokeRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const onestroke: PuzzleType<OneStrokeData, OneStrokeState, OneStrokeMove> = {
   ...onestrokeRules,
@@ -16,6 +17,7 @@ export const onestroke: PuzzleType<OneStrokeData, OneStrokeState, OneStrokeMove>
   controls: { moves: false },
   problems,
   themeParts: { board: "osPartBoard", line: "osPartLine", figure: "osPartFigure", piece: "osPartPiece" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

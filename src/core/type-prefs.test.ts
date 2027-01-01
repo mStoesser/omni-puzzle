@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NO_TYPE_PREFS, addRecent, ownTypes, parseTypePrefs, toggleFavorite } from "./type-prefs.ts";
+import { NO_TYPE_PREFS, addLearned, addRecent, ownTypes, parseTypePrefs, toggleFavorite } from "./type-prefs.ts";
 
 test("parseTypePrefs keeps valid ids and drops the rest", () => {
-  const prefs = { favorites: ["laser", "ice"], recent: ["quiz"] };
+  const prefs = { favorites: ["laser", "ice"], recent: ["quiz"], learned: ["quiz", "flow"] };
   assert.deepEqual(parseTypePrefs(JSON.stringify(prefs)), prefs);
-  assert.deepEqual(parseTypePrefs('{"favorites":["laser","laser",3,"<b>"],"recent":"ice"}'), { favorites: ["laser"], recent: [] });
+  assert.deepEqual(parseTypePrefs('{"favorites":["laser","laser",3,"<b>"],"recent":"ice"}'), { favorites: ["laser"], recent: [], learned: [] });
   for (const raw of [null, "", "{", "null", "3", "[]"]) assert.deepEqual(parseTypePrefs(raw), NO_TYPE_PREFS, String(raw));
 });
 
@@ -27,7 +27,14 @@ test("addRecent moves a type to the front and forgets the oldest", () => {
 
 test("ownTypes lists favorites first, then four recent types, without doubles and unknown types", () => {
   const types = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id }));
-  const own = ownTypes({ favorites: ["c", "gone"], recent: ["gone", "a", "c", "b", "d", "e", "f"] }, types);
+  const own = ownTypes({ favorites: ["c", "gone"], recent: ["gone", "a", "c", "b", "d", "e", "f"], learned: [] }, types);
   assert.deepEqual(own.map((x) => x.type.id + (x.favorite ? "*" : "")), ["c*", "a", "b", "d", "e"]);
   assert.deepEqual(ownTypes(NO_TYPE_PREFS, types), []);
+});
+
+test("a played type counts as learned, also in prefs stored before the tutorials", () => {
+  assert.deepEqual(parseTypePrefs('{"favorites":[],"recent":["ice"]}').learned, ["ice"]);
+  assert.deepEqual(addRecent(NO_TYPE_PREFS, "laser").learned, ["laser"]);
+  const once = addLearned(NO_TYPE_PREFS, "flow");
+  assert.equal(addLearned(once, "flow"), once);
 });

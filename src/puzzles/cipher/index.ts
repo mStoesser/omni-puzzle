@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { CipherData, CipherMove, CipherState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { cipherRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const cipher: PuzzleType<CipherData, CipherState, CipherMove> = {
   ...cipherRules,
@@ -16,6 +17,7 @@ export const cipher: PuzzleType<CipherData, CipherState, CipherMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "cfPartBoard", line: "cfPartLine", piece: "cfPartPiece", figure: "cfPartFigure" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

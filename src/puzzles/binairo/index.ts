@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { BinairoData, BinairoMove, BinairoState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { binairoRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const binairo: PuzzleType<BinairoData, BinairoState, BinairoMove> = {
   ...binairoRules,
@@ -16,6 +17,7 @@ export const binairo: PuzzleType<BinairoData, BinairoState, BinairoMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "bnPartBoard", line: "bnPartLine", wall: "bnPartWall", figure: "bnPartFigure", accent: "bnPartAccent", fixed: "bnPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

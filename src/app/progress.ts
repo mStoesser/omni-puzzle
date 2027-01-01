@@ -9,7 +9,7 @@ export function isSolved(contentKey: string) {
   return store.get().progress.get(contentKey)?.solved === true;
 }
 
-export async function loadProgress() {
+async function loadProgress() {
   const records = await (await storage).listProgress();
   const keys = examples.map((e) => [e.id, progressKey(loadDocument(e.doc, registry).doc)] as const);
   store.set((state) => ({
@@ -19,3 +19,6 @@ export async function loadProgress() {
     exampleKeys: new Map(keys),
   }));
 }
+
+/** Loading starts with the app. */
+export const progressLoaded: Promise<void> = loadProgress().catch((error: unknown) => console.warn("progress", error));

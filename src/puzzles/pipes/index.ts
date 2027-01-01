@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { PipesData, PipesMove, PipesState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { pipesRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const pipes: PuzzleType<PipesData, PipesState, PipesMove> = {
   ...pipesRules,
@@ -15,6 +16,7 @@ export const pipes: PuzzleType<PipesData, PipesState, PipesMove> = {
   color: { dark: "#93A0FF", light: "#4152B8" },
   problems,
   themeParts: { board: "ppPartBoard", line: "ppPartLine", wall: "ppPartWall", figure: "ppPartFigure", piece: "ppPartPiece", done: "ppPartDone" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

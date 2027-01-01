@@ -29,6 +29,7 @@ export const counterType: PuzzleType<CounterData, number, 1 | -1> = {
   applyMove: (_data, state, move) => (state + move < 0 ? null : state + move),
   isSolved: (data, state) => state === data.target,
   themeRoles: ["board", "piece"],
+  tutorial: () => ({ data: { target: 3 }, steps: [{ text: "appTitle", moves: 1 }, { text: "appTitle" }], solution: [1] }),
   renderPlay: () => null as unknown as TemplateResult,
   renderEditor: () => null as unknown as TemplateResult,
 };

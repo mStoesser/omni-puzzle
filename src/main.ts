@@ -16,7 +16,6 @@ import { flushScoreQueue } from "./app/leaderboard.ts";
 import { loadSharedKeys } from "./app/library.ts";
 import { playActions } from "./app/play-actions.ts";
 import { onVisibility } from "./app/play.ts";
-import { loadProgress } from "./app/progress.ts";
 import { onRender, scheduleRender } from "./app/render-queue.ts";
 import { flushResume } from "./app/resume.ts";
 import { pollRound } from "./app/round.ts";
@@ -108,7 +107,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch((error: unknown) => console.warn("service worker", error));
 }
 
-void loadProgress();
 void loadSavedThemes();
 void loadSharedKeys();
 scheduleRender();

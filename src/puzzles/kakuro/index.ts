@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { KakuroData, KakuroMove, KakuroState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { kakuroRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const kakuro: PuzzleType<KakuroData, KakuroState, KakuroMove> = {
   ...kakuroRules,
@@ -16,6 +17,7 @@ export const kakuro: PuzzleType<KakuroData, KakuroState, KakuroMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "sdPartBoard", line: "sdPartLine", wall: "kaPartWall", piece: "sdPartPiece", figure: "sdPartFigure", fixed: "kePartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

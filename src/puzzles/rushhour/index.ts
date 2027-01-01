@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { RushHourData, RushHourMove, RushHourState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { rushHourRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const rushHour: PuzzleType<RushHourData, RushHourState, RushHourMove> = {
   ...rushHourRules,
@@ -14,6 +15,7 @@ export const rushHour: PuzzleType<RushHourData, RushHourState, RushHourMove> = {
   color: { dark: "#FF8A66", light: "#C2410C" },
   problems,
   themeParts: { board: "rhPartBoard", line: "rhPartLine", piece: "rhPartPiece", accent: "rhPartAccent", target: "rhPartTarget" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

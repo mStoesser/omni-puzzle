@@ -59,6 +59,7 @@ export const store = createStore<AppState>({
   notice: null,
   storageNotice: null,
   play: null,
+  tutorial: null,
   editor: null,
   share: null,
   publish: null,

@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { SortingData, SortingMove, SortingState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { sortingRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const sorting: PuzzleType<SortingData, SortingState, SortingMove> = {
   ...sortingRules,
@@ -17,6 +18,7 @@ export const sorting: PuzzleType<SortingData, SortingState, SortingMove> = {
   controls: { undo: false },
   problems,
   themeParts: { board: "soPartBoard", line: "soPartLine", figure: "soPartFigure", accent: "soPartAccent", done: "soPartDone", fixed: "soPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

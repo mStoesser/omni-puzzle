@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { WaterData, WaterMove, WaterState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { watersortRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const watersort: PuzzleType<WaterData, WaterState, WaterMove> = {
   ...watersortRules,
@@ -15,6 +16,7 @@ export const watersort: PuzzleType<WaterData, WaterState, WaterMove> = {
   color: { dark: "#E8A6A0", light: "#9C4A45" },
   problems,
   themeParts: { board: "wsPartBoard", wall: "wsPartWall", fixed: "wsPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

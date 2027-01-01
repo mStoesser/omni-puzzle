@@ -9,6 +9,7 @@ import type { Resume } from "../core/resume.ts";
 import type { Mode, Route } from "../core/router.ts";
 import type { Solution } from "../core/solution.ts";
 import type { PuzzleGroup } from "../core/puzzle-groups.ts";
+import type { TutorialRun } from "../core/tutorial.ts";
 import type { TypePrefs } from "../core/type-prefs.ts";
 import type { SavedTheme } from "../core/saved-themes.ts";
 import type { ProgressRecord } from "../core/storage.ts";
@@ -143,6 +144,7 @@ export type AppState = {
   // The database is held by another app instance: stays on every page until resolved, since nothing loads or saves.
   storageNotice: "storageBlocked" | "storageOutdated" | null;
   play: PlayViewModel | null; // play route or test play from the editor
+  tutorial: TutorialRun | null; // M85: shown in place of `play`
   editor: EditorState | null; // kept while navigating, so undo history survives test play and back/forward
   share: ShareDialogModel | null;
   publish: PublishDialogModel | null;

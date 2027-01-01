@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { DifferencesData, DifferencesMove, DifferencesState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { differencesRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const differences: PuzzleType<DifferencesData, DifferencesState, DifferencesMove> = {
   ...differencesRules,
@@ -15,6 +16,7 @@ export const differences: PuzzleType<DifferencesData, DifferencesState, Differen
   color: { dark: "#C2C98F", light: "#666E2E" },
   problems,
   themeParts: { board: "dfPartBoard", line: "dfPartLine", wall: "dfPartWall", accent: "dfPartAccent", done: "dfPartDone", fixed: "dfPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

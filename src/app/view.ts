@@ -32,6 +32,7 @@ import { moderationView } from "../ui/views/moderation.ts";
 import { canHint, playView } from "../ui/views/play.ts";
 import type { PlayStats, Presentation } from "../ui/views/play.ts";
 import { privacyView } from "../ui/views/privacy.ts";
+import { tutorialView } from "../ui/views/tutorial.ts";
 import { roundJoinView } from "../ui/views/round-join.ts";
 import { accountActions, updateMailLanguage } from "./account.ts";
 import { chainEditorActions } from "./chain-editor.ts";
@@ -58,6 +59,7 @@ import { roundJoinActions } from "./round.ts";
 import { NO_PUBLISH, shareActions } from "./share.ts";
 import type { AppState } from "./state.ts";
 import { syncApi } from "./sync.ts";
+import { tutorialActions } from "./tutorial.ts";
 import { toggleFavoriteType } from "./type-prefs.ts";
 
 function view(state: AppState) {
@@ -130,6 +132,7 @@ function view(state: AppState) {
     case "published":
     case "daily": {
       if (!state.play) return messageView(t("puzzleNotFound"));
+      if (state.tutorial) return tutorialView(state.tutorial, editorImages, tutorialActions);
       const { published, daily } = state.play;
       let play = published
         ? {

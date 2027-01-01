@@ -255,6 +255,9 @@ type PuzzleType<D, S, M> = {
   // `from` (M53): ab diesem Zustand eines laufenden Versuchs statt vom Start, für Hinweise
   solve?(data: D, limits: { maxNodes: number }, from?: S): SolveResult<M>;
 
+  // --- Spielerklärung ---
+  tutorial(lang: PuzzleLang): Tutorial<D, M>;       // M85: winziges Rätsel mit 2–3 Schritten
+
   // --- Darstellung ---
   renderPlay(ctx: PlayContext<D, S, M>): TemplateResult;
   renderEditor(ctx: EditorContext<D>): TemplateResult;
@@ -2276,6 +2279,18 @@ sonst gingen dessen Spielstände verloren.
   Typen der Gruppe mit (`type=in.(…)`). Ein einzelner Typ hat Vorrang, seine Gruppe leitet die Ansicht ab.
 - **Deine Typen:** `core/type-prefs.ts`, im `localStorage` unter `knobelkiste-types`, nicht synchronisiert. Als gespielt
   gilt ein Typ ab dem ersten Zug (nicht beim Probespiel im Editor und nicht in Escape-Räumen).
+
+### Spielerklärung pro Typ (M85)
+
+- **Inhalt:** `src/puzzles/<typ>/tutorial.ts` liefert ein winziges Rätsel und zwei bis drei Schritte mit Text. Ein Schritt
+  endet nach `moves` Zügen, der letzte mit der Lösung. Typen ohne Solver geben `solution` an.
+- **Ablauf:** `core/tutorial.ts` (rein) spielt auf einer echten Session mit `renderPlay`. „Zeig’s mir“ fragt den Solver
+  nach dem nächsten Zug; aus einer Sackgasse beginnt es von vorn. Ein Test löst jede Erklärung in beiden Sprachen so und
+  prüft, dass jeder Schritt vorkommt.
+- **Anzeige:** `state.tutorial` steht anstelle der Spielansicht (`ui/views/tutorial.ts`), nie ist ein zweites Brett auf der
+  Seite. Das Rätsel dahinter behält Züge und Zeit, der Timer pausiert, Tastenkürzel ruhen.
+- **Von selbst** öffnet sie sich (`app/tutorial.ts`) nur, wenn der Typ auf diesem Gerät neu ist: nicht in `learned`
+  (`core/type-prefs.ts`; jeder Zug und jede geöffnete Erklärung trägt den Typ ein) und kein Beispiel gelöst.
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { FlowData, FlowMove, FlowState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { flowRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const flow: PuzzleType<FlowData, FlowState, FlowMove> = {
   ...flowRules,
@@ -14,6 +15,7 @@ export const flow: PuzzleType<FlowData, FlowState, FlowMove> = {
   color: { dark: "#5FE0B8", light: "#0B7A5B" },
   problems,
   themeParts: { board: "flPartBoard", line: "flPartLine", wall: "flPartWall", fixed: "flPartFixed" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

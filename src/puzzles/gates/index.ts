@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { GatesData, GatesMove, GatesState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { gatesRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const gates: PuzzleType<GatesData, GatesState, GatesMove> = {
   ...gatesRules,
@@ -15,6 +16,7 @@ export const gates: PuzzleType<GatesData, GatesState, GatesMove> = {
   color: { dark: "#F0A0D0", light: "#A03A7C" },
   problems,
   themeParts: { board: "gtPartBoard", line: "gtPartLine", wall: "gtPartWall", figure: "gtPartFigure", piece: "gtPartPiece", accent: "gtPartAccent", target: "gtPartTarget" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

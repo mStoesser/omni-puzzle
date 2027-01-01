@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { ShapesData, ShapesMove, ShapesState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { shapesRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const shapes: PuzzleType<ShapesData, ShapesState, ShapesMove> = {
   ...shapesRules,
@@ -16,6 +17,7 @@ export const shapes: PuzzleType<ShapesData, ShapesState, ShapesMove> = {
   controls: { moves: false },
   problems,
   themeParts: { board: "shPartBoard", line: "shPartLine", piece: "shPartPiece", accent: "shPartAccent" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,

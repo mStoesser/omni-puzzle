@@ -1,14 +1,16 @@
-// Favorite and recently played puzzle types (M84). Only on this device (localStorage), not synced. Pure.
+// Favorite and recently played puzzle types (M84), and those whose tutorial is not needed any more (M85). Only on this device (localStorage), not synced. Pure.
 
 export const TYPE_PREFS_KEY = "knobelkiste-types";
 
-/** `favorites` in the order they were added, `recent` newest first. Ids may belong to types this version lacks. */
-export type TypePrefs = { favorites: readonly string[]; recent: readonly string[] };
-export const NO_TYPE_PREFS: TypePrefs = { favorites: [], recent: [] };
+/** `favorites` in the order they were added, `recent` newest first, `learned`: played before or
+ * tutorial shown. Ids may belong to types this version lacks. */
+export type TypePrefs = { favorites: readonly string[]; recent: readonly string[]; learned: readonly string[] };
+export const NO_TYPE_PREFS: TypePrefs = { favorites: [], recent: [], learned: [] };
 
 /** More are stored than shown, so some are left when a recent type becomes a favorite. */
 const MAX_RECENT = 8;
 export const SHOWN_RECENT = 4;
+const MAX_LEARNED = 200;
 const MAX_FAVORITES = 100;
 const TYPE_ID = /^[a-z0-9-]{1,32}$/;
 
@@ -21,8 +23,9 @@ function ids(value: unknown, max: number): string[] {
 export function parseTypePrefs(raw: string | null): TypePrefs {
   if (raw === null) return NO_TYPE_PREFS;
   try {
-    const value = JSON.parse(raw) as { favorites?: unknown; recent?: unknown } | null;
-    return { favorites: ids(value?.favorites, MAX_FAVORITES), recent: ids(value?.recent, MAX_RECENT) };
+    const value = JSON.parse(raw) as { favorites?: unknown; recent?: unknown; learned?: unknown } | null;
+    const recent = ids(value?.recent, MAX_RECENT);
+    return { favorites: ids(value?.favorites, MAX_FAVORITES), recent, learned: ids([...recent, ...ids(value?.learned, MAX_LEARNED)], MAX_LEARNED) };
   } catch {
     return NO_TYPE_PREFS;
   }
@@ -36,7 +39,12 @@ export function toggleFavorite(prefs: TypePrefs, id: string): TypePrefs {
 /** Puts a played type first; the same object if it already is. */
 export function addRecent(prefs: TypePrefs, id: string): TypePrefs {
   if (prefs.recent[0] === id) return prefs;
-  return { ...prefs, recent: [id, ...prefs.recent.filter((x) => x !== id)].slice(0, MAX_RECENT) };
+  return { ...addLearned(prefs, id), recent: [id, ...prefs.recent.filter((x) => x !== id)].slice(0, MAX_RECENT) };
+}
+
+/** The tutorial of this type does not open by itself any more; the same object if it already did not. */
+export function addLearned(prefs: TypePrefs, id: string): TypePrefs {
+  return prefs.learned.includes(id) ? prefs : { ...prefs, learned: [...prefs.learned, id].slice(-MAX_LEARNED) };
 }
 
 /** The player's own row on the home page: favorites, then the last played other types. */

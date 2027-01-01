@@ -21,7 +21,7 @@ export function shortcutContext(state: AppState): ShortcutContext | null {
     if (!state.editor) return null;
     return state.play?.origin === "test" ? "test" : "editor";
   }
-  return state.play ? "play" : null;
+  return state.play && !state.tutorial ? "play" : null; // M85: the shortcuts belong to the puzzle behind a tutorial
 }
 
 export function overlayOpen(): boolean {
@@ -107,6 +107,7 @@ export function afterModeFocus(target: "board" | "button") {
 /** Changes when another puzzle starts playing (the data of a session stays the same across moves and restarts). */
 export function boardFocusKey(state: AppState): unknown {
   if (state.room?.puzzle) return state.room.puzzle.session.data; // a puzzle inside an escape room
+  if (state.tutorial) return state.tutorial.session.data;
   const context = shortcutContext(state);
   return (context === "play" || context === "test") && state.play ? state.play.session.data : null;
 }

@@ -4,6 +4,7 @@ import { problems, renderEditor } from "./editor.ts";
 import type { SokobanData, SokobanMove, SokobanState } from "./logic.ts";
 import { renderPlay, renderPreview } from "./render.ts";
 import { sokobanRules } from "./rules.ts";
+import { tutorial } from "./tutorial.ts";
 
 export const sokoban: PuzzleType<SokobanData, SokobanState, SokobanMove> = {
   ...sokobanRules,
@@ -15,6 +16,7 @@ export const sokoban: PuzzleType<SokobanData, SokobanState, SokobanMove> = {
   color: { dark: "#F48FB1", light: "#B83270" },
   problems,
   themeParts: { board: "skPartBoard", line: "skPartLine", wall: "skPartWall", figure: "skPartFigure", piece: "skPartPiece", target: "skPartTarget", done: "skPartDone" },
+  tutorial,
   renderPlay,
   renderEditor,
   renderPreview,
