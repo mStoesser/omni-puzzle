@@ -8,7 +8,7 @@
 // by the server, so wrong device clocks cannot skip changes), then pushes the local changes.
 import type { Api } from "./api.ts";
 import type { ImageType } from "./images.ts";
-import type { ProgressRecord, PuzzleRecord, RoomRecord, Storage } from "./storage.ts";
+import type { ProgressRecord, PuzzleKind, PuzzleRecord, RoomRecord, Storage } from "./storage.ts";
 import type { PuzzleDocument } from "./types.ts";
 
 /** Server limits, also checked by sync_push() in 0012_sync.sql and 0018_sync_rooms.sql. */
@@ -94,8 +94,19 @@ export function resolveRoom(local: RoomRecord | null, tombstone: Tombstone | nul
   return result.action === "delete" ? { action: "delete", tombstone: { ...result.tombstone, id: roomDirtyKey(remote.id) } } : result;
 }
 
-/** Solved anywhere counts; the best moves and, independently, the best time. */
+/** The record with the type and level (M88) from the first source that knows each of them. */
+export function withKind(record: ProgressRecord, ...sources: (PuzzleKind | undefined)[]): ProgressRecord {
+  const type = sources.find((s) => s?.type !== undefined)?.type;
+  const level = sources.find((s) => s?.level !== undefined)?.level;
+  return { ...record, ...(type !== undefined ? { type } : {}), ...(level !== undefined ? { level } : {}) };
+}
+
+/** Solved anywhere counts; the best moves and, independently, the best time. The server does not know type and level. */
 export function mergeProgress(a: ProgressRecord | undefined, b: ProgressRecord): ProgressRecord {
+  return withKind(mergeResults(a, b), a, b);
+}
+
+function mergeResults(a: ProgressRecord | undefined, b: ProgressRecord): ProgressRecord {
   if (!a || !a.solved) return b.solved || !a ? b : a;
   if (!b.solved) return a;
   const record: ProgressRecord = { key: b.key, solved: true, bestMoves: Math.min(a.bestMoves, b.bestMoves) };

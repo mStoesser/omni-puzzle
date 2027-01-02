@@ -63,6 +63,7 @@ test("formatRoute and parseRoute round-trip", () => {
     { name: "imprint" },
     { name: "privacy" },
     { name: "account" },
+    { name: "stats" },
     { name: "moderation" },
     { name: "daily" },
     { name: "gallery", filter: { view: "puzzles", group: null, type: null, level: null, lang: null, sort: "new", q: null } },

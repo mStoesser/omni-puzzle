@@ -21,6 +21,7 @@ import { flushRoomSave, openRoomEditor } from "./room-editor.ts";
 import { loadRoomStatus, openPublishedRoom, openRoom, openSharedRoom } from "./room-play.ts";
 import { openRound } from "./round.ts";
 import { flushSave } from "./saving.ts";
+import { openStats } from "./stats.ts";
 
 export function enterAddress({ route, mode }: Address) {
   const state = store.get();
@@ -86,6 +87,9 @@ function enterRoute(route: Route, mode: Mode | null) {
       patch({ author: null }); // the own page may change here
       void loadPublications();
       void loadLibrary(); // number of own puzzles
+      break;
+    case "stats":
+      void openStats();
       break;
     case "published":
       void openPublished(route);

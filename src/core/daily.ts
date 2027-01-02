@@ -60,6 +60,25 @@ export function streak(days: readonly string[], today: string): number {
   return count;
 }
 
+/** The longest run of days in a row, ever (M88). `days` in any order. */
+export function longestStreak(days: readonly string[]): number {
+  const solved = new Set(days);
+  let longest = 0;
+  for (const day of solved) {
+    if (solved.has(addDays(day, -1))) continue; // not the start of a run
+    let count = 1;
+    while (solved.has(addDays(day, count))) count++;
+    longest = Math.max(longest, count);
+  }
+  return longest;
+}
+
+/** All days whose puzzle the signed-in player solved (M88, my_daily_days() in 0020_daily_days.sql). */
+export async function fetchDailyDays(api: Api): Promise<string[]> {
+  const days = await api.rest<unknown>("rpc/my_daily_days", { body: {} });
+  return Array.isArray(days) ? days.filter(isDay) : [];
+}
+
 /**
  * What the home page shows. Signed in, the server's numbers count; a solution of today that is still on its way
  * (offline queue) is added, because the server's streak then ends yesterday. Signed out, the days solved on this

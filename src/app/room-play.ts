@@ -287,6 +287,8 @@ export function updateRoomSave(change: (save: RoomSave) => RoomSave) {
   }
   // M48: the saved game of a room (not of a round) is synced; a new scene alone is not sent.
   const synced = room.key.startsWith("room:") ? room.key.slice("room:".length) : null;
+  const wonInRound = !synced && save.progress.shared.won && !room.save.progress.shared.won;
+  if (wonInRound) void storage.then((s) => s.markRoomWon(rooms().roomContentKey(room.doc))).catch((error: unknown) => console.warn("room", error));
   void storage
     .then((s) => (synced ? s.putRoomSave(synced, save) : s.putMeta(room.key, save)))
     .then(() => synced && requestSync(SYNC_DELAY_MS))

@@ -110,6 +110,8 @@ export const store = createStore<AppState>({
   libraryRooms: null,
   roundJoin: null,
   roomStatus: new Map(),
+  accountDays: null,
+  wonRooms: 0,
   roomCardStatus: new Map(),
   libraryQuery: "",
 });

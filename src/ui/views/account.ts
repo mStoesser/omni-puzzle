@@ -117,6 +117,11 @@ export function accountView(model: AccountViewModel | null, actions: AccountActi
         : html`${message(model)} ${profileSettings(model, actions!)} ${syncSection(model, actions!)}`
       : nothing}
 
+    <p class="label settings-label">${t("statsSection")}</p>
+    <ul class="settings">
+      <li>${row({ href: "#/stats", text: t("statsTitle"), icon: "trophy" })}</li>
+    </ul>
+
     <p class="label settings-label" id="settings-look">${t("profileLook")}</p>
     ${segment(
       t("profileTheme"),

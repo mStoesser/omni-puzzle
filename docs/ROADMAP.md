@@ -1638,7 +1638,11 @@ Das Hauptpaket hat 600 kB (188 kB komprimiert) und wächst mit jedem Typ.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M88 – Statistik und Abzeichen
-- [ ] Gelöste Rätsel pro Typ und Stufe, Bestwerte, längste Serie und ein paar Abzeichen.
+- [x] Gelöste Rätsel pro Typ und Stufe, Bestwerte, längste Serie und ein paar Abzeichen.
+  (Eigene Seite `#/stats`, erreichbar über das Profil, auch ohne Konto. Bestwert ist die schnellste Lösung je Typ und
+  Stufe. Sechs Abzeichen mit Stufen; ein neues wird beim Lösen gemeldet. Datenschutztext ergänzt. Nebenbei: „Beitreten“
+  ragt in der Galerie auf dem Handy nicht mehr über den Rand.)
+- [ ] Migration `0020_daily_days.sql` auf dev und prod anwenden. Ohne sie zählen nur die Tage auf dem Gerät.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M89 – Zufallsrätsel „Endlos“

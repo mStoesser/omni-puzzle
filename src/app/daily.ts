@@ -13,6 +13,7 @@ import { openLeaderboard } from "./leaderboard.ts";
 import { startPlay } from "./play.ts";
 import { countPlayOnce, loadReaction, publishedInfoOf } from "./published.ts";
 import type { AppState } from "./state.ts";
+import { loadAccountDays } from "./stats.ts";
 
 /** Loads today's puzzle for the home card; a loaded one stays visible while reloading. */
 export async function loadDaily(): Promise<Daily | null> {
@@ -44,6 +45,7 @@ async function loadDailyPreview(id: string) {
 export async function openDaily(route: Route & { name: "daily" }) {
   if (!api) return fail(route, { text: "publishedUnavailable" });
   patch({ pending: true });
+  void loadAccountDays(); // for the streak badge
   try {
     const daily = await loadDaily();
     if (!isCurrent(route)) return;

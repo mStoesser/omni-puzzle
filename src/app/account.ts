@@ -25,6 +25,7 @@ import { openChainEditor } from "./chain-editor.ts";
 import { loadChainReport, setChain } from "./chains.ts";
 import { InputProblem, api, auth, patch, storage, store } from "./context.ts";
 import { loadDaily } from "./daily.ts";
+import { loadAccountDays } from "./stats.ts";
 import { flushScoreQueue, loadLeaderboard } from "./leaderboard.ts";
 import { loadPublishedKeys } from "./library.ts";
 import { loadReaction, setPublished } from "./published.ts";
@@ -122,7 +123,8 @@ export function onSession(session: Session | null) {
     void loadReaction();
     if (published.leaderboard) void loadLeaderboard(published.id); // "is me" depends on the user
   }
-  if (route.name === "home" || route.name === "daily") void loadDaily(); // solved and streak are the user's
+  if (route.name === "home" || route.name === "daily" || route.name === "stats") void loadDaily(); // solved and streak are the user's
+  if (route.name === "daily" || route.name === "stats") void loadAccountDays();
   if (user) void flushScoreQueue();
   // Signing out keeps the device's data; it stays with that account until another one signs in (ownerDecision).
   setSync({ status: "off", lastSync: null, error: null, rejected: 0, rejectedRooms: 0 });

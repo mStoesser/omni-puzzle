@@ -108,6 +108,7 @@ src/
     gallery.ts            # Galerie-Abfragen: Filter, Sortierung, Keyset-Pagination, Filter in der Route
     chains.ts             # Rätsel-Ketten: Laden, Fortschritt/Schlösser, Entwurf, Veröffentlichen (M24)
     scores.ts             # Ranglisten: Lösung nachspielen (auch in der Edge Function), laden, Warteschlange (M25)
+    stats.ts              # Statistik und Abzeichen aus dem Fortschritt berechnen (rein, M88)
     daily.ts, day.ts      # Rätsel des Tages: laden, Tagesrangliste, Serie, Planung; Kalendertage rechnen (M26)
     sync.ts               # Bibliothek, Fortschritt, Escape-Räume und Spielstände mit dem Konto abgleichen (M27, M48)
     difficulty.ts         # gemeinsame Schwierigkeitsskala 1–3 (aus minMoves bzw. Bewertungen)
@@ -1234,6 +1235,7 @@ URL: https://<host>/#/p/1.<code>      ("1." = Codec-Version)
 | `#/library` | eigene Rätsel (IndexedDB) |
 | `#/p/<code>` | geteiltes Rätsel spielen |
 | `#/a/<profilId>` | Autorenseite: alles Veröffentlichte eines Autors (M87) |
+| `#/stats` | Statistik und Abzeichen (M88) |
 | `#/new/<type>` | neues Rätsel im Editor |
 | `#/edit/<localId>` | eigenes Rätsel bearbeiten |
 | `#/play/<localId>` | eigenes Rätsel oder eingebautes Beispiel spielen |
@@ -2329,6 +2331,18 @@ Editor, Erklärung und Beispiele sind eine eigene Datei je Typ (`puzzle-<typ>-�
   Karte ab, der Name (`authorLink`) liegt als eigener Link darüber, mit 44 px hoher Tippfläche.
 - **Zurück:** `state.fromAuthor` merkt sich, ob man von einer Autorenseite kam; „Zurück“ führt aus Rätsel, Kette und Raum
   dann dorthin statt in die Galerie (`backToList`). Die Seite bleibt geladen, bis man das Profil öffnet.
+
+### Statistik und Abzeichen (M88)
+- **Nichts davon wird gespeichert:** `core/stats.ts` rechnet Zahlen und Abzeichen aus Fortschritt, Tagen mit gelöstem Rätsel des
+  Tages und gewonnenen Escape-Räumen. Keiner dieser Werte sinkt, also geht kein Abzeichen verloren. Damit das auch für
+  neu gestartete Räume gilt, bleibt beim Sieg die Marke `room-won:<Inhaltsschlüssel>` im Meta-Store.
+- **Typ und Stufe:** Ein Fortschrittseintrag kannte nur den Inhaltsschlüssel. Beim Lösen kommen jetzt `type` und `level` dazu
+  (optional, nur auf dem Gerät, nicht synchronisiert). Für ältere und synchronisierte Einträge sucht `app/stats.ts` beides in
+  den Beispielen (`level` im Beispiel-Index), den eigenen Rätseln und, nur angemeldet, in der Galerie. Was sich nicht
+  zuordnen lässt, zählt bei „gelöst“ mit und steht als Hinweis unter der Liste.
+- **Längste Serie:** `my_daily_days()` (`0020_daily_days.sql`) liefert angemeldeten Spielern ihre eigenen Tage. Fehlt die Funktion
+  oder das Netz, zählen die Tage auf dem Gerät.
+- **Neue Abzeichen:** `newBadges` vergleicht beim Lösen vorher und nachher; die Meldung steht im Gelöst-Fenster.
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

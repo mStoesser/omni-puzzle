@@ -5378,6 +5378,7 @@ input.mono {
 .round-join-row {
   display: flex;
   gap: var(--kk-space-2);
+  min-width: 0; /* in the grid of .field: the input's own width must not push the button out */
 }
 
 .round-join-row input {
@@ -5638,4 +5639,185 @@ input.mono {
   .tutorial-step {
     min-height: 0;
   }
+}
+
+/* ===== Statistics and badges (M88) ===== */
+.stats-page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stats-page + .hint {
+  margin-top: var(--kk-space-3);
+}
+
+@media (min-width: 600px) {
+  .stats-page {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.badge-list,
+.type-stats {
+  display: grid;
+  gap: var(--kk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .badge-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.badge-card {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-space-4);
+}
+
+.badge-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-card h3,
+.badge-card p,
+.type-stats h3 {
+  margin: 0;
+}
+
+.badge-card h3,
+.type-stats h3 {
+  font-size: 1rem;
+}
+
+.badge-medal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px dashed var(--control-border);
+  border-radius: 50%;
+  color: var(--kk-muted);
+}
+
+.earned .badge-medal {
+  border: 2px solid var(--kk-brand);
+  background: var(--kk-brand);
+  color: var(--kk-on-brand);
+}
+
+.badge-step,
+.badge-text {
+  color: var(--kk-muted);
+  font-size: 0.875rem;
+}
+
+.badge-card progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: var(--kk-space-2) 0 var(--kk-space-1);
+  border: 0;
+  border-radius: 3px;
+  background: var(--kk-surface-2);
+  overflow: hidden;
+  appearance: none;
+}
+
+.badge-card progress::-webkit-progress-bar {
+  background: var(--kk-surface-2);
+}
+
+.badge-card progress::-webkit-progress-value {
+  background: var(--kk-brand);
+}
+
+.badge-card progress::-moz-progress-bar {
+  background: var(--kk-brand);
+}
+
+.type-stats-head {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-space-3);
+}
+
+.type-stats-head h3 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.type-stats-total {
+  color: var(--kk-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.type-stats-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--kk-space-2);
+  margin: var(--kk-space-3) 0 0;
+}
+
+.type-stats-levels dt {
+  color: var(--kk-muted);
+  font-size: 0.75rem;
+}
+
+.type-stats-levels dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--kk-space-2);
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-stats-levels strong {
+  font-family: var(--kk-font-display);
+  font-size: 1.125rem;
+}
+
+.type-stats-levels .none strong {
+  color: var(--kk-muted);
+  font-weight: 400;
+}
+
+/* In the solved sheet */
+.badges-earned {
+  display: grid;
+  gap: var(--kk-space-2);
+  align-content: center;
+  width: 100%;
+  min-height: var(--kk-tap-min);
+  padding: var(--kk-space-2) var(--kk-space-4);
+  border-radius: var(--kk-radius-lg);
+  background: var(--kk-brand-tint);
+  color: var(--kk-brand-ink);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.badges-earned > span {
+  display: flex;
+  align-items: center;
+  gap: var(--kk-space-3);
+}
+
+.badges-earned .icon {
+  flex: none;
+}
+
+.badges-earned small {
+  display: block;
+  color: var(--kk-muted);
+  font-weight: 400;
 }

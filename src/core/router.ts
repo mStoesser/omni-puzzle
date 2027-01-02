@@ -11,6 +11,7 @@ export type Route =
   | { name: "imprint" }
   | { name: "privacy" }
   | { name: "account" }
+  | { name: "stats" } // what the player solved, and the badges (M88)
   | { name: "moderation" }
   | { name: "daily" } // the puzzle of the day (M26), whichever it is today
   | { name: "shared"; code: string }
@@ -53,6 +54,7 @@ export function parseRoute(hash: string): Route {
     if (head === "impressum") return { name: "imprint" };
     if (head === "datenschutz") return { name: "privacy" };
     if (head === "account") return { name: "account" };
+    if (head === "stats") return { name: "stats" };
     if (head === "moderation") return { name: "moderation" };
     if (head === "daily") return { name: "daily" };
     return HOME;
@@ -108,6 +110,8 @@ export function formatRoute(route: Route): string {
       return "#/datenschutz";
     case "account":
       return "#/account";
+    case "stats":
+      return "#/stats";
     case "moderation":
       return "#/moderation";
     case "daily":

@@ -33,6 +33,7 @@ import { moderationView } from "../ui/views/moderation.ts";
 import { canHint, playView } from "../ui/views/play.ts";
 import type { PlayStats, Presentation } from "../ui/views/play.ts";
 import { privacyView } from "../ui/views/privacy.ts";
+import { statsView } from "../ui/views/stats.ts";
 import { tutorialView } from "../ui/views/tutorial.ts";
 import { roundJoinView } from "../ui/views/round-join.ts";
 import { accountActions, updateMailLanguage } from "./account.ts";
@@ -60,6 +61,7 @@ import { roomActions, roomModel } from "./room-play.ts";
 import { roundJoinActions } from "./round.ts";
 import { NO_PUBLISH, shareActions } from "./share.ts";
 import type { AppState } from "./state.ts";
+import { statsModel } from "./stats.ts";
 import { syncApi } from "./sync.ts";
 import { tutorialActions } from "./tutorial.ts";
 import { toggleFavoriteType } from "./type-prefs.ts";
@@ -127,6 +129,8 @@ function view(state: AppState) {
       };
       return accountView(auth ? state.account : null, auth ? accountActions : null, extras, profileActions);
     }
+    case "stats":
+      return statsView(statsModel(state), typeInfos);
     case "chain":
       if (state.route.step === null) {
         if (!state.chain) return nothing;
@@ -222,6 +226,8 @@ export function navSection(route: Route): NavSection | "focus" {
       return route.name;
     case "author":
       return "gallery";
+    case "stats":
+      return "account";
     case "chain":
       return route.step === null ? "gallery" : "focus";
     case "play":
@@ -333,6 +339,7 @@ export function pageTitle(state: AppState): string {
     : route.name === "imprint" ? t("imprint")
     : route.name === "privacy" ? t("privacy")
     : route.name === "account" ? t("account")
+    : route.name === "stats" ? t("statsTitle")
     : route.name === "chain" && state.chain ? state.chain.chain.title
     : route.name === "chainNew" ? t("chainEditorTitle")
     : (route.name === "new" || route.name === "edit") && state.editor ? t(state.editor.type.name)

@@ -47,6 +47,7 @@ export function publishedInfoOf(puzzle: PublishedPuzzle): PublishedInfo {
     authorId: puzzle.authorId,
     description: puzzle.description,
     hidden: puzzle.hidden,
+    level: puzzle.level,
     likeCount: puzzle.likeCount,
     ratingSum: puzzle.ratingSum,
     ratingCount: puzzle.ratingCount,

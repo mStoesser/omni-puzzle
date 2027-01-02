@@ -1,3 +1,4 @@
+import type { Level } from "../core/difficulty.ts";
 import { createTypeLoader } from "../core/type-loader.ts";
 import type { PuzzleLang, PuzzleTypeInfo } from "../core/types.ts";
 import { EXAMPLE_INDEX } from "./example-index.ts";
@@ -90,7 +91,7 @@ export const registry = typeLoader.registry;
  * What lists need to know of a built-in puzzle without loading its type: example-index.ts, written by
  * `npm run examples`. `key` is its progress key.
  */
-export type ExampleEntry = { id: string; type: string; title: string | Record<PuzzleLang, string>; lang?: PuzzleLang; minMoves?: number; key: string };
+export type ExampleEntry = { id: string; type: string; title: string | Record<PuzzleLang, string>; lang?: PuzzleLang; minMoves?: number; level?: Level; key: string };
 export type ExampleInfo = Omit<ExampleEntry, "title"> & { title: string };
 
 const localized = new Map<PuzzleLang, readonly ExampleInfo[]>();

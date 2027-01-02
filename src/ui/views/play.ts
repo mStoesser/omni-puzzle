@@ -1,5 +1,6 @@
 import { html, nothing } from "lit-html";
 import { canRedo, canUndo, moveCount } from "../../core/session.ts";
+import type { Level } from "../../core/difficulty.ts";
 import { hrefWithMode } from "../../core/router.ts";
 import { averageRating, formatAverage } from "../../core/reactions.ts";
 import type { MyReaction } from "../../core/reactions.ts";
@@ -8,10 +9,12 @@ import type { PuzzleTheme } from "../../core/puzzle-theme.ts";
 import type { ImageSource, PuzzleLang } from "../../core/types.ts";
 import { parseResult } from "../../core/result.ts";
 import type { PuzzleResult } from "../../core/result.ts";
+import type { Badge } from "../../core/stats.ts";
 import { formatDuration } from "../../core/timer.ts";
 import type { Timer } from "../../core/timer.ts";
 import { t, tn } from "../../i18n/t.ts";
 import type { MessageKey } from "../../i18n/t.ts";
+import { badgesEarned } from "../components/badge.ts";
 import { leaderboardOutcome, leaderboardSection } from "../components/leaderboard.ts";
 import type { LeaderboardActions, LeaderboardModel, LeaderboardViewer } from "../components/leaderboard.ts";
 import { reportDialog } from "../components/report-dialog.ts";
@@ -65,6 +68,7 @@ export type PlayViewModel = {
   hinted?: boolean;
   /** M53: the solver is searching, or why there was no hint; cleared by the next move. */
   hint?: { busy: boolean; message: MessageKey | null } | null;
+  badges?: readonly Badge[]; // M88: what this solution earned
   timer: Timer; // play time of this attempt
   /** M38: the puzzle can be passed on (not in test play, own puzzles only once the creator solved them). */
   shareable?: boolean;
@@ -85,6 +89,7 @@ export type PublishedInfo = {
   authorId: string;
   description: string;
   hidden: boolean;
+  level: Level | null; // measured when publishing (M88: for the statistics)
   likeCount: number;
   ratingSum: number;
   ratingCount: number;
@@ -462,6 +467,7 @@ function solvedSheet(moves: number | null, model: PlayViewModel, stats: PlayStat
             </div>`
           : nothing}
       ${model.daily?.streak ? streakLine(model.daily.streak) : nothing}
+      ${test ? nothing : badgesEarned(model.badges)}
       ${info?.leaderboard ? leaderboardOutcome(info.leaderboard, info.viewer ?? "signed-out", actions.leaderboard) : nothing}
       ${info
         ? html`<div class="like-row box">

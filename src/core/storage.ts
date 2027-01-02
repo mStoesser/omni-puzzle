@@ -1,3 +1,5 @@
+import { isLevel } from "./difficulty.ts";
+import type { Level } from "./difficulty.ts";
 import { sha256Hex } from "./hash.ts";
 import { sniffImageType } from "./images.ts";
 import type { ImageType } from "./images.ts";
@@ -15,6 +17,7 @@ import {
   roomSaveDirtyKey,
   roomSaveStamp,
   sameProgress,
+  withKind,
 } from "./sync.ts";
 import type { DirtyEntry, RemoteRow, RoomSaveShape, Tombstone } from "./sync.ts";
 
@@ -23,9 +26,14 @@ export type PuzzleRecord = { id: string; doc: PuzzleDocument; updatedAt: string 
 
 /**
  * Progress of a played puzzle, keyed by its content (see progressKey). `bestTimeMs` (M25) is missing in records
- * from older app versions; it is optional, so the database needs no new version.
+ * from older app versions; it is optional, so the database needs no new version. The same goes for `type` and `level`
+ * (M88, for the statistics): they stay on this device, the account only stores the results (app/stats.ts finds them
+ * again on other devices).
  */
-export type ProgressRecord = { key: string; solved: boolean; bestMoves: number; bestTimeMs?: number };
+export type ProgressRecord = { key: string; solved: boolean; bestMoves: number; bestTimeMs?: number } & PuzzleKind;
+
+/** What kind of puzzle a progress entry belongs to (M88); missing = not known (yet). */
+export type PuzzleKind = { type?: string; level?: Level };
 
 /**
  * An own escape room (M45). `doc` is checked when opened (`loadEscapeRoom`, rooms/logic.ts); here only its kind. Kept
@@ -48,6 +56,8 @@ export type Storage = {
   deletePuzzle(id: string, deletedAt: string): Promise<void>;
   listProgress(): Promise<ProgressRecord[]>;
   putProgress(record: ProgressRecord): Promise<void>;
+  /** Adds type and level to existing entries (M88). Not a change of the result, so nothing is marked for sync. */
+  describeProgress(kinds: ReadonlyMap<string, PuzzleKind>): Promise<void>;
   getImage(key: string): Promise<ImageRecord | null>;
   putImage(record: ImageRecord): Promise<void>;
   listImageKeys(): Promise<string[]>;
@@ -75,6 +85,10 @@ export type Storage = {
    */
   getRoomSave(key: string): Promise<RoomSaveShape | null>;
   putRoomSave(key: string, save: RoomSaveShape): Promise<void>;
+  /** How many escape rooms were won (M88). A won room keeps counting after "restart": it leaves the mark `room-won:<key>`. */
+  countWonRooms(): Promise<number>;
+  /** A room won in a round: its saved game is the round's, not the room's. */
+  markRoomWon(key: string): Promise<void>;
   /** Removes puzzles, tombstones, progress, images, marks, rooms and their saved games; other meta entries stay. */
   clearLocal(): Promise<void>;
 };
@@ -136,6 +150,7 @@ const saveStamp = (save: RoomSaveShape) => sha256Hex(roomSaveStamp(save));
 const ROOM_PREFIX = "escape-room:";
 const SAVE_PREFIX = "room:";
 const SAVE_KEY = /^room:[0-9a-f]{64}$/;
+const WON_PREFIX = "room-won:";
 
 function storageOn(run: Run): Storage {
   const getOne = <T>(store: StoreName, key: string, check: (v: unknown) => v is T) =>
@@ -164,6 +179,13 @@ function storageOn(run: Run): Storage {
       run(["progress", "dirty"], "readwrite", async (t) => {
         t.put("progress", record);
         markDirty(t, progressDirtyKey(record.key), progressStamp(record));
+      }),
+    describeProgress: (kinds) =>
+      run(["progress"], "readwrite", async (t) => {
+        for (const [key, kind] of kinds) {
+          const record = await t.get("progress", key);
+          if (isProgressRecord(record)) t.put("progress", withKind(record, kind, record));
+        }
       }),
     getImage: (key) => getOne("images", key, isImageRecord),
     putImage: (record) => run(["images"], "readwrite", async (t) => t.put("images", record)),
@@ -224,6 +246,7 @@ function storageOn(run: Run): Storage {
             const key = SAVE_PREFIX + row.key;
             const local = await t.get("meta", key);
             const merged = mergeRoomSave(isRoomSaveShape(local) ? local : null, row.save);
+            if (row.save.progress.shared.won || (isRoomSaveShape(local) && local.progress.shared.won)) t.put("meta", true, WON_PREFIX + row.key);
             if (JSON.stringify(local) !== JSON.stringify(merged)) {
               t.put("meta", merged, key);
               changed = true;
@@ -294,13 +317,28 @@ function storageOn(run: Run): Storage {
       run(["meta", "dirty"], "readwrite", async (t) => {
         const previous = await t.get("meta", SAVE_PREFIX + key);
         t.put("meta", save, SAVE_PREFIX + key);
+        // Also for a room won before M88 that is restarted now.
+        if (save.progress.shared.won || (isRoomSaveShape(previous) && previous.progress.shared.won)) t.put("meta", true, WON_PREFIX + key);
         const stamp = saveStamp(save);
         if (!isRoomSaveShape(previous) || saveStamp(previous) !== stamp) markDirty(t, roomSaveDirtyKey(key), stamp);
+      }),
+    markRoomWon: (key) => run(["meta"], "readwrite", async (t) => t.put("meta", true, WON_PREFIX + key)),
+    countWonRooms: () =>
+      run(["meta"], "readonly", async (t) => {
+        const won = new Set<string>();
+        for (const key of await t.getAllKeys("meta")) {
+          if (key.startsWith(WON_PREFIX)) won.add(key.slice(WON_PREFIX.length));
+          else if (SAVE_KEY.test(key)) {
+            const save = await t.get("meta", key);
+            if (isRoomSaveShape(save) && save.progress.shared.won) won.add(key.slice(SAVE_PREFIX.length));
+          }
+        }
+        return won.size;
       }),
     clearLocal: () =>
       run(["puzzles", "tombstones", "progress", "images", "dirty", "meta"], "readwrite", async (t) => {
         for (const store of ["puzzles", "tombstones", "progress", "images", "dirty"] as const) t.clear(store);
-        for (const key of await t.getAllKeys("meta")) if (key.startsWith(ROOM_PREFIX) || SAVE_KEY.test(key)) t.delete("meta", key);
+        for (const key of await t.getAllKeys("meta")) if (key.startsWith(ROOM_PREFIX) || key.startsWith(WON_PREFIX) || SAVE_KEY.test(key)) t.delete("meta", key);
       }),
   };
 }
@@ -401,7 +439,9 @@ function isProgressRecord(value: unknown): value is ProgressRecord {
     typeof r.key === "string" &&
     typeof r.solved === "boolean" &&
     Number.isInteger(r.bestMoves) &&
-    (r.bestTimeMs === undefined || (typeof r.bestTimeMs === "number" && r.bestTimeMs >= 0))
+    (r.bestTimeMs === undefined || (typeof r.bestTimeMs === "number" && r.bestTimeMs >= 0)) &&
+    (r.type === undefined || typeof r.type === "string") &&
+    (r.level === undefined || isLevel(r.level))
   );
 }
 
@@ -432,10 +472,10 @@ export function progressKey(doc: PuzzleDocument): string {
 }
 
 /** Progress after solving with `moves` moves in `timeMs`; keeps the best moves and, independently, the best time. */
-export function recordSolve(previous: ProgressRecord | undefined, key: string, moves: number, timeMs?: number): ProgressRecord {
+export function recordSolve(previous: ProgressRecord | undefined, key: string, moves: number, timeMs?: number, kind: PuzzleKind = {}): ProgressRecord {
   const bestMoves = previous?.solved ? Math.min(previous.bestMoves, moves) : moves;
   const record: ProgressRecord = { key, solved: true, bestMoves };
   const times = [previous?.solved ? previous.bestTimeMs : undefined, timeMs].filter((t) => t !== undefined);
   if (times.length > 0) record.bestTimeMs = Math.min(...times);
-  return record;
+  return withKind(record, kind, previous);
 }

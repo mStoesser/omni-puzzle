@@ -168,6 +168,9 @@ export type AppState = {
   language: LanguageChoice; // M28; the language in effect is language() from i18n/t.ts
   daily: Daily | "loading" | "failed"; // the puzzle of the day (M26), loaded on the home page and #/daily
   dailyPreview: { id: string; preview: CardPreview | null } | null; // theme and preview for its card (M32)
+  /** M88: the same from the account; null = signed out or not loaded (offline). */
+  accountDays: { userId: string; days: readonly string[] } | null;
+  wonRooms: number; // M88: escape rooms won, counted when the statistics open
   dailyDays: readonly string[]; // days whose puzzle was solved on this device (streak when signed out)
   savedThemes: readonly SavedTheme[]; // own theme templates on this device (M30)
   solution: Solution | null; // M52: the solver's solution shown in the editor

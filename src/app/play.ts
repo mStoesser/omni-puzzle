@@ -22,6 +22,7 @@ import { afterAttemptChange, continueAttempt } from "./resume.ts";
 import { editorChanged, save } from "./saving.ts";
 import { TYPE_UNAVAILABLE, linkError } from "./share.ts";
 import type { AppState } from "./state.ts";
+import { earnedBadges, playedKind, rememberAccountDay } from "./stats.ts";
 import { offerTutorial } from "./tutorial.ts";
 import { loadTypesOf } from "./type-loading.ts";
 import { rememberPlayedType } from "./type-prefs.ts";
@@ -175,10 +176,13 @@ export function updateSession(change: (s: AnyPlaySession) => AnyPlaySession, opt
   }
   if (justSolved && play.progressKey !== null) {
     const timeMs = solveTime(play.timer);
-    const record = recordSolve(state.progress.get(play.progressKey), play.progressKey, session.moveCount(next), timeMs);
-    patch({ play, progress: new Map(state.progress).set(record.key, record) });
+    const day = play.daily?.day ?? null;
+    const record = recordSolve(state.progress.get(play.progressKey), play.progressKey, session.moveCount(next), timeMs, playedKind(play));
+    const progress = new Map(state.progress).set(record.key, record);
+    patch({ play: { ...play, badges: earnedBadges(state, progress, hinted && state.account.user ? null : day) }, progress });
     void save(async (s) => s.putProgress(record));
-    if (play.daily) rememberDailyDay(play.daily.day);
+    if (day !== null) rememberDailyDay(day);
+    if (day !== null && !hinted) rememberAccountDay(day); // with a hint, the account does not count it
     if (play.published?.leaderboard && hinted) setLeaderboard({ submit: { status: "hinted" } }, play.published.id);
     else if (play.published?.leaderboard) void submitResult(play.published.id, session.path(next), timeMs, play.daily?.day);
     afterAttemptChange();

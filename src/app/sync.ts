@@ -15,6 +15,7 @@ import { loadRoomChunk, rooms } from "./room-loader.ts";
 import { loadRoomStatus, setRoom, tickRoom } from "./room-play.ts";
 import { flushSave, saveEditor, saveTimer } from "./saving.ts";
 import { isTypeNotLoaded } from "./share.ts";
+import { describeProgress } from "./stats.ts";
 import { loadRoomTypes, loadTypesOf } from "./type-loading.ts";
 
 export const SYNC_DELAY_MS = 3000; // after a local change, so a burst of edits is sent once
@@ -111,6 +112,7 @@ export async function runSync() {
     const { lastSync } = await readSyncMeta(s, user.id);
     setSync({ status: "idle", lastSync, error: null, rejected: outcome.rejected, rejectedRooms: outcome.rejectedRooms });
     if (outcome.changed) await reloadLocal(false);
+    void describeProgress(); // M88: results from other devices come without their type
   } catch (error) {
     console.warn("sync", error);
     if (store.get().account.user?.id === user.id) setSync({ status: "error", error: apiErrorText(error) });
@@ -167,7 +169,7 @@ export async function resolveSync(choice: "merge" | "replace") {
       await s.putMeta(OWNER_KEY, user.id);
       for (const url of localImageUrls.values()) if (url && url !== "loading") URL.revokeObjectURL(url);
       localImageUrls.clear();
-      patch({ editor: null, roomEditor: null, room: null, progress: new Map() });
+      patch({ editor: null, roomEditor: null, room: null, progress: new Map(), wonRooms: 0 });
       await reloadLocal(true);
       setAccount({ message: { tone: "ok", text: "syncReplaced" } });
     }
