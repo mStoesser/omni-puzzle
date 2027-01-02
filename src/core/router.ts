@@ -6,6 +6,7 @@ import type { LibraryFilter } from "./library-status.ts";
 export type Route =
   | { name: "home" }
   | { name: "gallery"; filter: GalleryFilter }
+  | { name: "author"; id: string } // everything an author published (M87); the id of the profile
   | { name: "library"; filter: LibraryFilter } // M35: status filter
   | { name: "imprint" }
   | { name: "privacy" }
@@ -67,6 +68,8 @@ export function parseRoute(hash: string): Route {
       return LOCAL_ID.test(arg) ? { name: "play", id: arg } : HOME;
     case "g":
       return PUBLISHED_ID.test(arg) ? { name: "published", id: arg } : HOME;
+    case "a":
+      return PUBLISHED_ID.test(arg) ? { name: "author", id: arg } : HOME;
     case "chain":
       return arg === "new" ? { name: "chainNew" } : HOME;
     case "room":
@@ -121,6 +124,8 @@ export function formatRoute(route: Route): string {
       return `#/g/${route.id}`;
     case "chain":
       return route.step === null ? `#/c/${route.id}` : `#/c/${route.id}/${route.step}`;
+    case "author":
+      return `#/a/${route.id}`;
     case "chainNew":
       return "#/chain/new";
     case "room":

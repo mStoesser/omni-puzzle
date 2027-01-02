@@ -11,6 +11,7 @@ import { applyRating, fetchMyReaction, setLike, setRating } from "../core/reacti
 import { formatRoute } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
 import type { PublishedInfo } from "../ui/views/play.ts";
+import { backToList } from "./authors.ts";
 import { api, browserStore, fail, isCurrent, patch, store } from "./context.ts";
 import { publishedImages } from "./images.ts";
 import { openLeaderboard } from "./leaderboard.ts";
@@ -24,9 +25,9 @@ export async function openPublished(route: Route & { name: "published" }) {
     if (!isCurrent(route)) return;
     if (!puzzle) return fail(route, { text: "publishedNotFound" });
     const published = publishedInfoOf(puzzle);
-    // Back to the gallery with the filter the player came from.
+    // Back to the author page or the gallery with the filter the player came from.
     const gallery = store.get().gallery;
-    const backHref = formatRoute({ name: "gallery", filter: gallery?.filter ?? DEFAULT_FILTER });
+    const backHref = backToList(formatRoute({ name: "gallery", filter: gallery?.filter ?? DEFAULT_FILTER }));
     const images = publishedImages(puzzle.id);
     if (await startPlay(route, puzzle.doc, "published", { title: puzzle.title, published, backHref, images })) {
       countPlayOnce(puzzle.id);

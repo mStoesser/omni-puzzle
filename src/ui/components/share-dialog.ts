@@ -22,6 +22,7 @@ export type ShareDialogModel = {
   qr: boolean; // M38: the QR code is shown
   chain?: boolean; // M38: the link of a chain, shared while playing one of its steps
   room?: boolean; // M46: an escape room
+  author?: boolean; // M87: an author's page
   /** M46: why an escape room has no link: own pictures (they need the gallery) or too large for a link. */
   linkProblem?: "images" | "too-large";
   /** M47: inviting to a round of playing together; its code, shown large for reading out. */
@@ -56,7 +57,7 @@ export function shareDialog(model: ShareDialogModel, actions: ShareDialogActions
     "share-title",
     actions.close,
     html`<div class="sheet-head">
-        <h2 id="share-title" class="sheet-title">${t(model.round ? "groupInvite" : model.chain ? "shareChainTitle" : model.room ? "shareRoomTitle" : "shareTitle")}</h2>
+        <h2 id="share-title" class="sheet-title">${t(model.round ? "groupInvite" : model.chain ? "shareChainTitle" : model.author ? "shareAuthorTitle" : model.room ? "shareRoomTitle" : "shareTitle")}</h2>
         <button class="icon-button" aria-label=${t("close")} @click=${actions.close}>${icon("close", 20)}</button>
       </div>
 
@@ -90,7 +91,7 @@ export function shareDialog(model: ShareDialogModel, actions: ShareDialogActions
                 </button>
               </div>
               ${canShare
-                ? html`<button class="secondary block" @click=${() => share(model.title, model.round ? t("groupShareText", { title: model.title }) : t(model.chain ? "shareChainText" : model.room ? "shareRoomText" : "shareText"), url, actions)}>${icon("share", 18)}${t("shareSend")}</button>`
+                ? html`<button class="secondary block" @click=${() => share(model.title, model.round ? t("groupShareText", { title: model.title }) : t(model.chain ? "shareChainText" : model.author ? "shareAuthorText" : model.room ? "shareRoomText" : "shareText"), url, actions)}>${icon("share", 18)}${t("shareSend")}</button>`
                 : nothing}
               <p class="hint">${t("shareLength", { length: url.length })}</p>
               ${url.length > RECOMMENDED_LINK_LENGTH ? html`<p class="status-problem">${t("shareTooLong")}</p>` : nothing}

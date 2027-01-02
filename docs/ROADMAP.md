@@ -1632,7 +1632,9 @@ Das Hauptpaket hat 600 kB (188 kB komprimiert) und wächst mit jedem Typ.
 - [ ] Dein Test: Desktop und Handy.
 
 ### M87 – Autorenseiten
-- [ ] Alle veröffentlichten Rätsel eines Autors auf einer Seite, erreichbar über den Namen in der Galerie, per Link teilbar.
+- [x] Alle veröffentlichten Rätsel eines Autors auf einer Seite, erreichbar über den Namen in der Galerie, per Link teilbar.
+  (Auch Ketten und Escape-Räume. Der Name führt von Galerie, Startseite, Rätsel, Kette und Raum dorthin; die eigene Seite
+  steht im Profil. Datenschutztext ergänzt. Keine Migration nötig.)
 - [ ] Dein Test: Desktop und Handy.
 
 ### M88 – Statistik und Abzeichen

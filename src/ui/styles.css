@@ -1964,6 +1964,74 @@ a.icon-button {
   overflow-wrap: anywhere;
 }
 
+/* M87: the card is one big link (its title); the author's name inside is a link of its own above it. */
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--kk-radius-xl);
+  content: "";
+}
+
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card-link:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.author-link {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: -13px -8px;
+  padding: 13px 8px;
+  color: inherit;
+  text-decoration-color: var(--kk-line);
+  text-underline-offset: 3px;
+}
+
+.author-link:hover {
+  color: var(--kk-text);
+  text-decoration-color: currentcolor;
+}
+
+.author-head {
+  margin-bottom: var(--kk-space-3);
+}
+
+.author-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.author-head p {
+  margin: 0;
+}
+
+.author-head .profile-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.author-section {
+  margin-top: var(--kk-space-5);
+}
+
+.author-section h2 {
+  margin: 0 0 var(--kk-space-3);
+  font-size: 1.125rem;
+}
+
 .puzzle-card-sub {
   color: var(--kk-muted);
   font-size: 0.8125rem;
@@ -5109,6 +5177,7 @@ a.resume-card:hover {
 }
 
 .room-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;

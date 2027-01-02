@@ -209,6 +209,15 @@ function menuEntry(item: MenuItem) {
 }
 
 /** Page header with a back link (pages outside the main navigation, e.g. imprint). */
+/**
+ * "by lisa" with a link to her page (M87), or that the account is gone. Cards are links as a whole (.card-link on the
+ * title); this one lies above it. `text`: another wording with {author}.
+ */
+export function authorLink(name: string | null, id: string, text: MessageKey = "galleryBy") {
+  if (name === null) return html`${t("galleryByUnknown")}`;
+  return html`<a class="author-link" href="#/a/${id}">${t(text, { author: name })}</a>`;
+}
+
 export function backHeader(href: string, title: string) {
   return html`<header class="back-head">
     ${iconButton({ label: t("back"), icon: "chevronLeft", href })}

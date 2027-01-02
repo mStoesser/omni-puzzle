@@ -39,7 +39,7 @@ export type Chain = {
 };
 
 /** A chain as a gallery card. */
-export type ChainItem = Pick<Chain, "id" | "title" | "author" | "playCount" | "publishedAt"> & { stepKeys: string[] };
+export type ChainItem = Pick<Chain, "id" | "title" | "author" | "authorId" | "playCount" | "publishedAt"> & { stepKeys: string[] };
 
 /** One of the user's own chains, for the account page. */
 export type OwnChain = Pick<Chain, "id" | "title" | "description" | "playCount" | "publishedAt" | "hidden"> & { stepCount: number };
@@ -158,14 +158,15 @@ const CHAIN_SORT_COLUMN: Partial<Record<GallerySort, "published_at" | "play_coun
  * PostgREST query parameters for one page of chains; sorts other than "new" and "plays" fall back to "new".
  * `q` (M37): a normalized search by title or author.
  */
-export function chainGalleryQuery(sort: GallerySort, cursor: GalleryCursor | null, limit: number, q: string | null = null): Record<string, string> {
+export function chainGalleryQuery(sort: GallerySort, cursor: GalleryCursor | null, limit: number, q: string | null = null, authorId: string | null = null): Record<string, string> {
   const column = CHAIN_SORT_COLUMN[sort] ?? "published_at";
   const query: Record<string, string> = {
-    select: `id,title,steps,play_count,published_at,${AUTHOR}`,
+    select: `id,author_id,title,steps,play_count,published_at,${AUTHOR}`,
     hidden: "is.false",
     order: `${column}.desc,id.desc`,
     limit: String(limit),
   };
+  if (authorId) query.author_id = `eq.${authorId}`; // M87
   if (q) query.and = searchCondition(q);
   if (cursor) query.or = afterCursor(column, cursor);
   return query;
@@ -177,8 +178,9 @@ export async function fetchChainPage(
   cursor: GalleryCursor | null,
   q: string | null = null,
   pageSize = PAGE_SIZE,
+  authorId: string | null = null,
 ): Promise<{ items: ChainItem[]; next: GalleryCursor | null }> {
-  const rows = await api.rest<Row[]>("chains", { query: chainGalleryQuery(sort, cursor, pageSize + 1, q) });
+  const rows = await api.rest<Row[]>("chains", { query: chainGalleryQuery(sort, cursor, pageSize + 1, q, authorId) });
   const page = rows.slice(0, pageSize);
   const last = page.at(-1);
   const column = CHAIN_SORT_COLUMN[sort] ?? "published_at";
@@ -187,6 +189,7 @@ export async function fetchChainPage(
     id: row.id,
     title: row.title,
     author: row.author?.username ?? null,
+    authorId: row.author_id,
     playCount: row.play_count,
     publishedAt: row.published_at,
     stepKeys: parseSteps(row.steps).map((s) => s.key),

@@ -35,6 +35,7 @@ export type RoomItem = {
   id: string;
   title: string;
   author: string | null;
+  authorId: string;
   contentKey: string;
   cover: ImageRef | null; // null if the server sent something unexpected
   sceneCount: number;
@@ -105,14 +106,16 @@ export function roomGalleryQuery(
   filter: { sort: GallerySort; lang: PuzzleLang | null; q: string | null },
   cursor: GalleryCursor | null,
   limit: number,
+  authorId: string | null = null, // M87
 ): Record<string, string> {
   const column = SORT_COLUMN[filter.sort] ?? "published_at";
   const query: Record<string, string> = {
-    select: `id,title,content_key,cover,scene_count,puzzle_count,lang,play_count,published_at,${AUTHOR}`,
+    select: `id,author_id,title,content_key,cover,scene_count,puzzle_count,lang,play_count,published_at,${AUTHOR}`,
     hidden: "is.false", // authors would otherwise see their own hidden rooms here
     order: `${column}.desc,id.desc`,
     limit: String(limit),
   };
+  if (authorId) query.author_id = `eq.${authorId}`;
   if (filter.lang) query.lang = `eq.${filter.lang}`;
   if (filter.q) query.and = searchCondition(filter.q);
   if (cursor) query.or = afterCursor(column, cursor);
@@ -124,8 +127,9 @@ export async function fetchRoomPage(
   filter: { sort: GallerySort; lang: PuzzleLang | null; q: string | null },
   cursor: GalleryCursor | null,
   pageSize = PAGE_SIZE,
+  authorId: string | null = null,
 ): Promise<{ items: RoomItem[]; next: GalleryCursor | null }> {
-  const rows = await api.rest<Row[]>("rooms", { query: roomGalleryQuery(filter, cursor, pageSize + 1) });
+  const rows = await api.rest<Row[]>("rooms", { query: roomGalleryQuery(filter, cursor, pageSize + 1, authorId) });
   const page = rows.slice(0, pageSize);
   const last = page.at(-1);
   const column = SORT_COLUMN[filter.sort] ?? "published_at";
@@ -134,6 +138,7 @@ export async function fetchRoomPage(
     id: row.id,
     title: row.title,
     author: row.author?.username ?? null,
+    authorId: row.author_id,
     contentKey: row.content_key,
     cover: parseCover(row.cover),
     sceneCount: row.scene_count,

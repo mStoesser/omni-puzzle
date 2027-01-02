@@ -10,7 +10,7 @@ import { t, tn } from "../../i18n/t.ts";
 import { typeLoader } from "../../puzzles/index.ts";
 import { icon, iconSvg, ICONS } from "../icons.ts";
 import { timeAgo } from "../time.ts";
-import { langBadge, statusBadge, typeBadge, typeVars } from "./ui.ts";
+import { authorLink, langBadge, statusBadge, typeBadge, typeVars } from "./ui.ts";
 
 /**
  * Preview of a puzzle (M32): its starting position, drawn by the type's renderPreview. Without preview data (a quiz,
@@ -50,24 +50,26 @@ function previewBoard(info: PuzzleTypeInfo | undefined, theme: PuzzleTheme | und
   }
 }
 
-function author(item: GalleryItem) {
-  return item.author === null ? t("galleryByUnknown") : t("galleryBy", { author: item.author });
-}
-
 function likes(item: GalleryItem) {
   return html`<span class="meta-item">${icon("heart", 14)}<span aria-hidden="true">${item.likeCount}</span
     ><span class="visually-hidden">${tn("galleryLikes", item.likeCount)}</span></span>`;
 }
 
-/** A published puzzle as a list row (gallery). The whole card is a link. */
-export function galleryCard(item: GalleryItem, type: PuzzleTypeInfo | undefined, solved: boolean) {
+/** "by lisa · 2 days ago"; without the author on the author's own page. */
+function byLine(item: GalleryItem | ChainItem, withAuthor: boolean) {
+  const time = timeAgo(item.publishedAt, Date.now());
+  return withAuthor ? html`${authorLink(item.author, item.authorId)}${time ? ` · ${time}` : nothing}` : time;
+}
+
+/** A published puzzle as a list row (gallery). The whole card is a link, the author's name one of its own. */
+export function galleryCard(item: GalleryItem, type: PuzzleTypeInfo | undefined, solved: boolean, withAuthor = true) {
   const average = averageRating(item.ratingSum, item.ratingCount);
-  return html`<a class="puzzle-card" href="#/g/${item.id}">
+  return html`<div class="puzzle-card">
     ${thumb(type, "list", item.theme, { source: item.preview })}
     <span class="puzzle-card-body">
       <span class="puzzle-card-badges">${typeBadge(type, item.type)}${item.lang ? langBadge(item.lang) : nothing}${solved ? statusBadge("solved") : nothing}</span>
-      <span class="puzzle-card-title">${item.title}</span>
-      <span class="puzzle-card-sub">${[author(item), timeAgo(item.publishedAt, Date.now())].filter(Boolean).join(" · ")}</span>
+      <a class="puzzle-card-title card-link" href="#/g/${item.id}">${item.title}</a>
+      <span class="puzzle-card-sub">${byLine(item, withAuthor)}</span>
       <span class="puzzle-card-meta">
         ${likes(item)}
         <span class="meta-item">${icon("play", 12)}<span aria-hidden="true">${item.playCount}</span
@@ -80,38 +82,38 @@ export function galleryCard(item: GalleryItem, type: PuzzleTypeInfo | undefined,
               ><span class="visually-hidden">${t("galleryRating", { average: formatAverage(average) })}</span></span>`}
       </span>
     </span>
-  </a>`;
+  </div>`;
 }
 
 /** A published puzzle as a grid tile (home page). */
 export function galleryTile(item: GalleryItem, type: PuzzleTypeInfo | undefined, solved: boolean) {
-  return html`<a class="puzzle-tile" href="#/g/${item.id}">
+  return html`<div class="puzzle-tile">
     ${thumb(type, "tile", item.theme, { source: item.preview })}
     <span class="puzzle-tile-body">
       <span class="puzzle-tile-type typed" style=${typeVars(type)}>${type ? t(type.name) : item.type}</span>
-      <span class="puzzle-card-title">${item.title}</span>
-      <span class="puzzle-card-sub">${author(item)}</span>
+      <a class="puzzle-card-title card-link" href="#/g/${item.id}">${item.title}</a>
+      <span class="puzzle-card-sub">${authorLink(item.author, item.authorId)}</span>
       <span class="puzzle-card-meta">
         ${likes(item)}
         <span class="meta-item">${tn("galleryPlays", item.playCount)}</span>
         ${solved ? html`<span class="meta-item ok">${icon("check", 14)}${t("solvedMark")}</span>` : nothing}
       </span>
     </span>
-  </a>`;
+  </div>`;
 }
 
 /** A chain as a list row (gallery): number of puzzles and how many of them were solved on this device. */
-export function chainCard(item: ChainItem, solvedCount: number) {
+export function chainCard(item: ChainItem, solvedCount: number, withAuthor = true) {
   const total = item.stepKeys.length;
-  return html`<a class="puzzle-card" href="#/c/${item.id}">
+  return html`<div class="puzzle-card">
     <span class="thumb list chain-thumb" aria-hidden="true"><span class="thumb-icon">${icon("chain", 14)}</span></span>
     <span class="puzzle-card-body">
       <span class="puzzle-card-badges">
         <span class="badge badge-chain">${icon("chain", 14)}${tn("chainSteps", total)}</span>
         ${solvedCount > 0 && solvedCount >= total ? statusBadge("solved") : nothing}
       </span>
-      <span class="puzzle-card-title">${item.title}</span>
-      <span class="puzzle-card-sub">${[item.author === null ? t("galleryByUnknown") : t("galleryBy", { author: item.author }), timeAgo(item.publishedAt, Date.now())].filter(Boolean).join(" · ")}</span>
+      <a class="puzzle-card-title card-link" href="#/c/${item.id}">${item.title}</a>
+      <span class="puzzle-card-sub">${byLine(item, withAuthor)}</span>
       <span class="puzzle-card-meta">
         <span class="meta-item">${icon("play", 12)}<span aria-hidden="true">${item.playCount}</span
           ><span class="visually-hidden">${tn("galleryPlays", item.playCount)}</span></span>
@@ -120,5 +122,5 @@ export function chainCard(item: ChainItem, solvedCount: number) {
           : nothing}
       </span>
     </span>
-  </a>`;
+  </div>`;
 }

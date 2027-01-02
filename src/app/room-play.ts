@@ -22,6 +22,7 @@ import type { ReportDialogModel } from "../ui/components/report-dialog.ts";
 import { giveFeedback } from "../ui/feedback.ts";
 import { canHideBrowserBars, hideBrowserBars } from "../ui/fullscreen.ts";
 import type { RoomAccess, RoomGroupView, RoomPuzzle, RoomViewModel } from "../ui/views/room.ts";
+import { backToList } from "./authors.ts";
 import { api, fail, isCurrent, patch, storage, store } from "./context.ts";
 import { localImages, publishedImages } from "./images.ts";
 import { countPlayOnce } from "./published.ts";
@@ -467,22 +468,23 @@ export function roomModel(state: AppState, room: RoomState): RoomViewModel {
     const { room: published } = source;
     info = {
       author: published.author,
+      authorId: published.authorId,
       description: published.description,
       playCount: published.playCount,
       publishedAt: published.publishedAt,
       access: roomAccess(source, state.account.user),
     };
   } else if (source.kind === "shared") {
-    info = { author: meta.author ?? null, description: meta.description ?? "", playCount: null, publishedAt: null, access: null };
+    info = { author: meta.author ?? null, authorId: null, description: meta.description ?? "", playCount: null, publishedAt: null, access: null };
   }
   const { flags } = save.progress.shared;
   const shown = pictureCovered(room) ? { flags: room.seen, fresh: [] } : { flags, fresh: flags.filter((f) => !room.seen.includes(f)) };
   let backHref = escapeRoomIsExample(room.id) ? "#/" : "#/library";
   if (source.kind === "shared") backHref = "#/";
   if (source.kind === "published") {
-    // Back to the gallery's rooms with the filter the player came from.
+    // Back to the author page, or to the gallery's rooms with the filter the player came from.
     const filter = state.gallery?.filter.view === "rooms" ? state.gallery.filter : { ...DEFAULT_FILTER, view: "rooms" as const };
-    backHref = formatRoute({ name: "gallery", filter });
+    backHref = backToList(formatRoute({ name: "gallery", filter }));
   }
   return {
     title: meta.title,

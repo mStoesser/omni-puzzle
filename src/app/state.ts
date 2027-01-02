@@ -27,6 +27,7 @@ import type { ShareDialogModel } from "../ui/components/share-dialog.ts";
 import type { LanguageChoice } from "../ui/language.ts";
 import type { ThemeChoice } from "../ui/theme.ts";
 import type { AccountViewModel } from "../ui/views/account.ts";
+import type { AuthorViewModel } from "../ui/views/author.ts";
 import type { ChainEditorModel } from "../ui/views/chain-editor.ts";
 import type { ChainViewModel } from "../ui/views/chain.ts";
 import type { GalleryViewModel } from "../ui/views/gallery.ts";
@@ -152,6 +153,8 @@ export type AppState = {
   progress: ReadonlyMap<string, ProgressRecord>;
   account: AccountViewModel;
   gallery: GalleryState | null; // gallery route
+  author: AuthorViewModel | null; // M87: the last author page; kept, so it is still there when coming back
+  fromAuthor: string | null; // M87: the author page the player came from ("back" leads there), null = the gallery
   newest: GalleryItem[]; // "new in the gallery" on the home page
   moderation: ModerationViewModel | null; // moderation route
   chain: ChainViewModel | null; // the open chain; kept while playing its steps

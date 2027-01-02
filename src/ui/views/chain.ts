@@ -7,7 +7,7 @@ import type { MessageKey } from "../../i18n/t.ts";
 import { thumb } from "../components/gallery-card.ts";
 import { reportDialog } from "../components/report-dialog.ts";
 import type { ReportDialogActions, ReportDialogModel } from "../components/report-dialog.ts";
-import { iconButton, typeBadge } from "../components/ui.ts";
+import { authorLink, iconButton, typeBadge } from "../components/ui.ts";
 import { icon } from "../icons.ts";
 import type { TypeInfos } from "../../puzzles/index.ts";
 
@@ -53,7 +53,7 @@ export function chainView(
     ${model.notice ? html`<p class="notice" role="alert">${t(model.notice)}</p>` : nothing}
     ${chain.hidden ? html`<p class="notice">${t("chainHidden")}</p>` : nothing}
     <p class="hint">
-      ${chain.author === null ? t("publishedByUnknown") : t("chainBy", { author: chain.author })} ·
+      ${chain.author === null ? t("publishedByUnknown") : authorLink(chain.author, chain.authorId, "chainBy")} ·
       ${tn("galleryPlays", chain.playCount)}
     </p>
     ${chain.description ? html`<p class="published-description">${chain.description}</p>` : nothing}

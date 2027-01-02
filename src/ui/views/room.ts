@@ -9,7 +9,7 @@ import { activeSpots, inventory } from "../../rooms/logic.ts";
 import type { EscapeRoomData, ImageRef, Opening, Scene, Thing } from "../../rooms/logic.ts";
 import type { RoomSave } from "../../rooms/save.ts";
 import { t, tn } from "../../i18n/t.ts";
-import { iconButton, sheet } from "../components/ui.ts";
+import { authorLink, iconButton, sheet } from "../components/ui.ts";
 import { symbolCode } from "../components/symbol-code.ts";
 import { reportDialog } from "../components/report-dialog.ts";
 import type { ReportDialogActions, ReportDialogModel } from "../components/report-dialog.ts";
@@ -71,6 +71,7 @@ export type RoomAccess = "yes" | "loading" | "signed-out" | "own" | "hidden" | "
 
 export type RoomInfo = {
   author: string | null;
+  authorId: string | null; // M87: null for a room from a share link
   description: string;
   playCount: number | null;
   publishedAt: string | null;
@@ -260,9 +261,10 @@ function groupSection(model: RoomViewModel, actions: RoomViewActions) {
 /** M46: who made a published or shared room, sharing it and reporting it. */
 function infoSheet(model: RoomViewModel, info: RoomInfo, actions: RoomViewActions) {
   // A shared room names its author only if the document does; a published one always had one.
-  const by = info.author !== null ? t("galleryBy", { author: info.author }) : info.access === null ? "" : t("galleryByUnknown");
+  const by = info.author !== null && info.authorId === null ? t("galleryBy", { author: info.author }) : info.access === null ? "" : t("galleryByUnknown");
+  const link = info.author !== null && info.authorId !== null ? authorLink(info.author, info.authorId) : null;
   const facts = [
-    by,
+    link ? "" : by,
     info.publishedAt ? timeAgo(info.publishedAt, Date.now()) : "",
     tn("roomScenes", model.data.scenes.length),
     info.playCount === null ? "" : tn("galleryPlays", info.playCount),
@@ -272,7 +274,7 @@ function infoSheet(model: RoomViewModel, info: RoomInfo, actions: RoomViewAction
     actions.closeInfo,
     html`<div class="room-dialog">
       <h2 id="room-info-title" class="sheet-title">${model.title}</h2>
-      <p class="hint">${facts.join(" · ")}</p>
+      <p class="hint">${link ? html`${link} · ` : nothing}${facts.join(" · ")}</p>
       ${info.description ? html`<p class="room-story">${info.description}</p>` : nothing}
       ${info.access === "hidden" ? html`<p class="notice">${t("roomHidden")}</p>` : nothing}
       ${groupSection(model, actions)}

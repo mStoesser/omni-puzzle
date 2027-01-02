@@ -104,6 +104,7 @@ src/
     images.ts             # Bilder: Grenzen, Schlüssel (SHA-256), Typprüfung, Base64
     moderation.ts         # Melden und Moderationsaktionen
     reactions.ts          # Likes und Bewertungen
+    authors.ts            # Autorenseite: Name laden, Listen seitenweise ergänzen (rein, M87)
     gallery.ts            # Galerie-Abfragen: Filter, Sortierung, Keyset-Pagination, Filter in der Route
     chains.ts             # Rätsel-Ketten: Laden, Fortschritt/Schlösser, Entwurf, Veröffentlichen (M24)
     scores.ts             # Ranglisten: Lösung nachspielen (auch in der Edge Function), laden, Warteschlange (M25)
@@ -1232,6 +1233,7 @@ URL: https://<host>/#/p/1.<code>      ("1." = Codec-Version)
 | `#/` | Start (Typen-Auswahl, zuletzt gespielt) |
 | `#/library` | eigene Rätsel (IndexedDB) |
 | `#/p/<code>` | geteiltes Rätsel spielen |
+| `#/a/<profilId>` | Autorenseite: alles Veröffentlichte eines Autors (M87) |
 | `#/new/<type>` | neues Rätsel im Editor |
 | `#/edit/<localId>` | eigenes Rätsel bearbeiten |
 | `#/play/<localId>` | eigenes Rätsel oder eingebautes Beispiel spielen |
@@ -2317,6 +2319,16 @@ Editor, Erklärung und Beispiele sind eine eigene Datei je Typ (`puzzle-<typ>-�
 - **Raumprüfung:** `rooms/check.ts` bekommt die Registry übergeben, sonst lüde der Escape-Raum-Teil alle Regeln mit.
 - **Größe:** Das Hauptpaket schrumpft von 616 auf 181 kB (gzip 196 → 55 kB), das zweite Paket des Starts von 274 auf 115 kB
   (93 → 42 kB). Offline geht weiter alles, weil der Service Worker alle Dateien holt (siehe PWA).
+
+### Autorenseiten (M87)
+- **Adresse** `#/a/<profilId>`: Die Id bleibt gleich, wenn sich der Anzeigename ändert; alte Links gelten also weiter.
+- **Daten:** dieselben Abfragen wie in der Galerie, zusätzlich mit `author_id=eq.…`; Ausgeblendetes fehlt wie dort, auch auf der
+  eigenen Seite. Profile sind schon öffentlich lesbar, es gibt keine Migration. Rätsel, Ketten und Räume werden je Art
+  seitenweise geladen (`app/authors.ts`, `ui/views/author.ts`).
+- **Karten mit zwei Links:** Karten sind kein `<a>` mehr. Der Titel trägt den Link und deckt per `.card-link::after` die ganze
+  Karte ab, der Name (`authorLink`) liegt als eigener Link darüber, mit 44 px hoher Tippfläche.
+- **Zurück:** `state.fromAuthor` merkt sich, ob man von einer Autorenseite kam; „Zurück“ führt aus Rätsel, Kette und Raum
+  dann dorthin statt in die Galerie (`backToList`). Die Seite bleibt geladen, bis man das Profil öffnet.
 
 ### Grundsätze
 - **Optional:** Ohne Konfiguration in `src/backend.ts` läuft die App wie in Phase 1. Spielen, Bauen und Teilen per Link

@@ -11,6 +11,7 @@ import type { Route } from "../core/router.ts";
 import { t } from "../i18n/t.ts";
 import type { MessageKey } from "../i18n/t.ts";
 import type { ChainAccess, ChainViewModel } from "../ui/views/chain.ts";
+import { backToList } from "./authors.ts";
 import { api, fail, isCurrent, patch, store } from "./context.ts";
 import { publishedImages } from "./images.ts";
 import { openLeaderboard } from "./leaderboard.ts";
@@ -25,10 +26,10 @@ export function chainOverview(id: string) {
   return formatRoute({ name: "chain", id, step: null });
 }
 
-/** Back from a chain to the chain gallery with the filter the player came from. */
+/** Back from a chain to the author page, or to the chain gallery with the filter the player came from. */
 export function chainBackHref() {
   const filter = store.get().gallery?.filter;
-  return formatRoute({ name: "gallery", filter: filter?.view === "chains" ? filter : { ...DEFAULT_FILTER, view: "chains" } });
+  return backToList(formatRoute({ name: "gallery", filter: filter?.view === "chains" ? filter : { ...DEFAULT_FILTER, view: "chains" } }));
 }
 
 export function progressOf(model: ChainViewModel) {

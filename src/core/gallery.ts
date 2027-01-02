@@ -76,6 +76,7 @@ export type GalleryItem = {
   type: string;
   title: string;
   author: string | null;
+  authorId: string; // M87: the author's page
   contentKey: string;
   minMoves: number | null;
   level: Level | null;
@@ -115,19 +116,20 @@ type Row = {
   rating_count: number;
   published_at: string;
   hardness: number;
+  author_id: string;
   author: { username: string } | null;
 };
 
 const SELECT =
-  "id,type,title,content_key,min_moves,difficulty,lang,theme:doc->meta->theme,preview:preview_data,like_count,play_count,rating_sum,rating_count," +
+  "id,author_id,type,title,content_key,min_moves,difficulty,lang,theme:doc->meta->theme,preview:preview_data,like_count,play_count,rating_sum,rating_count," +
   "published_at,hardness," +
   "author:profiles!puzzles_author_id_fkey(username)";
 
 /**
  * PostgREST query parameters for one page; pure, so it is tested without a server. `groupTypeIds`: the types of
- * `filter.group`; the server knows no groups.
+ * `filter.group`; the server knows no groups. `authorId` (M87): only what this author published.
  */
-export function galleryQuery(filter: GalleryFilter, cursor: GalleryCursor | null, limit: number, groupTypeIds: readonly string[] = []): Record<string, string> {
+export function galleryQuery(filter: GalleryFilter, cursor: GalleryCursor | null, limit: number, groupTypeIds: readonly string[] = [], authorId: string | null = null): Record<string, string> {
   const column = SORT_COLUMN[filter.sort];
   const query: Record<string, string> = {
     select: SELECT,
@@ -137,6 +139,7 @@ export function galleryQuery(filter: GalleryFilter, cursor: GalleryCursor | null
   };
   if (filter.type) query.type = `eq.${filter.type}`;
   else if (filter.group) query.type = `in.(${groupTypeIds.join(",")})`;
+  if (authorId) query.author_id = `eq.${authorId}`;
   if (filter.level) query.difficulty = `eq.${filter.level}`;
   if (filter.lang) query.lang = `eq.${filter.lang}`;
   if (filter.q) query.and = searchCondition(filter.q);
@@ -156,6 +159,7 @@ function toItem(row: Row): GalleryItem {
     type: row.type,
     title: row.title,
     author: row.author?.username ?? null,
+    authorId: row.author_id,
     contentKey: row.content_key,
     minMoves: row.min_moves,
     level: isLevel(row.difficulty) ? row.difficulty : null,
@@ -177,9 +181,10 @@ export async function fetchGalleryPage(
   cursor: GalleryCursor | null,
   pageSize = PAGE_SIZE,
   groupTypeIds: readonly string[] = [],
+  authorId: string | null = null,
 ): Promise<{ items: GalleryItem[]; next: GalleryCursor | null }> {
   // One extra row tells whether there is another page.
-  const rows = await api.rest<Row[]>("puzzles", { query: galleryQuery(filter, cursor, pageSize + 1, groupTypeIds) });
+  const rows = await api.rest<Row[]>("puzzles", { query: galleryQuery(filter, cursor, pageSize + 1, groupTypeIds, authorId) });
   const page = rows.slice(0, pageSize);
   const last = page.at(-1);
   const next = rows.length > pageSize && last ? { value: last[SORT_COLUMN[filter.sort]], id: last.id } : null;

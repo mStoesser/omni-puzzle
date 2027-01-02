@@ -81,6 +81,8 @@ export const store = createStore<AppState>({
     sync: { status: "off", lastSync: null, error: null, rejected: 0, rejectedRooms: 0 },
   },
   gallery: null,
+  author: null,
+  fromAuthor: null,
   newest: [],
   moderation: null,
   chain: null,

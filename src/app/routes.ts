@@ -4,6 +4,7 @@ import { formatRoute, takesMode } from "../core/router.ts";
 import type { Address, Mode, Route } from "../core/router.ts";
 import { showBrowserBars } from "../ui/fullscreen.ts";
 import { loadPublications, resetAccountForm } from "./account.ts";
+import { openAuthor } from "./authors.ts";
 import { openChainEditor } from "./chain-editor.ts";
 import { openChain } from "./chains.ts";
 import { patch, store } from "./context.ts";
@@ -47,6 +48,7 @@ function enterRoute(route: Route, mode: Mode | null) {
   if (route.name !== "account") resetAccountForm();
   switch (route.name) {
     case "home":
+      patch({ fromAuthor: null });
       void loadNewest();
       void loadDaily();
       void loadRoomStatus();
@@ -69,13 +71,19 @@ function enterRoute(route: Route, mode: Mode | null) {
     case "daily":
       void openDaily(route);
       break;
+    case "author":
+      patch({ fromAuthor: route.id });
+      void openAuthor(route);
+      break;
     case "gallery":
+      patch({ fromAuthor: null });
       void openGallery(route);
       break;
     case "moderation":
       void openModeration(route);
       break;
     case "account":
+      patch({ author: null }); // the own page may change here
       void loadPublications();
       void loadLibrary(); // number of own puzzles
       break;

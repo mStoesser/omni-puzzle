@@ -159,3 +159,10 @@ test("hrefWithMode switches the mode of a link", () => {
   assert.equal(hrefWithMode(`#/c/${GALLERY_ID}/2`, "full"), `#/c/${GALLERY_ID}/2?mode=full`);
   assert.equal(hrefWithMode("#/library", "full"), "#/library");
 });
+
+test("author pages are addressed by the profile's id (M87)", () => {
+  const route = { name: "author" as const, id: "01234567-89ab-cdef-0123-456789abcdef" };
+  assert.deepEqual(parseRoute(formatRoute(route)), route);
+  assert.deepEqual(parseRoute("#/a/lisa"), { name: "home" });
+  assert.equal(formatAddress(route, "full"), formatRoute(route));
+});

@@ -20,6 +20,7 @@ import { storeFeedback, storeShowTimer } from "../ui/play-settings.ts";
 import { setTheme } from "../ui/theme.ts";
 import type { ThemeChoice } from "../ui/theme.ts";
 import { accountView } from "../ui/views/account.ts";
+import { authorView } from "../ui/views/author.ts";
 import { chainEditorView } from "../ui/views/chain-editor.ts";
 import { chainView } from "../ui/views/chain.ts";
 import { editorView } from "../ui/views/editor.ts";
@@ -35,6 +36,7 @@ import { privacyView } from "../ui/views/privacy.ts";
 import { tutorialView } from "../ui/views/tutorial.ts";
 import { roundJoinView } from "../ui/views/round-join.ts";
 import { accountActions, updateMailLanguage } from "./account.ts";
+import { authorActions, authorBackHref } from "./authors.ts";
 import { chainEditorActions } from "./chain-editor.ts";
 import { chainAccess, chainActions, chainBackHref, progressOf } from "./chains.ts";
 import { api, auth, patch } from "./context.ts";
@@ -98,6 +100,11 @@ function view(state: AppState) {
     case "gallery":
       return state.gallery
         ? galleryView(state.gallery, typeInfos, isSolved, state.gallery.rooms.map((item) => roomCardOf(item, state)), galleryActions)
+        : nothing;
+    case "author":
+      return state.author
+        ? html`${authorView(state.author, state.author.id === state.account.user?.id, authorBackHref(), typeInfos, isSolved, state.author.rooms.items.map((item) => roomCardOf(item, state)), authorActions)}
+          ${state.share ? shareDialog(state.share, shareActions, NO_PUBLISH) : nothing}`
         : nothing;
     case "moderation":
       if (!state.account.profile?.isModerator) {
@@ -213,6 +220,8 @@ export function navSection(route: Route): NavSection | "focus" {
     case "library":
     case "account":
       return route.name;
+    case "author":
+      return "gallery";
     case "chain":
       return route.step === null ? "gallery" : "focus";
     case "play":
@@ -302,7 +311,7 @@ export function page(state: AppState) {
     </div>`;
   }
   const account = navAccount(state);
-  const wide = state.route.name === "home" || state.route.name === "gallery";
+  const wide = state.route.name === "home" || state.route.name === "gallery" || state.route.name === "author";
   return html`<div class="with-tabbar">
     ${topNav(section, api !== null, account, navActions.openBuild, searchGallery)}
     <div class="page ${wide ? "wide" : ""}">${content}</div>
@@ -319,6 +328,7 @@ export function pageTitle(state: AppState): string {
     (route.name === "roomEdit" ? state.roomEditor?.doc.meta.title : "") ||
     (route.name === "library" ? t("library")
     : route.name === "gallery" ? t("gallery")
+    : route.name === "author" && state.author ? state.author.name
     : route.name === "moderation" ? t("moderation")
     : route.name === "imprint" ? t("imprint")
     : route.name === "privacy" ? t("privacy")

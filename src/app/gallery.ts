@@ -9,7 +9,7 @@ import { publishedImageUrl } from "../core/images.ts";
 import { groupTypes } from "../core/puzzle-groups.ts";
 import { formatRoute, parseRoute } from "../core/router.ts";
 import type { Route } from "../core/router.ts";
-import { t, tn } from "../i18n/t.ts";
+import { tn } from "../i18n/t.ts";
 import { typeInfos } from "../puzzles/index.ts";
 import * as roomsApi from "../rooms/published.ts";
 import type { RoomItem } from "../rooms/published.ts";
@@ -105,8 +105,9 @@ export const galleryActions = {
 };
 
 /** How far this device got in the rooms of the gallery (M46): read from the saved games, without the rooms themselves. */
-async function loadRoomCardStatus(items: readonly RoomItem[]) {
+export async function loadRoomCardStatus(items: readonly RoomItem[]) {
   const s = await storage.catch(() => null);
+  if (items.length === 0) return;
   void loadRoomChunk().then(scheduleRender, () => {}); // the built-in pictures of the cards
   if (!s) return;
   const status = new Map(store.get().roomCardStatus);
@@ -122,12 +123,12 @@ export function roomCardOf(item: RoomItem, state: AppState): RoomCardModel {
   let picture: RoomCardModel["picture"] = null;
   if (cover && "key" in cover) picture = backend ? { url: publishedImageUrl(backend.url, item.id, cover.key) } : null;
   else if (cover && roomChunk) picture = roomChunk.coverPicture(cover);
-  const by = item.author === null ? t("galleryByUnknown") : t("galleryBy", { author: item.author });
   return {
     href: formatRoute({ name: "publishedRoom", id: item.id }),
     title: item.title,
     picture,
-    sub: [by, tn("roomScenes", item.sceneCount), tn("galleryPlays", item.playCount)].join(" · "),
+    author: { name: item.author, id: item.authorId },
+    sub: [tn("roomScenes", item.sceneCount), tn("galleryPlays", item.playCount)].join(" · "),
     status: state.roomCardStatus.get(item.contentKey) ?? "new",
   };
 }

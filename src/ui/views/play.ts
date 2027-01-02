@@ -17,7 +17,7 @@ import type { LeaderboardActions, LeaderboardModel, LeaderboardViewer } from "..
 import { reportDialog } from "../components/report-dialog.ts";
 import { shortcutsButton } from "../components/shortcuts-dialog.ts";
 import type { ReportDialogActions, ReportDialogModel } from "../components/report-dialog.ts";
-import { iconButton, popoverMenu, sheet, stat, typeVars } from "../components/ui.ts";
+import { authorLink, iconButton, popoverMenu, sheet, stat, typeVars } from "../components/ui.ts";
 import { guarded, markPress } from "../components/press-guard.ts";
 import type { MenuItem } from "../components/ui.ts";
 import { icon } from "../icons.ts";
@@ -348,7 +348,7 @@ function publishedInfo(info: PublishedInfo, solved: boolean, actions: PlayViewAc
   return html`<section class="published-info">
     ${info.hidden ? html`<p class="notice">${t("publishedHidden")}</p>` : nothing}
     <div class="published-row">
-      <p class="published-author">${info.author === null ? t("publishedByUnknown") : t("publishedBy", { author: info.author })}</p>
+      <p class="published-author">${info.author === null ? t("publishedByUnknown") : authorLink(info.author, info.authorId)}</p>
       ${likeButton(info, actions)}
     </div>
     ${info.description ? html`<p class="published-description">${info.description}</p>` : nothing}
@@ -440,7 +440,7 @@ function solvedSheet(moves: number | null, model: PlayViewModel, stats: PlayStat
       ? html`<a class="button large block" href=${model.next.href}>${model.next.label ?? t("solvedNext", { title: model.next.title })}${icon("chevronRight", 18)}</a>`
       : model.origin === "own"
         ? html`<a class="button large block" href="#/library">${t("library")}</a>`
-        : html`<a class="button large block" href=${model.backHref ?? "#/"}>${model.backHref ? t("solvedBackToGallery") : t("toHome")}</a>`;
+        : html`<a class="button large block" href=${model.backHref ?? "#/"}>${model.backHref ? t(model.backHref.startsWith("#/a/") ? "solvedBackToAuthor" : "solvedBackToGallery") : t("toHome")}</a>`;
   return sheet(
     "solved-title",
     actions.dismissSolved,

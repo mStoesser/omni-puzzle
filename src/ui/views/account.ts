@@ -212,6 +212,7 @@ function profileSettings(model: AccountViewModel, actions: AccountActions) {
       <li>${row({ text: t("myPublications"), value: publications?.length ?? "…", onClick: () => actions.openPanel("publications") })}</li>
       <li>${row({ text: t("myChains"), value: model.chains?.length ?? "…", onClick: () => actions.openPanel("chains") })}</li>
       <li>${row({ text: t("myRooms"), value: model.rooms?.length ?? "…", onClick: () => actions.openPanel("rooms") })}</li>
+      ${profile ? html`<li>${row({ text: t("myAuthorPage"), href: `#/a/${profile.id}` })}</li>` : nothing}
       ${profile?.isModerator ? html`<li>${row({ text: t("moderationLink"), href: "#/moderation", icon: "shield" })}</li>` : nothing}
     </ul>`;
 }
